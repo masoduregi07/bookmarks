@@ -2564,8 +2564,8 @@ function zoomAt(z,px,py){z=Math.max(1,Math.min(8,z));const [cx,cy]=zoomCenter();
   const pts=new Map();let pinch=null,drag=null,tap=null,lastTap=null,touchAt=0;
   stage.addEventListener('wheel',e=>{if(!ok(e))return;e.preventDefault();zoomAt(ZM.z*Math.exp(-e.deltaY*(e.ctrlKey?.01:.0018)),e.clientX,e.clientY)},{passive:false});
   stage.addEventListener('dblclick',e=>{if(!ok(e)||Date.now()-touchAt<800)return;ZM.z>1.01?zoomReset():zoomAt(2,e.clientX,e.clientY)}); // touch handles its own double-tap
-  stage.addEventListener('pointerdown',e=>{if(!ok(e))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(e.pointerType!=='mouse')touchAt=Date.now();
-    if(pts.size===2){const [a,b]=[...pts.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:ZM.z,mx:(a.x+b.x)/2,my:(a.y+b.y)/2};drag=null;tap=null;lastTap=null;ZM.used=true}
+  stage.addEventListener('pointerdown',e=>{if(!ok(e))return;if(e.isPrimary){pts.clear();pinch=null;drag=null}pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(e.pointerType!=='mouse')touchAt=Date.now();
+    if(pts.size===2){const [a,b]=[...pts.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:ZM.z,mx:(a.x+b.x)/2,my:(a.y+b.y)/2,sc:false};drag=null;tap=null;lastTap=null;ZM.used=true}
     else if(pts.size===1){tap=e.pointerType!=='mouse'?{id:e.pointerId,x:e.clientX,y:e.clientY,t:Date.now()}:null;
       if(ZM.z>1.01){drag={x:e.clientX,y:e.clientY,tx:ZM.tx,ty:ZM.ty};try{stage.setPointerCapture(e.pointerId)}catch(_){}}}});
   stage.addEventListener('pointerup',e=>{const t=tap;tap=null;if(!t||t.id!==e.pointerId)return;const now=Date.now();
@@ -2574,9 +2574,16 @@ function zoomAt(z,px,py){z=Math.max(1,Math.min(8,z));const [cx,cy]=zoomCenter();
     else lastTap={x:e.clientX,y:e.clientY,t:now}});
   stage.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(pinch&&pts.size>=2){const [a,b]=[...pts.values()],d=Math.hypot(a.x-b.x,a.y-b.y),mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
-      ZM.tx+=mx-pinch.mx;ZM.ty+=my-pinch.my;pinch.mx=mx;pinch.my=my;zoomAt(pinch.z*d/pinch.d,mx,my)}
+      // two fingers held close together = pan: their gap jitters a few px, which used to swing the scale below 1 and snap the view back.
+      // scaling starts only once the gap clearly changes, measured from that moment (no jump)
+      if(!pinch.sc&&Math.abs(d-pinch.d)>Math.max(24,pinch.d*.15)){pinch.sc=true;pinch.d=Math.max(d,1);pinch.z=ZM.z}
+      ZM.tx+=mx-pinch.mx;ZM.ty+=my-pinch.my;pinch.mx=mx;pinch.my=my;
+      if(pinch.sc)zoomAt(pinch.z*d/pinch.d,mx,my);else{zoomClamp();zoomApply()}}
     else if(drag){ZM.tx=drag.tx+e.clientX-drag.x;ZM.ty=drag.ty+e.clientY-drag.y;zoomClamp();zoomApply()}});
-  const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(!pts.size)drag=null};
+  const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(!pts.size){drag=null;return}
+    // one finger lifted mid-gesture: the other keeps panning from where it is
+    if(pts.size===1&&ZM.z>1.01){const [q]=[...pts.values()];drag={x:q.x,y:q.y,tx:ZM.tx,ty:ZM.ty}}
+    else if(pts.size>=2){const [a,b]=[...pts.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:ZM.z,mx:(a.x+b.x)/2,my:(a.y+b.y)/2,sc:false}}};
   stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
   // iPad Safari ignores maximum-scale: block page pinch-zoom everywhere (the stage has its own zoom)
   document.addEventListener('gesturestart',e=>e.preventDefault());
