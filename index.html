@@ -822,6 +822,7 @@ header.tov .tsc{display:flex}
 #miniMeas svg.ph{width:15px;height:15px}
 body.t3d #mBtn{display:none!important}
 #mov{position:absolute;z-index:3;overflow:visible;touch-action:none;cursor:crosshair}
+#mov,#mBar,#mRes,#gPop{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none} /* iPad: no text selection / callout while tapping points */
 body.meas #stTop{display:none}
 #mBar{position:absolute;left:10px;top:10px;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:calc(100% - 270px);pointer-events:none}
 #mBar>*{pointer-events:auto}
@@ -1862,7 +1863,7 @@ function pkTile(t,i){if(S.tab!==t||!PK[t].open)return;const c=pkEl.querySelector
   const d=document.createElement('div');d.innerHTML=pkCell(t,i);const n=d.firstChild;c.replaceWith(n);pkWire(n)}
 function pkSync(){const t=S.tab,P=PK[t],on=!!(pkOK(t)&&P&&P.open);
   document.querySelectorAll('#tone button,#flip').forEach(b=>b.disabled=on); /* they act on the single cut: off while the grid is up */
-  try{prevSync()}catch(e){}if(P){const k=P.items.indexOf(curItem());if(k>=0)P.cur=k} /* yellow frame / next = the cut last on screen (also after 이전) */pkEl.classList.toggle('hidden',!on);if(on)pkRender();
+  try{prevSync()}catch(e){}if(P){const k=P.items.indexOf(curItem());if(k>=0)P.cur=k} /* yellow frame / next = the cut last on screen (also after 이전) */pkEl.classList.toggle('hidden',!on);if(on)pkRender();if(on&&MS&&MS.on)mToggle(false);
   const bk=$('#pkBack'),sh=!!(pkOK(t)&&P&&!P.open&&P.items.length&&P.g===(fillG[t]||0));bk.classList.toggle('hidden',!sh);
   if(sh){const k=P.items.indexOf(curItem());$('#pkCnt').textContent=(k<0?'–':k+1)+'/'+P.items.length}
   ['#favBtn','#info','#srcLink','#zoomUi'].forEach(q=>{const e=$(q);if(e)e.style.visibility=on?'hidden':''})}
@@ -1980,7 +1981,7 @@ const safeLink=u=>/^https?:\/\//i.test(String(u||''))?String(u):'';
 function applyView(){
   if(S.tone!=='color'&&S.tone!=='gray')S.tone='color'; // 2/3/5-tone were removed
   const t=S.tab,f=t==='3d'||S.tone==='color'?'':'grayscale(1)';
-  document.body.classList.toggle('t3d',t==='3d');if(window.fixDv)fixDv();if(S.d3light!=='off')S.d3lightLast=S.d3light;$('#d3Light').value=S.d3lightLast||'rand';$('#d3LightOn').checked=S.d3light!=='off';$('#d3Light').classList.toggle('off',S.d3light==='off');$('#d3Poly').checked=S.d3poly;
+  document.body.classList.toggle('t3d',t==='3d');if(window.fixDv)window.fixDv();if(S.d3light!=='off')S.d3lightLast=S.d3light;$('#d3Light').value=S.d3lightLast||'rand';$('#d3LightOn').checked=S.d3light!=='off';$('#d3Light').classList.toggle('off',S.d3light==='off');$('#d3Poly').checked=S.d3poly;
   img.style.filter=vid.style.filter=c3d.style.filter=f;
   img.classList.toggle('flip',S.flip);vid.classList.toggle('flip',S.flip);if(typeof ZM!=='undefined'&&ZM.z>1.01)zoomApply();c3d.classList.toggle('flip',S.flip);
   document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));document.body.dataset.tab=t;
@@ -2686,10 +2687,11 @@ mReset();
 const mOK=()=>S.tab!=='3d'&&!(typeof pkUp==='function'&&pkUp())&&!img.classList.contains('hidden');
 function mRect(){const m=media();if(m.classList.contains('hidden'))return null;const r=m.getBoundingClientRect(),sr=stage.getBoundingClientRect();return {l:r.left-sr.left,t:r.top-sr.top,w:r.width,h:r.height,sl:sr.left,st:sr.top}}
 const fx=v=>isFinite(v)?v.toFixed(2):'—',pcF=v=>isFinite(v)?Math.round(v*100)+'%':'—';
+const r1=v=>isFinite(v)&&v>0?v.toFixed(2)+' : 1':'—'; // ratio "a : 1" (a dash when the points give no height yet)
 // lengths in picture px (aspect kept), so ratios read the same at any zoom
 function mLen(a,b,R){return Math.hypot((b[0]-a[0])*R.w,(b[1]-a[1])*R.h)}
 // ---------- draw
-function mDraw(){mov.classList.toggle('hidden',!MS.on);if(!MS.on)return;const R=mRect();if(!R||!mOK()){mov.innerHTML='';return}
+function mDraw(){mov.classList.toggle('hidden',!MS.on);if(!MS.on)return;if(S.tab==='3d'||pkUp()){mToggle(false);return}const R=mRect();if(!R||!mOK()){mov.innerHTML='';return}
   Object.assign(mov.style,{left:R.l+'px',top:R.t+'px',width:R.w+'px',height:R.h+'px'});mov.setAttribute('viewBox',`0 0 ${R.w} ${R.h}`);
   const X=u=>u*R.w,Y=v=>v*R.h;let s='';
   const ln=(a,b,c,d,col,w,dash)=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${col||'#3d3b37'}" stroke-width="${w||2}"${dash?' stroke-dasharray="5 4"':''}/>`;
@@ -2715,7 +2717,7 @@ function mDraw(){mov.classList.toggle('hidden',!MS.on);if(!MS.on)return;const R=
 // ---------- results
 function mRows(){const R=mRect()||{w:1,h:1};
   if(MS.mode==='box'){const B=MS.box,w=(B.x1-B.x0)*R.w,h=(B.y1-B.y0)*R.h,L=B.l;
-    return [['얼굴 폭 : 높이',fx(w/h)+' : 1'],...M_LINES.map((n,i)=>[`<i style="background:${n[1]}"></i>${n[0]} 높이`,pcF(L[i])]),['눈 위 : 눈 아래',fx(L[1]/(1-L[1]))+' : 1'],['눈 ~ 입',pcF(L[3]-L[1])]]}
+    return [['얼굴 폭 : 높이',r1(w/h)],...M_LINES.map((n,i)=>[`<i style="background:${n[1]}"></i>${n[0]} 높이`,pcF(L[i])]),['눈 위 : 눈 아래',r1(L[1]/(1-L[1]))],['눈 ~ 입',pcF(L[3]-L[1])]]}
   if(MS.mode==='rul'){if(!MS.segs.length)return [['선 없음','두 점 찍기']];const L=MS.segs.map(g=>mLen(g[0],g[1],R)),base=L[MS.base]||1;
     const rows=MS.segs.map((g,i)=>[`<i style="background:${i===MS.base?'#c58b9a':'#5b7fb0'}"></i>선 ${i+1}`+(i===MS.base?' (기준)':''),i===MS.base?'1.00':fx(L[i]/base)+' 배']);
     if(MS.ang){const deg=g=>Math.atan2((g[1][1]-g[0][1])*R.h,(g[1][0]-g[0][0])*R.w)*180/Math.PI;
@@ -2723,7 +2725,7 @@ function mRows(){const R=mRect()||{w:1,h:1};
       if(MS.segs.length>=2){let d=Math.abs(deg(MS.segs[0])-deg(MS.segs[1]))%180;rows.push(['선 1 ↔ 선 2',Math.round(Math.min(d,180-d))+'°'])}}
     return rows}
   const P=MS.pts,has=i=>P.length>i,g=i=>P[i],W=i=>g(i)[0]*R.w,H=i=>g(i)[1]*R.h,fh=has(1)?H(1)-H(0):NaN,fw=has(3)?W(3)-W(2):NaN,ew=has(5)?W(5)-W(4):NaN;
-  return [['얼굴 폭 : 높이',has(3)?fx(fw/fh)+' : 1':'—'],['눈 너비 / 얼굴 폭',has(5)?pcF(ew/fw):'—'],['미간 / 눈 너비',has(6)?fx((W(6)-W(5))/ew):'—'],
+  return [['얼굴 폭 : 높이',has(3)?r1(fw/fh):'—'],['눈 너비 / 얼굴 폭',has(5)?pcF(ew/fw):'—'],['미간 / 눈 너비',has(6)?fx((W(6)-W(5))/ew):'—'],
     ['눈 세로 / 가로',has(9)?fx((H(9)-H(8))/ew):'—'],['눈 중심 높이',has(9)?pcF(((H(8)+H(9))/2-H(0))/fh):'—'],['코끝 높이',has(10)?pcF((H(10)-H(0))/fh):'—'],['입 높이',has(11)?pcF((H(11)-H(0))/fh):'—']]}
 function mSaved(){try{return JSON.parse(localStorage.getItem(M_KEY)||'[]')}catch(_){return []}}
 function mStore(a){try{localStorage.setItem(M_KEY,JSON.stringify(a.slice(-60)))}catch(_){toast('저장 공간 부족','err')}}
@@ -2745,6 +2747,7 @@ function mRender(){mDraw();mUI()}
 function mToggle(on){on=on===undefined?!MS.on:on;
   if(on&&S.tab==='3d'){toast('3D 모델링 탭에서는 측정 불가');return}
   if(on&&typeof pkUp==='function'&&pkUp()){toast('컷을 먼저 고르기');return}
+  if(on&&!MS.on&&innerWidth<700)MS.fold=true; // phones: results start folded (title bar only) so they don't cover the face
   MS.on=on;if(on&&typeof gClose==='function')gClose(true);mRender();if(typeof placeToasts==='function')placeToasts()}
 // ---------- pointer: tap = place point · drag a handle = move it · drag empty = pan (zoomed) · two fingers = zoom (stage handler)
 (()=>{const mp=new Map();let drag=null,tap=null,pan=null;
