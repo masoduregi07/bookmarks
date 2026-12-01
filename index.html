@@ -2680,9 +2680,9 @@ const M_MODES=[['box','박스','selection'],['rul','자','ruler'],['lm','점 찍
 const M_LINES=[['이마선','#c58b9a'],['눈','#5b7fb0'],['코','#5c9a74'],['입','#b08a3c']];
 const M_LM=['정수리','턱 끝','얼굴 왼쪽','얼굴 오른쪽','왼눈 바깥','왼눈 안쪽','오른눈 안쪽','오른눈 바깥','눈 위','눈 아래','코끝','입'];
 const M_KEY='cutref-meas';
-const M_SH={'얼굴 폭 : 높이':'폭:높이','이마선 높이':'이마','눈 높이':'눈','코 높이':'코','입 높이':'입','눈 위 : 눈 아래':'눈 위:아래','눈 ~ 입':'눈~입','눈 너비 / 얼굴 폭':'눈폭/얼굴','미간 / 눈 너비':'미간/눈','눈 세로 / 가로':'눈 세/가','눈 중심 높이':'눈 높이','코끝 높이':'코'};
+const M_SH={'기울기':'기울기','얼굴 폭 : 높이':'폭:높이','이마선 높이':'이마','눈 높이':'눈','코 높이':'코','입 높이':'입','눈 위 : 눈 아래':'눈 위:아래','눈 ~ 입':'눈~입','눈 너비 / 얼굴 폭':'눈폭/얼굴','미간 / 눈 너비':'미간/눈','눈 세로 / 가로':'눈 세/가','눈 중심 높이':'눈 높이','코끝 높이':'코'};
 const mov=$('#mov'),mBar=$('#mBar'),mRes=$('#mRes');
-function mReset(){MS.box={x0:.3,x1:.7,y0:.18,y1:.86,l:[.27,.52,.68,.8]};MS.segs=[];MS.pend=null;MS.base=0;MS.pts=[]}
+function mReset(){MS.box={cx:.5,cy:.52,w:.4,h:.68,a:0,l:[.27,.52,.68,.8]};MS.segs=[];MS.pend=null;MS.base=0;MS.pts=[]}
 mReset();
 const mOK=()=>S.tab!=='3d'&&!(typeof pkUp==='function'&&pkUp())&&!img.classList.contains('hidden');
 function mRect(){const m=media();if(m.classList.contains('hidden'))return null;const r=m.getBoundingClientRect(),sr=stage.getBoundingClientRect();return {l:r.left-sr.left,t:r.top-sr.top,w:r.width,h:r.height,sl:sr.left,st:sr.top}}
@@ -2697,12 +2697,16 @@ function mDraw(){mov.classList.toggle('hidden',!MS.on);if(!MS.on)return;if(S.tab
   const ln=(a,b,c,d,col,w,dash)=>`<line pointer-events="none" x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${col||'#3d3b37'}" stroke-width="${w||2}"${dash?' stroke-dasharray="5 4"':''}/>`;
   const hd=(x,y,k,col)=>`<rect x="${x-7}" y="${y-7}" width="14" height="14" fill="${col||'#fff'}" stroke="#3d3b37" stroke-width="2"/><rect data-k="${k}" x="${x-17}" y="${y-17}" width="34" height="34" fill="transparent"/>`;
   const lb=(x,y,t,anc,bg)=>{const w=t.length*6.4+10,ax=anc==='e'?x-w:anc==='m'?x-w/2:x;return `<rect pointer-events="none" x="${ax}" y="${y-8}" width="${w}" height="16" fill="${bg||'#3d3b37'}"/><text pointer-events="none" x="${ax+5}" y="${y+4}" font-size="9" font-family="Galmuri9,monospace" fill="${bg?'#3d3b37':'#fff'}">${esc(t)}</text>`};
-  if(MS.mode==='box'){const B=MS.box,x0=X(B.x0),x1=X(B.x1),y0=Y(B.y0),y1=Y(B.y1),w=x1-x0,h=y1-y0,right=x1+8+64<R.w;
-    s+=`<rect data-k="mv" x="${x0}" y="${y0}" width="${w}" height="${h}" fill="rgba(205,220,240,.16)" stroke="#3d3b37" stroke-width="2" style="cursor:move"/>`;
-    for(let k=1;k<10;k++){const y=y0+h*k/10;s+=ln(x0,y,x0+(k%5?6:12),y,'#3d3b37',1)}
-    s+=ln((x0+x1)/2,y0,(x0+x1)/2,y1,'#fff',1,1);
-    B.l.forEach((f,i)=>{const y=y0+h*f,[n,c]=M_LINES[i];s+=ln(x0,y,x1,y,c,2)+`<line data-k="L${i}" x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="transparent" stroke-width="18" style="cursor:ns-resize"/>`+(right?lb(x1+6,y,`${n} ${pcF(f)}`):lb(x0-22,y,`${n} ${pcF(f)}`,'e'))+hd(x0-(right?16:0),y,'L'+i,c)});
-    s+=hd(x0,y0,'tl')+hd(x1,y0,'tr')+hd(x0,y1,'bl')+hd(x1,y1,'br')}
+  if(MS.mode==='box'){const B=MS.box,W=B.w*R.w,H=B.h*R.h,cx=X(B.cx),cy=Y(B.cy),ca=Math.cos(B.a),sa=Math.sin(B.a),deg=B.a*180/Math.PI;
+    const G=(lx,ly)=>[cx+lx*ca-ly*sa,cy+lx*sa+ly*ca],x0=-W/2,x1=W/2,y0=-H/2,y1=H/2;
+    let g=`<rect data-k="mv" x="${x0}" y="${y0}" width="${W}" height="${H}" fill="rgba(205,220,240,.16)" stroke="#3d3b37" stroke-width="2" style="cursor:move"/>`;
+    for(let k=1;k<10;k++){const y=y0+H*k/10;g+=ln(x0,y,x0+(k%5?6:12),y,'#3d3b37',1)}
+    g+=ln(0,y0,0,y1,'#fff',1,1)+ln(0,y0,0,y0-22,'#3d3b37',1.5);
+    B.l.forEach((f,i)=>{const y=y0+H*f,c=M_LINES[i][1];g+=ln(x0,y,x1,y,c,2)+`<line data-k="L${i}" x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="transparent" stroke-width="18" style="cursor:ns-resize"/>`+hd(x0-16,y,'L'+i,c)});
+    g+=hd(x0,y0,'tl')+hd(x1,y0,'tr')+hd(x0,y1,'bl')+hd(x1,y1,'br');
+    g+=`<circle cx="0" cy="${y0-30}" r="8" fill="#f7e3a1" stroke="#3d3b37" stroke-width="2"/><path pointer-events="none" d="M-3.5 ${y0-31.5}a4 4 0 1 1 1.2 4.2" fill="none" stroke="#3d3b37" stroke-width="1.5"/><circle data-k="rot" cx="0" cy="${y0-30}" r="18" fill="transparent" style="cursor:grab"/>`;
+    s+=`<g transform="translate(${cx} ${cy}) rotate(${deg})">${g}</g>`;
+    B.l.forEach((f,i)=>{const [px,py]=G(x1,y0+H*f),n=M_LINES[i][0];s+=px+70<R.w?lb(px+8,py,`${n} ${pcF(f)}`):lb(G(x0,y0+H*f)[0]-24,G(x0,y0+H*f)[1],`${n} ${pcF(f)}`,'e')})}
   // a point = small cross with an open center (the spot under it stays visible), white halo for any background; big invisible hit area for fingers
   const cr=(x,y,col)=>{const d=`M${x-7} ${y}H${x-2.5}M${x+2.5} ${y}H${x+7}M${x} ${y-7}V${y-2.5}M${x} ${y+2.5}V${y+7}`;
     return `<g pointer-events="none"><path d="${d}" stroke="#fff" stroke-width="3.2" stroke-linecap="square" opacity=".9"/><path d="${d}" stroke="${col}" stroke-width="1.4"/><rect x="${x-.75}" y="${y-.75}" width="1.5" height="1.5" fill="${col}"/></g>`};
@@ -2721,8 +2725,8 @@ function mDraw(){mov.classList.toggle('hidden',!MS.on);if(!MS.on)return;if(S.tab
   mov.innerHTML=s}
 // ---------- results
 function mRows(){const R=mRect()||{w:1,h:1};
-  if(MS.mode==='box'){const B=MS.box,w=(B.x1-B.x0)*R.w,h=(B.y1-B.y0)*R.h,L=B.l;
-    return [['얼굴 폭 : 높이',r1(w/h)],...M_LINES.map((n,i)=>[`<i style="background:${n[1]}"></i>${n[0]} 높이`,pcF(L[i])]),['눈 위 : 눈 아래',r1(L[1]/(1-L[1]))],['눈 ~ 입',pcF(L[3]-L[1])]]}
+  if(MS.mode==='box'){const B=MS.box,w=B.w*R.w,h=B.h*R.h,L=B.l,dg=Math.round(B.a*180/Math.PI);
+    return [['얼굴 폭 : 높이',r1(w/h)],['기울기',(dg>0?'+':'')+dg+'°'],...M_LINES.map((n,i)=>[`<i style="background:${n[1]}"></i>${n[0]} 높이`,pcF(L[i])]),['눈 위 : 눈 아래',r1(L[1]/(1-L[1]))],['눈 ~ 입',pcF(L[3]-L[1])]]}
   if(MS.mode==='rul'){if(!MS.segs.length)return [['선 없음','두 점 찍기']];const L=MS.segs.map(g=>mLen(g[0],g[1],R)),base=L[MS.base]||1;
     const rows=MS.segs.map((g,i)=>[`<i style="background:${i===MS.base?'#c58b9a':'#5b7fb0'}"></i>선 ${i+1}`+(i===MS.base?' (기준)':''),i===MS.base?'1.00':fx(L[i]/base)+' 배']);
     if(MS.ang){const deg=g=>Math.atan2((g[1][1]-g[0][1])*R.h,(g[1][0]-g[0][0])*R.w)*180/Math.PI;
@@ -2738,13 +2742,14 @@ function mUI(){mBar.classList.toggle('hidden',!MS.on);mRes.classList.toggle('hid
   ['#mBtn','#miniMeas'].forEach(q=>{const b=$(q);if(b){b.classList.toggle('on',MS.on);b.setAttribute('aria-pressed',MS.on)}});
   if(!MS.on)return;
   let ctx='';
+  if(MS.mode==='box'){const dg=Math.round(MS.box.a*180/Math.PI);ctx=`<button class="chip${dg?' y':''}" id="mLvl" data-tip="누르면 0°">기울기 <b>${(dg>0?'+':'')+dg}°</b></button>`}
   if(MS.mode==='rul')ctx=`<button class="chip y" id="mBase">기준 <b>${MS.segs.length?'선 '+(MS.base+1):'—'}</b></button><button class="chip ${MS.ang?'y':''}" id="mAng" aria-pressed="${MS.ang}">${mic('angle')}각도</button>`;
   if(MS.mode==='lm')ctx=MS.pts.length<M_LM.length?`<span class="nxt"><i></i>${MS.pts.length+1}/${M_LM.length} ${M_LM[MS.pts.length]}</span>`:`<span class="nxt"><i></i>완료</span>`;
   mBar.innerHTML=`<div class="seg mseg">${M_MODES.map(m=>`<button data-mm="${m[0]}" class="${m[0]===MS.mode?'on':''}">${mic(m[2])}${m[1]}</button>`).join('')}</div>${ctx}<button class="chip ib" id="mUndo" aria-label="되돌리기" data-tip="되돌리기">${mic('arrow-counter-clockwise')}</button><button class="chip ib" id="mClr" aria-label="초기화" data-tip="초기화">${mic('trash')}</button>`;
   const nm=M_MODES.find(m=>m[0]===MS.mode)[1],canCmp=MS.mode!=='rul';
   let body;
-  if(MS.cmp&&canCmp){const all=mSaved().filter(e=>e.mode===MS.mode),cols=all.length?all[0].rows.map(r=>r[0]):[];
-    body=all.length?`<div class="mcw"><table class="mcmp"><tr><th>컷</th>${cols.map(c=>`<th>${esc(M_SH[c]||c)}</th>`).join('')}<th></th></tr>${all.slice().reverse().map(e=>`<tr><td title="${esc(e.title)}">${esc(e.title||'(제목 없음)')}</td>${e.rows.map(r=>`<td class="v">${esc(r[1])}</td>`).join('')}<td><button class="mdel" data-del="${e.id}" aria-label="삭제">×</button></td></tr>`).join('')}</table></div>`:`<div class="mempty">저장한 측정 없음</div>`}
+  if(MS.cmp&&canCmp){const all=mSaved().filter(e=>e.mode===MS.mode),cols=all.length?all[all.length-1].rows.map(r=>r[0]):[];
+    body=all.length?`<div class="mcw"><table class="mcmp"><tr><th>컷</th>${cols.map(c=>`<th>${esc(M_SH[c]||c)}</th>`).join('')}<th></th></tr>${all.slice().reverse().map(e=>`<tr><td title="${esc(e.title)}">${esc(e.title||'(제목 없음)')}</td>${cols.map(c=>{const r=e.rows.find(x=>x[0]===c);return `<td class="v">${esc(r?r[1]:'—')}</td>`}).join('')}<td><button class="mdel" data-del="${e.id}" aria-label="삭제">×</button></td></tr>`).join('')}</table></div>`:`<div class="mempty">저장한 측정 없음</div>`}
   else body=`<table>${mRows().map(r=>`<tr><td>${r[0]}</td><td class="v">${r[1]}</td></tr>`).join('')}</table>`;
   mRes.innerHTML=`<div class="tt"><span>측정 · ${MS.cmp&&canCmp?'비교 · ':''}${nm}</span><button id="mFold" aria-label="${MS.fold?'펼치기':'접기'}">${MS.fold?'+':'−'}</button></div>`+
     (MS.fold?'':body+`<div class="ft">${MS.cmp&&canCmp?'':`<button class="chip" id="mSave">${mic('floppy-disk')}저장</button>`}${canCmp?`<button class="chip ${MS.cmp?'y':''}" id="mCmp">${mic('table')}${MS.cmp?'돌아가기':'비교'}</button>`:''}${MS.cmp&&canCmp?'':`<button class="chip" id="mCopy">${mic('copy')}복사</button>`}</div>`)}
@@ -2760,14 +2765,18 @@ function mToggle(on){on=on===undefined?!MS.on:on;
   mov.addEventListener('pointerdown',e=>{if(e.button>0)return;mp.set(e.pointerId,1);
     if(mp.size>1){drag=tap=pan=null;return} // second finger: pinch belongs to the stage zoom
     const k=e.target.dataset&&e.target.dataset.k;
-    if(k){drag={k,id:e.pointerId,x:e.clientX,y:e.clientY,moved:false,p0:nrm(e),b0:{...MS.box}};try{mov.setPointerCapture(e.pointerId)}catch(_){}return}
+    if(k){drag={k,id:e.pointerId,x:e.clientX,y:e.clientY,moved:false,p0:nrm(e),b0:{...MS.box,l:[...MS.box.l]}};try{mov.setPointerCapture(e.pointerId)}catch(_){}return}
     tap={id:e.pointerId,x:e.clientX,y:e.clientY};try{mov.setPointerCapture(e.pointerId)}catch(_){}});
   mov.addEventListener('pointermove',e=>{
     if(drag&&e.pointerId===drag.id){if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<5)return;drag.moved=true;const [u,v]=nrm(e),k=drag.k,B=MS.box;
-      if(MS.mode==='box'&&k==='mv'){const b0=drag.b0,bw=b0.x1-b0.x0,bh=b0.y1-b0.y0,dx=Math.max(-b0.x0,Math.min(1-b0.x1,u-drag.p0[0])),dy=Math.max(-b0.y0,Math.min(1-b0.y1,v-drag.p0[1]));
-        B.x0=b0.x0+dx;B.x1=B.x0+bw;B.y0=b0.y0+dy;B.y1=B.y0+bh}
-      else if(MS.mode==='box'){if(k[0]==='L'){B.l[+k.slice(1)]=Math.max(.01,Math.min(.99,(v-B.y0)/(B.y1-B.y0)))}
-        else{const mn=.04;if(k[1]==='l')B.x0=Math.min(u,B.x1-mn);else B.x1=Math.max(u,B.x0+mn);if(k[0]==='t')B.y0=Math.min(v,B.y1-mn);else B.y1=Math.max(v,B.y0+mn)}}
+      if(MS.mode==='box'){const rr=mov.getBoundingClientRect(),Wr=rr.width,Hr=rr.height,PX=e.clientX-rr.left,PY=e.clientY-rr.top,C=[B.cx*Wr,B.cy*Hr],ca=Math.cos(B.a),sa=Math.sin(B.a),W=B.w*Wr,H=B.h*Hr;
+        const toL=(x,y)=>{const dx=x-C[0],dy=y-C[1];return [dx*ca+dy*sa,-dx*sa+dy*ca]};
+        if(k==='mv'){const b0=drag.b0;B.cx=Math.max(0,Math.min(1,b0.cx+(e.clientX-drag.x)/Wr));B.cy=Math.max(0,Math.min(1,b0.cy+(e.clientY-drag.y)/Hr))}
+        else if(k==='rot'){let an=Math.atan2(PX-C[0],-(PY-C[1]));if(Math.abs(an)<3*Math.PI/180)an=0;B.a=an} // snaps level near 0°
+        else if(k[0]==='L'){const [,ly]=toL(PX,PY);B.l[+k.slice(1)]=Math.max(.01,Math.min(.99,(ly+H/2)/H))}
+        else{const [lx,ly]=toL(PX,PY),ox=k[1]==='l'?W/2:-W/2,oy=k[0]==='t'?H/2:-H/2,mn=24;
+          const nx=k[1]==='l'?Math.min(lx,ox-mn):Math.max(lx,ox+mn),ny=k[0]==='t'?Math.min(ly,oy-mn):Math.max(ly,oy+mn),mx=(nx+ox)/2,my=(ny+oy)/2;
+          B.cx=(C[0]+mx*ca-my*sa)/Wr;B.cy=(C[1]+mx*sa+my*ca)/Hr;B.w=Math.abs(nx-ox)/Wr;B.h=Math.abs(ny-oy)/Hr}}
       if(MS.mode==='rul'){const i=parseInt(k.slice(1)),j=k.slice(-1)==='a'?0:1;if(MS.segs[i])MS.segs[i][j]=[u,v]}
       if(MS.mode==='lm'){const i=+k.slice(1);if(MS.pts[i])MS.pts[i]=[u,v]}
       mRender();return}
@@ -2786,6 +2795,7 @@ mBar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)retur
   if(b.dataset.mm){MS.mode=b.dataset.mm;MS.pend=null;MS.cmp=false;mRender();return}
   if(b.id==='mUndo'){if(MS.mode==='rul'){if(MS.pend)MS.pend=null;else MS.segs.pop();MS.base=Math.min(MS.base,Math.max(0,MS.segs.length-1))}if(MS.mode==='lm')MS.pts.pop();if(MS.mode==='box'){const s=MS.segs,p=MS.pts;mReset();MS.segs=s;MS.pts=p}mRender()}
   if(b.id==='mClr'){if(MS.mode==='rul'){MS.segs=[];MS.pend=null;MS.base=0}if(MS.mode==='lm')MS.pts=[];if(MS.mode==='box'){const s=MS.segs,p=MS.pts;mReset();MS.segs=s;MS.pts=p}mRender()}
+  if(b.id==='mLvl'){MS.box.a=0;mRender()}
   if(b.id==='mBase'&&MS.segs.length){MS.base=(MS.base+1)%MS.segs.length;mRender()}
   if(b.id==='mAng'){MS.ang=!MS.ang;mRender()}});
 mRes.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
