@@ -2680,14 +2680,23 @@ const M_MODES=[['box','박스','selection'],['rul','자','ruler'],['lm','점 찍
 const M_LINES=[['이마선','#c58b9a'],['눈','#5b7fb0'],['코','#5c9a74'],['입','#b08a3c']];
 const M_LM=['정수리','턱 끝','얼굴 왼쪽','얼굴 오른쪽','왼눈 바깥','왼눈 안쪽','오른눈 안쪽','오른눈 바깥','눈 위','눈 아래','코끝','입'];
 const M_KEY='cutref-meas';
-const M_SH={'기울기':'기울기','얼굴 폭 : 높이':'폭:높이','이마선 높이':'이마','눈 높이':'눈','코 높이':'코','입 높이':'입','눈 위 : 눈 아래':'눈 위:아래','눈 ~ 입':'눈~입','눈 너비 / 얼굴 폭':'눈폭/얼굴','미간 / 눈 너비':'미간/눈','눈 세로 / 가로':'눈 세/가','눈 중심 높이':'눈 높이','코끝 높이':'코'};
+const M_SH={'기울기':'기울기','눈선 좌 : 우':'좌:우','얼굴 폭 : 높이':'폭:높이','이마선 높이':'이마','눈 높이':'눈','코 높이':'코','입 높이':'입','눈 위 : 눈 아래':'눈 위:아래','눈 ~ 입':'눈~입','눈 너비 / 얼굴 폭':'눈폭/얼굴','미간 / 눈 너비':'미간/눈','눈 세로 / 가로':'눈 세/가','눈 중심 높이':'눈 높이','코끝 높이':'코'};
 const mov=$('#mov'),mBar=$('#mBar'),mRes=$('#mRes');
-function mReset(){MS.box={cx:.5,cy:.52,w:.4,h:.68,a:0,l:[.27,.52,.68,.8]};MS.segs=[];MS.pend=null;MS.base=0;MS.pts=[]}
+function mBox0(){return {p:[[.3,.18],[.7,.18],[.7,.86],[.3,.86]],l:[[.27,.27],[.52,.52],[.68,.68],[.8,.8]],c:[.5,.5]}} // mesh: TL TR BR BL · each guide = [left end, right end] · center line = [top, bottom]
+function mReset(){MS.box=mBox0();MS.segs=[];MS.pend=null;MS.base=0;MS.pts=[]}
 mReset();
 const mOK=()=>S.tab!=='3d'&&!(typeof pkUp==='function'&&pkUp())&&!img.classList.contains('hidden');
 function mRect(){const m=media();if(m.classList.contains('hidden'))return null;const r=m.getBoundingClientRect(),sr=stage.getBoundingClientRect();return {l:r.left-sr.left,t:r.top-sr.top,w:r.width,h:r.height,sl:sr.left,st:sr.top}}
 const fx=v=>isFinite(v)?v.toFixed(2):'—',pcF=v=>isFinite(v)?Math.round(v*100)+'%':'—';
 const r1=v=>isFinite(v)&&v>0?v.toFixed(2)+' : 1':'—'; // ratio "a : 1" (a dash when the points give no height yet)
+const lerp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t],dist=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1]);
+function proj(p,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy||1;return ((p[0]-a[0])*dx+(p[1]-a[1])*dy)/L} // 0..1 along a→b
+function inter(a,b,c,d){const r=[b[0]-a[0],b[1]-a[1]],q=[d[0]-c[0],d[1]-c[1]],den=r[0]*q[1]-r[1]*q[0];if(Math.abs(den)<1e-9)return null;
+  const t=((c[0]-a[0])*q[1]-(c[1]-a[1])*q[0])/den,u=((c[0]-a[0])*r[1]-(c[1]-a[1])*r[0])/den;return {t,u}} // t along a→b, u along c→d
+// the mesh in picture px: corners, center line, guide lines
+function mT(g,i){const [a,b]=g.G[i],x=inter(g.T,g.Bm,a,b);return x?x.t:NaN}
+function mGeo(R){const B=MS.box,P=B.p.map(q=>[q[0]*R.w,q[1]*R.h]),[TL,TR,BR,BL]=P,T=lerp(TL,TR,B.c[0]),Bm=lerp(BL,BR,B.c[1]);
+  return {P,TL,TR,BR,BL,T,Bm,G:B.l.map(f=>[lerp(TL,BL,f[0]),lerp(TR,BR,f[1])])}}
 // lengths in picture px (aspect kept), so ratios read the same at any zoom
 function mLen(a,b,R){return Math.hypot((b[0]-a[0])*R.w,(b[1]-a[1])*R.h)}
 // ---------- draw
@@ -2697,16 +2706,16 @@ function mDraw(){mov.classList.toggle('hidden',!MS.on);if(!MS.on)return;if(S.tab
   const ln=(a,b,c,d,col,w,dash)=>`<line pointer-events="none" x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${col||'#3d3b37'}" stroke-width="${w||2}"${dash?' stroke-dasharray="5 4"':''}/>`;
   const hd=(x,y,k,col)=>`<rect x="${x-7}" y="${y-7}" width="14" height="14" fill="${col||'#fff'}" stroke="#3d3b37" stroke-width="2"/><rect data-k="${k}" x="${x-17}" y="${y-17}" width="34" height="34" fill="transparent"/>`;
   const lb=(x,y,t,anc,bg)=>{const w=t.length*6.4+10,ax=anc==='e'?x-w:anc==='m'?x-w/2:x;return `<rect pointer-events="none" x="${ax}" y="${y-8}" width="${w}" height="16" fill="${bg||'#3d3b37'}"/><text pointer-events="none" x="${ax+5}" y="${y+4}" font-size="9" font-family="Galmuri9,monospace" fill="${bg?'#3d3b37':'#fff'}">${esc(t)}</text>`};
-  if(MS.mode==='box'){const B=MS.box,W=B.w*R.w,H=B.h*R.h,cx=X(B.cx),cy=Y(B.cy),ca=Math.cos(B.a),sa=Math.sin(B.a),deg=B.a*180/Math.PI;
-    const G=(lx,ly)=>[cx+lx*ca-ly*sa,cy+lx*sa+ly*ca],x0=-W/2,x1=W/2,y0=-H/2,y1=H/2;
-    let g=`<rect data-k="mv" x="${x0}" y="${y0}" width="${W}" height="${H}" fill="rgba(205,220,240,.16)" stroke="#3d3b37" stroke-width="2" style="cursor:move"/>`;
-    for(let k=1;k<10;k++){const y=y0+H*k/10;g+=ln(x0,y,x0+(k%5?6:12),y,'#3d3b37',1)}
-    g+=ln(0,y0,0,y1,'#fff',1,1)+ln(0,y0,0,y0-22,'#3d3b37',1.5);
-    B.l.forEach((f,i)=>{const y=y0+H*f,c=M_LINES[i][1];g+=ln(x0,y,x1,y,c,2)+`<line data-k="L${i}" x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="transparent" stroke-width="18" style="cursor:ns-resize"/>`+hd(x0-16,y,'L'+i,c)});
-    g+=hd(x0,y0,'tl')+hd(x1,y0,'tr')+hd(x0,y1,'bl')+hd(x1,y1,'br');
-    g+=`<circle cx="0" cy="${y0-30}" r="8" fill="#f7e3a1" stroke="#3d3b37" stroke-width="2"/><path pointer-events="none" d="M-3.5 ${y0-31.5}a4 4 0 1 1 1.2 4.2" fill="none" stroke="#3d3b37" stroke-width="1.5"/><circle data-k="rot" cx="0" cy="${y0-30}" r="18" fill="transparent" style="cursor:grab"/>`;
-    s+=`<g transform="translate(${cx} ${cy}) rotate(${deg})">${g}</g>`;
-    B.l.forEach((f,i)=>{const [px,py]=G(x1,y0+H*f),n=M_LINES[i][0];s+=px+70<R.w?lb(px+8,py,`${n} ${pcF(f)}`):lb(G(x0,y0+H*f)[0]-24,G(x0,y0+H*f)[1],`${n} ${pcF(f)}`,'e')})}
+  if(MS.mode==='box'){const B=MS.box,g=mGeo(R),{TL,TR,BR,BL,T,Bm}=g,pt=q=>q[0]+','+q[1];
+    s+=`<polygon data-k="mv" points="${[TL,TR,BR,BL].map(pt).join(' ')}" fill="rgba(205,220,240,.16)" stroke="#3d3b37" stroke-width="2" stroke-linejoin="round" style="cursor:move"/>`;
+    for(let k=1;k<10;k++){const a=lerp(TL,BL,k/10),b=lerp(TR,BR,k/10),d=dist(a,b)||1,n=k%5?6:12;s+=ln(a[0],a[1],a[0]+(b[0]-a[0])/d*n,a[1]+(b[1]-a[1])/d*n,'#3d3b37',1)}
+    s+=ln(T[0],T[1],Bm[0],Bm[1],'#fff',1,1);
+    g.G.forEach(([a,b],i)=>{const [n,c]=M_LINES[i];s+=ln(a[0],a[1],b[0],b[1],c,2)+`<line data-k="Lb${i}" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="transparent" stroke-width="18" style="cursor:ns-resize"/>`});
+    const sq=(q,k,col,z)=>`<rect pointer-events="none" x="${q[0]-z}" y="${q[1]-z}" width="${z*2}" height="${z*2}" fill="${col}" stroke="#3d3b37" stroke-width="1.5"/><circle data-k="${k}" cx="${q[0]}" cy="${q[1]}" r="17" fill="transparent"/>`;
+    g.G.forEach(([a,b],i)=>{const c=M_LINES[i][1];s+=sq(a,'Ll'+i,c,4.5)+sq(b,'Lr'+i,c,4.5)});
+    s+=`<path pointer-events="none" d="M${T[0]} ${T[1]-6}l5 6l-5 6l-5 -6z M${Bm[0]} ${Bm[1]-6}l5 6l-5 6l-5 -6z" fill="#fff" stroke="#3d3b37" stroke-width="1.5"/><circle data-k="c0" cx="${T[0]}" cy="${T[1]}" r="15" fill="transparent"/><circle data-k="c1" cx="${Bm[0]}" cy="${Bm[1]}" r="15" fill="transparent"/>`;
+    g.P.forEach((q,i)=>{s+=sq(q,'v'+i,'#fff',6.5)});
+    g.G.forEach(([a,b],i)=>{const [n]=M_LINES[i],t=mT(g,i);const lab=`${n} ${pcF(t)}`;s+=b[0]+70<R.w?lb(b[0]+10,b[1],lab):lb(a[0]-10,a[1],lab,'e')})}
   // a point = small cross with an open center (the spot under it stays visible), white halo for any background; big invisible hit area for fingers
   const cr=(x,y,col)=>{const d=`M${x-7} ${y}H${x-2.5}M${x+2.5} ${y}H${x+7}M${x} ${y-7}V${y-2.5}M${x} ${y+2.5}V${y+7}`;
     return `<g pointer-events="none"><path d="${d}" stroke="#fff" stroke-width="3.2" stroke-linecap="square" opacity=".9"/><path d="${d}" stroke="${col}" stroke-width="1.4"/><rect x="${x-.75}" y="${y-.75}" width="1.5" height="1.5" fill="${col}"/></g>`};
@@ -2725,8 +2734,9 @@ function mDraw(){mov.classList.toggle('hidden',!MS.on);if(!MS.on)return;if(S.tab
   mov.innerHTML=s}
 // ---------- results
 function mRows(){const R=mRect()||{w:1,h:1};
-  if(MS.mode==='box'){const B=MS.box,w=B.w*R.w,h=B.h*R.h,L=B.l,dg=Math.round(B.a*180/Math.PI);
-    return [['얼굴 폭 : 높이',r1(w/h)],['기울기',(dg>0?'+':'')+dg+'°'],...M_LINES.map((n,i)=>[`<i style="background:${n[1]}"></i>${n[0]} 높이`,pcF(L[i])]),['눈 위 : 눈 아래',r1(L[1]/(1-L[1]))],['눈 ~ 입',pcF(L[3]-L[1])]]}
+  if(MS.mode==='box'){const g=mGeo(R),H=dist(g.T,g.Bm),W=(dist(g.TL,g.TR)+dist(g.BL,g.BR))/2,L=[0,1,2,3].map(i=>mT(g,i)),e=g.G[1],x=inter(e[0],e[1],g.T,g.Bm);
+    const lr=x&&x.t>0&&x.t<1?`${Math.round(x.t*100)} : ${100-Math.round(x.t*100)}`:'—';
+    return [['얼굴 폭 : 높이',r1(W/H)],...M_LINES.map((n,i)=>[`<i style="background:${n[1]}"></i>${n[0]} 높이`,pcF(L[i])]),['눈 위 : 눈 아래',r1(L[1]/(1-L[1]))],['눈 ~ 입',pcF(L[3]-L[1])],['눈선 좌 : 우',lr]]}
   if(MS.mode==='rul'){if(!MS.segs.length)return [['선 없음','두 점 찍기']];const L=MS.segs.map(g=>mLen(g[0],g[1],R)),base=L[MS.base]||1;
     const rows=MS.segs.map((g,i)=>[`<i style="background:${i===MS.base?'#c58b9a':'#5b7fb0'}"></i>선 ${i+1}`+(i===MS.base?' (기준)':''),i===MS.base?'1.00':fx(L[i]/base)+' 배']);
     if(MS.ang){const deg=g=>Math.atan2((g[1][1]-g[0][1])*R.h,(g[1][0]-g[0][0])*R.w)*180/Math.PI;
@@ -2742,7 +2752,7 @@ function mUI(){mBar.classList.toggle('hidden',!MS.on);mRes.classList.toggle('hid
   ['#mBtn','#miniMeas'].forEach(q=>{const b=$(q);if(b){b.classList.toggle('on',MS.on);b.setAttribute('aria-pressed',MS.on)}});
   if(!MS.on)return;
   let ctx='';
-  if(MS.mode==='box'){const dg=Math.round(MS.box.a*180/Math.PI);ctx=`<button class="chip${dg?' y':''}" id="mLvl" data-tip="누르면 0°">기울기 <b>${(dg>0?'+':'')+dg}°</b></button>`}
+  if(MS.mode==='box')ctx=`<button class="chip" id="mSq" data-tip="지금 크기 그대로 직사각형으로">반듯하게</button>`;
   if(MS.mode==='rul')ctx=`<button class="chip y" id="mBase">기준 <b>${MS.segs.length?'선 '+(MS.base+1):'—'}</b></button><button class="chip ${MS.ang?'y':''}" id="mAng" aria-pressed="${MS.ang}">${mic('angle')}각도</button>`;
   if(MS.mode==='lm')ctx=MS.pts.length<M_LM.length?`<span class="nxt"><i></i>${MS.pts.length+1}/${M_LM.length} ${M_LM[MS.pts.length]}</span>`:`<span class="nxt"><i></i>완료</span>`;
   mBar.innerHTML=`<div class="seg mseg">${M_MODES.map(m=>`<button data-mm="${m[0]}" class="${m[0]===MS.mode?'on':''}">${mic(m[2])}${m[1]}</button>`).join('')}</div>${ctx}<button class="chip ib" id="mUndo" aria-label="되돌리기" data-tip="되돌리기">${mic('arrow-counter-clockwise')}</button><button class="chip ib" id="mClr" aria-label="초기화" data-tip="초기화">${mic('trash')}</button>`;
@@ -2765,18 +2775,20 @@ function mToggle(on){on=on===undefined?!MS.on:on;
   mov.addEventListener('pointerdown',e=>{if(e.button>0)return;mp.set(e.pointerId,1);
     if(mp.size>1){drag=tap=pan=null;return} // second finger: pinch belongs to the stage zoom
     const k=e.target.dataset&&e.target.dataset.k;
-    if(k){drag={k,id:e.pointerId,x:e.clientX,y:e.clientY,moved:false,p0:nrm(e),b0:{...MS.box,l:[...MS.box.l]}};try{mov.setPointerCapture(e.pointerId)}catch(_){}return}
+    if(k){drag={k,id:e.pointerId,x:e.clientX,y:e.clientY,moved:false,p0:nrm(e),b0:JSON.parse(JSON.stringify(MS.box))};try{mov.setPointerCapture(e.pointerId)}catch(_){}return}
     tap={id:e.pointerId,x:e.clientX,y:e.clientY};try{mov.setPointerCapture(e.pointerId)}catch(_){}});
   mov.addEventListener('pointermove',e=>{
     if(drag&&e.pointerId===drag.id){if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<5)return;drag.moved=true;const [u,v]=nrm(e),k=drag.k,B=MS.box;
-      if(MS.mode==='box'){const rr=mov.getBoundingClientRect(),Wr=rr.width,Hr=rr.height,PX=e.clientX-rr.left,PY=e.clientY-rr.top,C=[B.cx*Wr,B.cy*Hr],ca=Math.cos(B.a),sa=Math.sin(B.a),W=B.w*Wr,H=B.h*Hr;
-        const toL=(x,y)=>{const dx=x-C[0],dy=y-C[1];return [dx*ca+dy*sa,-dx*sa+dy*ca]};
-        if(k==='mv'){const b0=drag.b0;B.cx=Math.max(0,Math.min(1,b0.cx+(e.clientX-drag.x)/Wr));B.cy=Math.max(0,Math.min(1,b0.cy+(e.clientY-drag.y)/Hr))}
-        else if(k==='rot'){let an=Math.atan2(PX-C[0],-(PY-C[1]));if(Math.abs(an)<3*Math.PI/180)an=0;B.a=an} // snaps level near 0°
-        else if(k[0]==='L'){const [,ly]=toL(PX,PY);B.l[+k.slice(1)]=Math.max(.01,Math.min(.99,(ly+H/2)/H))}
-        else{const [lx,ly]=toL(PX,PY),ox=k[1]==='l'?W/2:-W/2,oy=k[0]==='t'?H/2:-H/2,mn=24;
-          const nx=k[1]==='l'?Math.min(lx,ox-mn):Math.max(lx,ox+mn),ny=k[0]==='t'?Math.min(ly,oy-mn):Math.max(ly,oy+mn),mx=(nx+ox)/2,my=(ny+oy)/2;
-          B.cx=(C[0]+mx*ca-my*sa)/Wr;B.cy=(C[1]+mx*sa+my*ca)/Hr;B.w=Math.abs(nx-ox)/Wr;B.h=Math.abs(ny-oy)/Hr}}
+      if(MS.mode==='box'){const rr=mov.getBoundingClientRect(),R={w:rr.width,h:rr.height},q=[e.clientX-rr.left,e.clientY-rr.top],g=mGeo(R),b0=drag.b0;
+        if(k==='mv'){const du=(e.clientX-drag.x)/R.w,dv=(e.clientY-drag.y)/R.h,xs=b0.p.map(p=>p[0]),ys=b0.p.map(p=>p[1]),cu=Math.max(-Math.min(...xs),Math.min(1-Math.max(...xs),du)),cv=Math.max(-Math.min(...ys),Math.min(1-Math.max(...ys),dv));
+          B.p=b0.p.map(p=>[p[0]+cu,p[1]+cv])}
+        else if(k[0]==='v'){B.p[+k.slice(1)]=[u,v]}
+        else if(k==='c0')B.c[0]=Math.max(0,Math.min(1,proj(q,g.TL,g.TR)));
+        else if(k==='c1')B.c[1]=Math.max(0,Math.min(1,proj(q,g.BL,g.BR)));
+        else if(k.startsWith('Ll'))B.l[+k.slice(2)][0]=Math.max(.01,Math.min(.99,proj(q,g.TL,g.BL)));
+        else if(k.startsWith('Lr'))B.l[+k.slice(2)][1]=Math.max(.01,Math.min(.99,proj(q,g.TR,g.BR)));
+        else if(k.startsWith('Lb')){const i=+k.slice(2),q0=[drag.x-rr.left,drag.y-rr.top],d=proj(q,g.T,g.Bm)-proj(q0,g.T,g.Bm),f=b0.l[i];
+          B.l[i]=[Math.max(.01,Math.min(.99,f[0]+d)),Math.max(.01,Math.min(.99,f[1]+d))]}}
       if(MS.mode==='rul'){const i=parseInt(k.slice(1)),j=k.slice(-1)==='a'?0:1;if(MS.segs[i])MS.segs[i][j]=[u,v]}
       if(MS.mode==='lm'){const i=+k.slice(1);if(MS.pts[i])MS.pts[i]=[u,v]}
       mRender();return}
@@ -2795,7 +2807,8 @@ mBar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)retur
   if(b.dataset.mm){MS.mode=b.dataset.mm;MS.pend=null;MS.cmp=false;mRender();return}
   if(b.id==='mUndo'){if(MS.mode==='rul'){if(MS.pend)MS.pend=null;else MS.segs.pop();MS.base=Math.min(MS.base,Math.max(0,MS.segs.length-1))}if(MS.mode==='lm')MS.pts.pop();if(MS.mode==='box'){const s=MS.segs,p=MS.pts;mReset();MS.segs=s;MS.pts=p}mRender()}
   if(b.id==='mClr'){if(MS.mode==='rul'){MS.segs=[];MS.pend=null;MS.base=0}if(MS.mode==='lm')MS.pts=[];if(MS.mode==='box'){const s=MS.segs,p=MS.pts;mReset();MS.segs=s;MS.pts=p}mRender()}
-  if(b.id==='mLvl'){MS.box.a=0;mRender()}
+  if(b.id==='mSq'){const B=MS.box,xs=B.p.map(p=>p[0]),ys=B.p.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+    B.p=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]];B.l=B.l.map(f=>{const m=(f[0]+f[1])/2;return [m,m]});B.c=[.5,.5];mRender()}
   if(b.id==='mBase'&&MS.segs.length){MS.base=(MS.base+1)%MS.segs.length;mRender()}
   if(b.id==='mAng'){MS.ang=!MS.ang;mRender()}});
 mRes.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
