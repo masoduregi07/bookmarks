@@ -794,6 +794,10 @@ header.tov .tsc{display:flex}
 #gTog{position:relative;width:44px;height:16px;padding:0!important;border:1px solid;border-color:#9e8a4a #fff1bf #fff1bf #9e8a4a;background:#dcc26f}
 #gTog i{position:absolute;top:0;left:0;width:22px;height:14px;display:flex;align-items:center;justify-content:center;font:9px/1 Galmuri9,monospace;font-style:normal;color:#6f6236;background:#f1d88a;border:1px solid;border-color:#fff1bf #9e8a4a #9e8a4a #fff1bf}
 #gTog.is-on{background:#b9d4a1}#gTog.is-on i{left:20px;color:var(--ink)}
+#gTog i span{display:block;line-height:1;text-box:trim-both cap alphabetic;transform:translateX(.5px)} /* letters' own height, centered by flex on every platform (iPad metrics differ) */
+#gTog{transition:background-color .2s ease}#gTog i{transition:left .2s cubic-bezier(.3,.8,.3,1),color .2s}
+#gTog:active i{border-color:#9e8a4a #fff1bf #fff1bf #9e8a4a} /* pressed: the key sinks while held */
+@media (prefers-reduced-motion:reduce){#gTog,#gTog i{transition:none}}
 #gX{width:20px;height:20px;padding:0!important;border:none;background:none;display:inline-flex;align-items:center;justify-content:center}
 #gX svg{width:16px;height:16px;fill:var(--ink);shape-rendering:crispEdges}
 #gPop .bd{padding:8px 10px 10px}
@@ -1264,7 +1268,7 @@ body[data-tab=pin] :is(#fltPop,#frow){--yel:var(--pink)} /* 보드 tab: the boar
 </div>
 
 <div id="gPop" class="hidden" role="dialog" aria-label="분할">
-  <div class="hd"><b>분할</b><button id="gTog" class="is-on" role="switch" aria-checked="true" aria-label="분할 켜기 / 끄기"><i>ON</i></button><button id="gX" aria-label="닫기"><svg viewBox="0 0 16 16"><path d="M3 3h2v1h1v1h1v1h2V5h1V4h1V3h2v2h-1v1h-1v1H10v2h1v1h1v1h1v2h-2v-1h-1v-1H9v-1H7v1H6v1H5v1H3v-2h1v-1h1V9h1V7H5V6H4V5H3z"/></svg></button></div>
+  <div class="hd"><b>분할</b><button id="gTog" class="is-on" role="switch" aria-checked="true" aria-label="분할 켜기 / 끄기"><i><span>ON</span></i></button><button id="gX" aria-label="닫기"><svg viewBox="0 0 16 16"><path d="M3 3h2v1h1v1h1v1h2V5h1V4h1V3h2v2h-1v1h-1v1H10v2h1v1h1v1h1v2h-2v-1h-1v-1H9v-1H7v1H6v1H5v1H3v-2h1v-1h1V9h1V7H5V6H4V5H3z"/></svg></button></div>
   <div class="bd">
     <div class="sl">스타일</div>
     <div class="box"><div class="ga" id="gSt"></div><div class="nm hidden" id="customBox">칸<input id="gc" type="number" min="1" max="24" value="4" aria-label="가로 칸">×<input id="gr" type="number" min="1" max="24" value="4" aria-label="세로 칸"></div></div>
@@ -2084,7 +2088,7 @@ function gLabel(m){return m==='custom'?`${+$('#gc').value||1}×${+$('#gr').value
 function gSync(){const t=S.tab,on=!!S.gridOn[t],m=S.grid[t],tg=$('#gTog');
   $('#gBtn').classList.toggle('lit',on);$('#gName').textContent=on?gLabel(m):'분할 OFF';
   if(typeof MS!=='undefined'&&MS.on&&t==='3d')mToggle(false);
-  tg.classList.toggle('is-on',on);tg.firstElementChild.textContent=on?'ON':'OFF';tg.setAttribute('aria-checked',on);$('#gPop').classList.toggle('dis',!on);
+  tg.classList.toggle('is-on',on);{const sp=tg.querySelector('span'),t=on?'ON':'OFF';if(sp.textContent!==t){clearTimeout(tg._t);tg._t=setTimeout(()=>sp.textContent=t,90)}} // label flips halfway through the slidetg.setAttribute('aria-checked',on);$('#gPop').classList.toggle('dis',!on);
   document.querySelectorAll('#gSt button').forEach(b=>b.classList.toggle('on',b.dataset.g===m));$('#customBox').classList.toggle('hidden',m!=='custom');
   if(t==='3d'&&gAt)gClose(true)}
 var gAt=null,gT=0;
