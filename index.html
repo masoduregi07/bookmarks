@@ -2703,16 +2703,21 @@ function mDraw(){mov.classList.toggle('hidden',!MS.on);if(!MS.on)return;if(S.tab
     s+=ln((x0+x1)/2,y0,(x0+x1)/2,y1,'#fff',1,1);
     B.l.forEach((f,i)=>{const y=y0+h*f,[n,c]=M_LINES[i];s+=ln(x0,y,x1,y,c,2)+`<line data-k="L${i}" x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="transparent" stroke-width="18" style="cursor:ns-resize"/>`+(right?lb(x1+6,y,`${n} ${pcF(f)}`):lb(x0-22,y,`${n} ${pcF(f)}`,'e'))+hd(x0-(right?16:0),y,'L'+i,c)});
     s+=hd(x0,y0,'tl')+hd(x1,y0,'tr')+hd(x0,y1,'bl')+hd(x1,y1,'br')}
+  // a point = small cross with an open center (the spot under it stays visible), white halo for any background; big invisible hit area for fingers
+  const cr=(x,y,col)=>{const d=`M${x-7} ${y}H${x-2.5}M${x+2.5} ${y}H${x+7}M${x} ${y-7}V${y-2.5}M${x} ${y+2.5}V${y+7}`;
+    return `<g pointer-events="none"><path d="${d}" stroke="#fff" stroke-width="3.2" stroke-linecap="square" opacity=".9"/><path d="${d}" stroke="${col}" stroke-width="1.4"/><rect x="${x-.75}" y="${y-.75}" width="1.5" height="1.5" fill="${col}"/></g>`};
+  const hit=(x,y,k)=>`<circle data-k="${k}" cx="${x}" cy="${y}" r="18" fill="transparent"/>`;
+  const tag=(x,y,t)=>{const w=t.length*5.6+6;return `<g pointer-events="none"><rect x="${x+6}" y="${y-17}" width="${w}" height="11" fill="#3d3b37" opacity=".85"/><text x="${x+9}" y="${y-8.5}" font-size="9" font-family="Galmuri9,monospace" fill="#fff">${t}</text></g>`};
   if(MS.mode==='rul'){const L=MS.segs.map(g=>mLen(g[0],g[1],R)),base=L[MS.base]||1;
-    MS.segs.forEach((g,i)=>{const p=[X(g[0][0]),Y(g[0][1])],q=[X(g[1][0]),Y(g[1][1])],isB=i===MS.base,col=isB?'#c58b9a':'#5b7fb0',a=Math.atan2(q[1]-p[1],q[0]-p[0]),nx=-Math.sin(a)*7,ny=Math.cos(a)*7,mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2;
-      s+=ln(p[0],p[1],q[0],q[1],col,3)+ln(p[0]-nx,p[1]-ny,p[0]+nx,p[1]+ny,col,3)+ln(q[0]-nx,q[1]-ny,q[0]+nx,q[1]+ny,col,3);
+    MS.segs.forEach((g,i)=>{const p=[X(g[0][0]),Y(g[0][1])],q=[X(g[1][0]),Y(g[1][1])],isB=i===MS.base,col=isB?'#d9607e':'#3f74c4',mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2;
+      s+=ln(p[0],p[1],q[0],q[1],'#fff',3.2)+ln(p[0],p[1],q[0],q[1],col,1.4);
       const t=`${i+1} · `+(isB?'기준 1':'× '+fx(L[i]/base)),flat=Math.abs(q[0]-p[0])>=Math.abs(q[1]-p[1]);
-      s+=flat?lb(mx,my-16,t,'m',isB?'#f6c9d3':null):lb(mx+12,my,t,'',isB?'#f6c9d3':null);
-      s+=hd(p[0],p[1],`S${i}a`)+hd(q[0],q[1],`S${i}b`)});
-    if(MS.pend){const x=X(MS.pend[0]),y=Y(MS.pend[1]);s+=`<circle cx="${x}" cy="${y}" r="6" fill="#f6c9d3" stroke="#3d3b37" stroke-width="2"/>`+lb(x+10,y,'끝점 찍기')}}
+      s+=flat?lb(mx,my-14,t,'m',isB?'#f6c9d3':null):lb(mx+10,my,t,'',isB?'#f6c9d3':null);
+      s+=cr(p[0],p[1],col)+cr(q[0],q[1],col)+hit(p[0],p[1],`S${i}a`)+hit(q[0],q[1],`S${i}b`)});
+    if(MS.pend){const x=X(MS.pend[0]),y=Y(MS.pend[1]);s+=cr(x,y,'#d9607e')+lb(x+10,y+12,'끝점 찍기')}}
   if(MS.mode==='lm'){const P=MS.pts.map(p=>[X(p[0]),Y(p[1])]);
-    if(P.length>=4){const [t,b,l,r]=P;s+=`<rect x="${l[0]}" y="${t[1]}" width="${r[0]-l[0]}" height="${b[1]-t[1]}" fill="none" stroke="#fff" stroke-width="1" stroke-dasharray="5 4"/>`}
-    P.forEach((p,i)=>{s+=`<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="#f6c9d3" stroke="#3d3b37" stroke-width="2"/>`+lb(p[0]+9,p[1]-12,String(i+1))+`<circle data-k="P${i}" cx="${p[0]}" cy="${p[1]}" r="18" fill="transparent"/>`})}
+    if(P.length>=4){const [t,b,l,r]=P;s+=`<rect pointer-events="none" x="${l[0]}" y="${t[1]}" width="${r[0]-l[0]}" height="${b[1]-t[1]}" fill="none" stroke="#fff" stroke-width="1" stroke-dasharray="5 4"/>`}
+    P.forEach((p,i)=>{s+=cr(p[0],p[1],'#d9607e')+tag(p[0],p[1],String(i+1))});P.forEach((p,i)=>{s+=hit(p[0],p[1],'P'+i)})}
   mov.innerHTML=s}
 // ---------- results
 function mRows(){const R=mRect()||{w:1,h:1};
