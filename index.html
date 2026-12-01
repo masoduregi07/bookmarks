@@ -790,9 +790,10 @@ header.tov .tsc{display:flex}
 #gPop .hd{display:flex;align-items:center;gap:8px;height:28px;padding:0 6px 0 10px;background:var(--yel);border-bottom:2px solid var(--ink)}
 #gPop .hd b{font-weight:700}
 #gX{margin-left:auto}
-#gTog{width:30px;height:16px;padding:0!important;border:2px solid var(--ink);background:#fff;position:relative}
-#gTog i{position:absolute;left:2px;top:2px;width:8px;height:8px;background:var(--soft)}
-#gTog.is-on{background:var(--mint)}#gTog.is-on i{left:16px;background:var(--ink)}
+/* switch: sunk track + raised key with ON/OFF, in the header's own yellow (quiet) */
+#gTog{position:relative;width:44px;height:16px;padding:0!important;border:1px solid;border-color:#9e8a4a #fff1bf #fff1bf #9e8a4a;background:#dcc26f}
+#gTog i{position:absolute;top:0;left:0;width:22px;height:14px;display:flex;align-items:center;justify-content:center;font:9px/1 Galmuri9,monospace;font-style:normal;color:#6f6236;background:#f1d88a;border:1px solid;border-color:#fff1bf #9e8a4a #9e8a4a #fff1bf}
+#gTog.is-on{background:#b9d4a1}#gTog.is-on i{left:20px;color:var(--ink)}
 #gX{width:20px;height:20px;padding:0!important;border:none;background:none;display:inline-flex;align-items:center;justify-content:center}
 #gX svg{width:16px;height:16px;fill:var(--ink);shape-rendering:crispEdges}
 #gPop .bd{padding:8px 10px 10px}
@@ -816,7 +817,7 @@ header.tov .tsc{display:flex}
 #gPop .sws button.on{box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--ink)}
 #gPop .opw{gap:6px}
 #gPop #opPct{min-width:0;font-size:11px;color:var(--tx2)}
-@media (hover:none),(pointer:coarse){#gPop .sws button{width:24px;height:24px}#gPop .sws{gap:9px}#gPop .nm input{height:22px;width:36px;font-size:13px}#gX{width:26px;height:26px}#gTog{width:34px;height:20px}#gTog i{width:10px;height:10px}#gTog.is-on i{left:18px}}
+@media (hover:none),(pointer:coarse){#gPop .sws button{width:24px;height:24px}#gPop .sws{gap:9px}#gPop .nm input{height:22px;width:36px;font-size:13px}#gX{width:26px;height:26px}#gTog{width:48px;height:20px}#gTog i{width:26px;height:18px;font-size:10px}#gTog.is-on i{left:20px}}
 /* ---------- 측정 mode (face proportions) */
 #mBtn{display:inline-flex;align-items:center;gap:5px;padding-left:7px!important;padding-right:8px!important}
 #mBtn svg.ph{width:14px;height:14px;flex:none}
@@ -1263,7 +1264,7 @@ body[data-tab=pin] :is(#fltPop,#frow){--yel:var(--pink)} /* 보드 tab: the boar
 </div>
 
 <div id="gPop" class="hidden" role="dialog" aria-label="분할">
-  <div class="hd"><b>분할</b><button id="gTog" class="is-on" role="switch" aria-checked="true" aria-label="분할 켜기 / 끄기"><i></i></button><button id="gX" aria-label="닫기"><svg viewBox="0 0 16 16"><path d="M3 3h2v1h1v1h1v1h2V5h1V4h1V3h2v2h-1v1h-1v1H10v2h1v1h1v1h1v2h-2v-1h-1v-1H9v-1H7v1H6v1H5v1H3v-2h1v-1h1V9h1V7H5V6H4V5H3z"/></svg></button></div>
+  <div class="hd"><b>분할</b><button id="gTog" class="is-on" role="switch" aria-checked="true" aria-label="분할 켜기 / 끄기"><i>ON</i></button><button id="gX" aria-label="닫기"><svg viewBox="0 0 16 16"><path d="M3 3h2v1h1v1h1v1h2V5h1V4h1V3h2v2h-1v1h-1v1H10v2h1v1h1v1h1v2h-2v-1h-1v-1H9v-1H7v1H6v1H5v1H3v-2h1v-1h1V9h1V7H5V6H4V5H3z"/></svg></button></div>
   <div class="bd">
     <div class="sl">스타일</div>
     <div class="box"><div class="ga" id="gSt"></div><div class="nm hidden" id="customBox">칸<input id="gc" type="number" min="1" max="24" value="4" aria-label="가로 칸">×<input id="gr" type="number" min="1" max="24" value="4" aria-label="세로 칸"></div></div>
@@ -2083,7 +2084,7 @@ function gLabel(m){return m==='custom'?`${+$('#gc').value||1}×${+$('#gr').value
 function gSync(){const t=S.tab,on=!!S.gridOn[t],m=S.grid[t],tg=$('#gTog');
   $('#gBtn').classList.toggle('lit',on);$('#gName').textContent=on?gLabel(m):'분할 OFF';
   if(typeof MS!=='undefined'&&MS.on&&t==='3d')mToggle(false);
-  tg.classList.toggle('is-on',on);tg.setAttribute('aria-checked',on);$('#gPop').classList.toggle('dis',!on);
+  tg.classList.toggle('is-on',on);tg.firstElementChild.textContent=on?'ON':'OFF';tg.setAttribute('aria-checked',on);$('#gPop').classList.toggle('dis',!on);
   document.querySelectorAll('#gSt button').forEach(b=>b.classList.toggle('on',b.dataset.g===m));$('#customBox').classList.toggle('hidden',m!=='custom');
   if(t==='3d'&&gAt)gClose(true)}
 var gAt=null,gT=0;
