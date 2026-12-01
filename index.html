@@ -334,17 +334,16 @@ footer input[type=range]{width:60px}
 /* 선 불투명도: tick-marked slider with a % readout (fill follows the thumb via --p) */
 .opw{display:inline-flex;align-items:center;gap:6px;flex:none}
 #opPct{font-size:11px;min-width:30px;color:var(--ink)}
-#gGrid #op{-webkit-appearance:none;appearance:none;width:96px!important;height:22px!important;min-height:0;border:none;cursor:pointer;
+#op{-webkit-appearance:none;appearance:none;width:96px!important;height:22px!important;min-height:0;border:none;cursor:pointer;
   --t:linear-gradient(var(--ink),var(--ink));
   background:
     var(--t) no-repeat 0 4px/2px 4px, var(--t) no-repeat 25% 4px/2px 4px, var(--t) no-repeat 50% 4px/2px 4px, var(--t) no-repeat 75% 4px/2px 4px, var(--t) no-repeat 100% 4px/2px 4px,
     var(--t) no-repeat 0 11px/calc(6px + (100% - 12px) * var(--p,.53)) 4px,
     var(--t) no-repeat 0 10px/100% 1px, var(--t) no-repeat 0 15px/100% 1px, var(--t) no-repeat 0 10px/1px 6px, var(--t) no-repeat 100% 10px/1px 6px,
     linear-gradient(#e4e2dc,#e4e2dc) no-repeat 0 11px/100% 4px}
-#gGrid #op::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:20px;background:var(--panel);border:2px solid var(--ink);box-shadow:1px 1px 0 var(--shd);margin-top:0}
-#gGrid #op::-moz-range-thumb{width:8px;height:16px;background:var(--panel);border:2px solid var(--ink);border-radius:0;box-shadow:1px 1px 0 var(--shd)}
-#gGrid #op::-moz-range-track{background:none}
-@media (max-width:560px){#gGrid #op{width:52px!important}#opPct{display:none}} /* phones: keep 분할 on one row */
+#op::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:20px;background:var(--panel);border:2px solid var(--ink);box-shadow:1px 1px 0 var(--shd);margin-top:0}
+#op::-moz-range-thumb{width:8px;height:16px;background:var(--panel);border:2px solid var(--ink);border-radius:0;box-shadow:1px 1px 0 var(--shd)}
+#op::-moz-range-track{background:none}
 footer #tmr .seg:not(.ic) button{padding:4px 7px}
 footer .grp>label{margin-right:0}
 /* header icon buttons (2안) */
@@ -676,8 +675,6 @@ header.tov .tsc{display:flex}
   #flip{padding-left:5px;padding-right:5px}
   .top footer{column-gap:14px!important}
   #gGrid{column-gap:6px}
-  #gGrid #grid{width:auto;max-width:80px;padding-right:22px}
-  #gGrid #lc button{padding-left:6px;padding-right:6px;min-width:0}
   footer .dv{display:none!important}
   #tmr .mu{display:none}
   #tmr{column-gap:6px}
@@ -722,15 +719,9 @@ header.tov .tsc{display:flex}
   .top footer .seg.ic button{height:34px}
 }
 /* tablets: compact one/two-line toolbar that fills the full width */
-#lcSw{display:none}
 @media (min-width:561px) and (pointer:coarse){
   .top footer{padding:6px 8px!important;column-gap:8px!important;justify-content:flex-start!important}
   #gTone>label,#gGrid>label:not(.sw),#tmr>label{display:none}
-  #lc{display:none!important}
-  #lcSw{display:flex;width:auto;padding:0 8px;gap:5px;align-items:center;justify-content:center;flex:none}
-  #lcSw i{width:10px;height:10px;border:2px solid var(--ink);background:var(--lcv,#fff)}
-  #gGrid #grid{flex:1 1 64px;min-width:64px;width:auto;max-width:100px; /* never wider than its longest label (사용자 N×M) */ white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  #gGrid #gridOpts{flex:1 1 auto}
   #flip .ft{display:none}#flip{padding-left:6px;padding-right:6px}
   #tmr .mu{display:none}#tmr .tadd button{padding-left:7px;padding-right:7px;min-width:0}
   #tmr .seg.ic{order:2}#tmr .tadd{order:3}#tmr #tIn{width:60px}
@@ -782,9 +773,43 @@ header.tov .tsc{display:flex}
   #tmr{flex:0 0 auto!important;margin-right:24px}
   body[data-tb="0"]:not(.tbwide):not(.tbchk) .rbr{display:block;flex:0 0 100%;height:0}
   body[data-tb="0"]:not(.tbwide):not(.tbchk) .rbr+.dv{display:none!important}
-  body[data-tb="0"]:not(.tbwide):not(.tbchk) #gGrid{flex:1 1 auto!important}
+  body[data-tb="0"]:not(.tbwide):not(.tbchk) #gGrid{flex:0 0 auto!important}
   body[data-tb="1"]:not(.tbwide) .top footer>#gGrid+.dv{display:none!important} /* timer hidden: no trailing divider */
 }
+/* ---------- 분할: one toolbar button + mini window (style · line color · opacity) */
+#gGrid{flex:0 0 auto!important}
+#gBtn{display:inline-flex;align-items:center;gap:6px;padding-left:7px!important;padding-right:8px!important}
+#gBtn .st{width:8px;height:8px;background:var(--soft);outline:2px solid var(--ink);margin:0 2px;flex:none}
+#gBtn.lit .st{background:#3fbf6f}
+#gBtn svg{width:14px;height:14px;fill:currentColor;shape-rendering:crispEdges;flex:none}
+#gBtn b{font-weight:400;color:var(--tx2)}
+#gBtn.open{background:var(--ink);color:#fff;box-shadow:none;transform:translate(2px,2px)}#gBtn.open b{color:var(--soft)}
+#gPop{position:fixed;z-index:45;background:var(--panel);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--shd);animation:tbdIn .12s steps(3,end)}
+#gPop.out{animation:tbdOut .12s steps(3,end) forwards;pointer-events:none}
+#gPop .hd{display:flex;align-items:center;gap:6px;height:28px;padding:0 3px 0 10px;border-bottom:2px solid var(--ink);background:var(--yel);font-size:12px}
+#gPop .hd b{margin-right:auto}
+#gPop button{min-height:0;min-width:0;box-shadow:none}
+#gTog{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 6px 0 5px!important;border:2px solid var(--ink);background:var(--mint);font-size:11px;font-weight:700;line-height:1}
+#gTog i{width:6px;height:6px;background:#3fbf6f;outline:2px solid var(--ink);margin:0 1px}
+#gTog.off{background:#fff;font-weight:400;color:var(--tx2)}#gTog.off i{background:var(--soft)}
+#gTog:active{transform:none}
+#gX{width:22px;height:20px;padding:0!important;border:none;background:none;display:inline-flex;align-items:center;justify-content:center}
+#gX svg{width:16px;height:16px;fill:var(--ink);shape-rendering:crispEdges}
+#gPop .row{display:flex;align-items:center;gap:8px;padding:6px 8px}
+#gPop .row+.row{border-top:1px dotted var(--soft)}
+#gPop .row.rt{align-items:flex-start}#gPop .row.rt .lb{padding-top:7px}
+#gPop .lb{font:9px/1 Galmuri9,monospace;color:var(--tx2);width:34px;flex:none}
+#gPop .ch{display:grid;grid-template-columns:repeat(4,minmax(46px,auto));gap:5px}
+#gPop .ch button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:5px 5px 4px!important;border:none;background:#ebe9e2;box-shadow:1px 1px 0 rgba(61,59,55,.18);font-size:11px;line-height:1;white-space:nowrap}
+#gPop .ch svg{width:32px;height:22px;display:block;background:#fff;outline:1px solid var(--soft);color:var(--ink)}
+#gPop .ch button.on{background:var(--ink);color:#fff;box-shadow:none}#gPop .ch button.on svg{outline-color:var(--ink)}
+#gPop .ch button:active{transform:translate(1px,1px);box-shadow:none}
+#gPop.dis .row:not(.rt){opacity:.45}#gPop.dis .ch button:not(.on){opacity:.7}
+#gPop .nm{display:inline-flex;align-items:center;gap:4px}
+#gPop .nm input{width:40px;min-height:0;height:24px;padding:0 4px;text-align:center}
+#gPop #lc button{height:22px;padding:0 9px!important}
+@media (hover:none),(pointer:coarse){#gPop #lc button{height:28px;padding:0 11px!important}#gPop .nm input{height:28px;font-size:14px}#gX,#gTog{height:24px}}
+@media (hover:hover){#gPop .ch button:not(.on):hover{background:var(--yel)}}
 /* prev / next: arrow + label as one centered unit */
 #prev,#next{display:inline-flex;align-items:center;justify-content:center;gap:6px}
 #prev .ar,#next .ar{width:6px;height:11px;fill:currentColor;shape-rendering:crispEdges;flex:none} /* pixel arrows, same 11px height as the text */
@@ -831,8 +856,7 @@ body.tbwide[data-tb="1"] #tmr{display:flex!important}
   #tbDrawer .bd{padding:8px}
   #tbDrawer .bd>.grp{display:flex!important;flex-wrap:wrap;gap:6px;align-items:center;margin:0!important;order:0!important}
   #tbDrawer .bd>.grp>label:first-child{display:none}
-  #tbDrawer #tone,#tbDrawer #lc{display:flex!important}
-  #tbDrawer #lcSw{display:none!important}
+  #tbDrawer #tone{display:flex!important}
 }
 @keyframes tbdIn{from{transform:translateY(-10px);clip-path:inset(-12px -12px 100% -12px)}to{transform:none;clip-path:inset(-12px)}}
 @keyframes tbdOut{from{transform:none;clip-path:inset(-12px)}to{transform:translateY(-10px);clip-path:inset(-12px -12px 100% -12px)}}
@@ -967,7 +991,7 @@ body.tbwide[data-tb="1"] #tmr{display:flex!important}
   .top footer .seg.ic button{height:30px}
   .lsw .lb{height:30px;padding:0 8px 0 6px;gap:5px}
   /* tablets: groups keep their own width (no stretched 이전 · 다음 · 컬러 · 흑백) */
-  .top footer>.grp,.top footer>.frow,#gGrid #gridOpts,#tone{flex:0 0 auto!important}
+  .top footer>.grp,.top footer>.frow,#tone{flex:0 0 auto!important}
   .top footer>.grp:first-child>button,#tone button{flex:0 0 auto!important}
   body[data-tb="3"] #prev,body[data-tb="3"] #saveCut,body[data-tb="3"] #next,body[data-tb="3"] #flip,body[data-tb="3"] #tone button,body[data-tb="3"] #gMini .mini{flex:0 0 auto!important;padding:0 8px!important}
   body[data-tb="3"] .top footer>.grp:first-child,body[data-tb="3"] #gTone,body[data-tb="3"] #gMini,body[data-tb="3"] .top footer>.frow{flex:0 0 auto!important}
@@ -1175,28 +1199,7 @@ body[data-tab=pin] :is(#fltPop,#frow){--yel:var(--pink)} /* 보드 tab: the boar
   <i class="rbr"></i>
   <i class="dv"></i>
   <div class="grp d3only" id="gPoly"><label>폴리곤</label><label class="sw lsw" aria-label="폴리곤 켜기 / 끄기"><input type="checkbox" id="d3Poly"><span class="lb"><i></i><b class="t-on">ON</b><b class="t-off">OFF</b></span></label></div>
-  <div class="grp" id="gGrid"><label>분할</label>
-    <label class="sw lsw" aria-label="분할 켜기 / 끄기"><input type="checkbox" id="gridOn"><span class="lb"><i></i><b class="t-on">ON</b><b class="t-off">OFF</b></span></label>
-    <span id="gridOpts" style="display:flex;align-items:center;gap:6px">
-    <select id="grid">
-      <option value="half">2분할</option>
-      <option value="thirds">3분할</option>
-      <option value="quarters">4분할</option>
-      <option value="golden">황금비</option>
-      <option value="diag">대각선</option>
-      <option value="custom">사용자 N×M</option>
-      <option value="field">필드 가이드</option>
-      <option value="safe">세이프 영역</option>
-    </select>
-    <span id="customBox" class="hidden"><input id="gc" type="number" min="1" max="24" value="4"> × <input id="gr" type="number" min="1" max="24" value="4"></span>
-    <div class="seg" id="lc">
-      <button data-v="#ffffff" class="on">흰</button>
-      <button data-v="#000000">검</button>
-      <button data-v="#ff3b30">빨</button>
-    </div>
-    <span class="opw"><input id="op" type="range" min="15" max="100" value="60" data-tip="선 불투명도" aria-label="선 불투명도"><span id="opPct">60%</span></span>
-    </span>
-  </div>
+  <div class="grp" id="gGrid"><button id="gBtn" aria-haspopup="dialog" aria-expanded="false" aria-label="분할 설정"><i class="st"></i><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 0h10v1h-10zM1 1h12v1h-12zM0 2h3v1h-3zM11 2h3v1h-3zM0 3h2v1h-2zM6 3h4v1h-4zM12 3h2v1h-2zM0 4h2v1h-2zM6 4h4v1h-4zM12 4h2v1h-2zM0 5h2v1h-2zM8 5h2v1h-2zM12 5h2v1h-2zM0 6h2v1h-2zM8 6h2v1h-2zM12 6h2v1h-2zM0 7h2v1h-2zM4 7h2v1h-2zM12 7h2v1h-2zM0 8h2v1h-2zM4 8h2v1h-2zM12 8h2v1h-2zM0 9h2v1h-2zM4 9h4v1h-4zM12 9h2v1h-2zM0 10h2v1h-2zM4 10h4v1h-4zM12 10h2v1h-2zM0 11h3v1h-3zM11 11h3v1h-3zM1 12h12v1h-12zM2 13h10v1h-10z"/></svg><span>분할</span><b id="gName">3분할</b></button></div>
   <i class="dv"></i>
   <div class="grp" id="tmr"><label>타이머</label>
     <input type="text" id="tIn" value="05:00" data-tip="시간 입력 · 예: 5, 1:30, 90s" autocomplete="off">
@@ -1212,6 +1215,13 @@ body[data-tab=pin] :is(#fltPop,#frow){--yel:var(--pink)} /* 보드 tab: the boar
 </footer>
 </div>
 
+<div id="gPop" class="hidden" role="dialog" aria-label="분할">
+  <div class="hd"><b>분할</b><button id="gTog" aria-pressed="true"><i></i><span>ON</span></button><button id="gX" aria-label="닫기"><svg viewBox="0 0 16 16"><path d="M3 3h2v1h1v1h1v1h2V5h1V4h1V3h2v2h-1v1h-1v1H10v2h1v1h1v1h1v2h-2v-1h-1v-1H9v-1H7v1H6v1H5v1H3v-2h1v-1h1V9h1V7H5V6H4V5H3z"/></svg></button></div>
+  <div class="row rt"><span class="lb">스타일</span><div class="ch" id="gSt"></div></div>
+  <div class="row hidden" id="customBox"><span class="lb">칸 수</span><span class="nm"><input id="gc" type="number" min="1" max="24" value="4" aria-label="가로 칸">×<input id="gr" type="number" min="1" max="24" value="4" aria-label="세로 칸"></span></div>
+  <div class="row"><span class="lb">선 색</span><div class="seg" id="lc"><button data-v="#ffffff" class="on">흰</button><button data-v="#000000">검</button><button data-v="#ff3b30">빨</button></div></div>
+  <div class="row"><span class="lb">불투명</span><span class="opw"><input id="op" type="range" min="15" max="100" value="60" aria-label="선 불투명도"><span id="opPct">60%</span></span></div>
+</div>
 <main id="stage" class="win">
   <div id="msg" class="hidden"></div>
   <svg id="hg" viewBox="0 0 10 12" shape-rendering="crispEdges" aria-label="불러오는 중"><path fill="currentColor" d="M0 0h10v1H0zM0 11h10v1H0zM1 1h1v2H1zM8 1h1v2H8zM2 3h1v1H2zM7 3h1v1H7zM3 4h1v1H3zM6 4h1v1H6zM3 7h1v1H3zM6 7h1v1H6zM2 8h1v1H2zM7 8h1v1H7zM1 9h1v2H1zM8 9h1v2H8z"/><path class="sd s1" d="M2 1h6v2H2zM3 3h4v1H3zM4 4h2v1H4z"/><path class="sd s2" d="M3 3h4v1H3zM4 4h2v1H4zM4 6h1v2H4zM3 10h4v1H3z"/><path class="sd s3" d="M3 8h4v1H3zM2 9h6v2H2z"/></svg>
@@ -1928,7 +1938,7 @@ function applyView(){
   document.querySelectorAll('#tone button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.tone));
   document.querySelectorAll('#lc button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.lc));
   $('#flip').classList.toggle('on',S.flip);
-  $('#grid').value=S.grid[t];$('#gridOn').checked=S.gridOn[t];$('#gridOpts').classList.toggle('off',!S.gridOn[t]);$('#customBox').classList.toggle('hidden',S.grid[t]!=='custom');
+  gSync();
   $('#op').value=S.op;opPaint();renderRow();
   prevSync();if(typeof syncSaveBtn==='function')try{syncSaveBtn()}catch(e){}
   drawGrid();
@@ -2010,9 +2020,37 @@ stage.addEventListener('click',e=>{if(!msg.classList.contains('err')||msg.classL
   next()});
 document.querySelectorAll('#tone button').forEach(b=>b.onclick=()=>{S.tone=b.dataset.v;save();applyView()});
 document.querySelectorAll('#lc button').forEach(b=>b.onclick=()=>{S.lc=b.dataset.v;save();applyView()});
-$('#grid').onchange=e=>{S.grid[S.tab]=e.target.value;save();applyView()};
-$('#gridOn').onchange=e=>{S.gridOn[S.tab]=e.target.checked;save();applyView()};
-$('#gc').oninput=$('#gr').oninput=drawGrid;
+// ---------- 분할 mini window (toolbar button / minimal-row button both open it)
+var G_ST=[['half','2분할'],['thirds','3분할'],['quarters','4분할'],['golden','황금비'],['diag','대각선'],['custom','N×M'],['field','필드'],['safe','세이프']];
+function gThumb(m){const w=32,h=22,L=[],v=f=>f.forEach(p=>L.push(`M${Math.round(w*p)+.5} 0V${h}`)),r=f=>f.forEach(p=>L.push(`M0 ${Math.round(h*p)+.5}H${w}`)),R=(f,d)=>{const x=Math.round(w*(1-f)/2)+.5,y=Math.round(h*(1-f)/2)+.5;L.push(`M${x} ${y}H${w-x}V${h-y}H${x}Z`)};
+  if(m==='half'){v([.5]);r([.5])}if(m==='thirds'){v([1/3,2/3]);r([1/3,2/3])}if(m==='quarters'){v([.25,.5,.75]);r([.25,.5,.75])}
+  if(m==='golden'){v([.382,.618]);r([.382,.618])}if(m==='diag'){L.push(`M0 0L${w} ${h}M${w} 0L0 ${h}`)}if(m==='custom'){v([.25,.5,.75]);r([1/3,2/3])}
+  if(m==='field'){[.33,.67,1].forEach(f=>R(f));v([.5]);r([.5])}if(m==='safe'){R(.9);R(.8)}
+  return `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true"><path d="${L.join('')}" fill="none" stroke="currentColor" stroke-width="1"/></svg>`}
+$('#gSt').innerHTML=G_ST.map(g=>`<button data-g="${g[0]}" aria-label="${g[1]}">${gThumb(g[0])}<span>${g[1]}</span></button>`).join('');
+function gLabel(m){return m==='custom'?`${+$('#gc').value||1}×${+$('#gr').value||1}`:G_ST.find(g=>g[0]===m)[1]}
+function gSync(){const t=S.tab,on=!!S.gridOn[t],m=S.grid[t],tg=$('#gTog');
+  $('#gBtn').classList.toggle('lit',on);$('#gName').textContent=on?gLabel(m):'끔';
+  tg.classList.toggle('off',!on);tg.querySelector('span').textContent=on?'ON':'OFF';tg.setAttribute('aria-pressed',on);$('#gPop').classList.toggle('dis',!on);
+  document.querySelectorAll('#gSt button').forEach(b=>b.classList.toggle('on',b.dataset.g===m));$('#customBox').classList.toggle('hidden',m!=='custom');
+  if(t==='3d'&&gAt)gClose(true)}
+var gAt=null,gT=0;
+function gPlace(){if(!gAt)return;const p=$('#gPop'),r=gAt.getBoundingClientRect(),w=p.offsetWidth;
+  p.style.left=Math.max(6,Math.min(innerWidth-w-8,r.left))+'px';p.style.top=Math.round(r.bottom+(gAt.id==='gBtn'?4:6))+'px'}
+function gOpen(at){clearTimeout(gT);const p=$('#gPop');if(gAt)gAt.classList.remove('open','on');gAt=at;
+  const dr=$('#tbDrawer');if(dr&&!dr.classList.contains('hidden'))$('#tbdX').click();
+  at.classList.add(at.id==='gBtn'?'open':'on');at.setAttribute('aria-expanded','true');p.classList.remove('hidden','out');p.style.animation='none';p.offsetWidth;p.style.animation='';gPlace()}
+function gClose(quick){if(!gAt)return;const p=$('#gPop');gAt.classList.remove('open','on');gAt.setAttribute('aria-expanded','false');gAt=null;
+  if(quick===true){p.classList.add('hidden');return}p.classList.add('out');gT=setTimeout(()=>{p.classList.add('hidden');p.classList.remove('out')},130)}
+const gTap=b=>e=>{e.stopPropagation();gAt===b?gClose():gOpen(b)};
+$('#gBtn').onclick=gTap($('#gBtn'));$('#miniGrid').onclick=gTap($('#miniGrid'));
+$('#gX').onclick=()=>gClose();
+$('#gTog').onclick=()=>{S.gridOn[S.tab]=!S.gridOn[S.tab];save();applyView()};
+$('#gSt').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;S.grid[S.tab]=b.dataset.g;S.gridOn[S.tab]=true;save();applyView();gPlace()};
+$('#gc').oninput=$('#gr').oninput=()=>{drawGrid();gSync()};
+document.addEventListener('pointerdown',e=>{if(gAt&&!e.target.closest('#gPop,#gBtn,#miniGrid'))gClose()},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&gAt)gClose()});
+addEventListener('resize',()=>requestAnimationFrame(gPlace));
 function opPaint(){const o=$('#op');o.style.setProperty('--p',(o.value-o.min)/(o.max-o.min));$('#opPct').textContent=o.value+'%'}
 $('#op').oninput=e=>{S.op=+e.target.value;opPaint();save();drawGrid()};
 $('#flip').onclick=()=>{S.flip=!S.flip;applyView()};
@@ -2432,12 +2470,6 @@ $('#wz').addEventListener('click',async e=>{const b=e.target.closest('[data-w]')
   else if(a==='done'){closeWiz();toast(z.n+' 연결됨','ok');if(S.tab!=='photo'){$('.tabs button[data-tab="photo"]').click()}else{clearQ('photo');if(S.pos.photo<0||!msg.classList.contains('hidden')){S.hist.photo.length=Math.max(0,S.pos.photo+1);next()}}}});
 $('#wz').addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();closeWiz()}});
 $('#wzDim').addEventListener('click',closeWiz);
-// ---------- tablets: compact line-color swatch mirrors the 흰/검/빨 buttons
-(()=>{const tone=document.getElementById('tone'),lc=document.getElementById('lc');
-  const sw=document.createElement('button');sw.id='lcSw';sw.setAttribute('aria-label','분할선 색');sw.dataset.tip='분할선 색';sw.innerHTML='선<i></i>';lc.after(sw);
-  sw.onclick=()=>{const bs=[...lc.querySelectorAll('button')],i=bs.findIndex(b=>b.classList.contains('on'));bs[(i+1)%bs.length].click()};
-  const sync=()=>{const l=lc.querySelector('button.on');if(l)sw.style.setProperty('--lcv',l.dataset.v)};
-  new MutationObserver(sync).observe(lc,{subtree:true,attributes:true,attributeFilter:['class']});sync()})();
 // ---------- touch: drag the toolbar's corner grip up/down to collapse it in steps (double-tap: full ↔ smallest)
 (()=>{const ft=document.querySelector('.top footer'),g=document.createElement('div');g.id='tbGrip';g.setAttribute('aria-label','툴바 크기 조절');
   g.innerHTML='<svg viewBox="0 0 16 16"><path d="M12 2h2v2h-2zM8 6h2v2H8zM12 6h2v2h-2zM4 10h2v2H4zM8 10h2v2H8zM12 10h2v2h-2z"/></svg>';ft.appendChild(g);
@@ -2485,7 +2517,7 @@ $('#wzDim').addEventListener('click',closeWiz);
   chk();addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(chk,150)});
 })();
 (()=>{const dr=document.getElementById('tbDrawer'),body=document.getElementById('tbdBody'),T=document.getElementById('tbdT');
-  const G={miniGrid:['gGrid','분할'],miniTmr:['tmr','타이머']};let cur=null,mark=null;
+  const G={miniTmr:['tmr','타이머']};let cur=null,mark=null;
   let tOut=0;const home=()=>{clearTimeout(tOut);if(!mark)return;const el=body.firstElementChild;mark.parentNode.insertBefore(el,mark);mark.remove();mark=null;dr.classList.remove('out');dr.classList.add('hidden');placeToasts()};
   const close=(quick)=>{if(!cur)return;document.getElementById(cur).classList.remove('on');cur=null;
     if(quick===true){home();return}dr.classList.add('out');tOut=setTimeout(home,130)}; // slides back up, then the controls go home
@@ -3108,7 +3140,7 @@ function fitSelect(el){const cs=getComputedStyle(el);fitCv.font=`${cs.fontWeight
   const w=Math.max(...[...el.options].map(o=>fitCv.measureText(o.textContent).width));
   const pad=parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight)+parseFloat(cs.borderLeftWidth)+parseFloat(cs.borderRightWidth);
   el.style.flex='none';el.style.width=Math.ceil(w+pad+2)+'px'}
-const fitSelects=()=>document.querySelectorAll('#d3Light,#grid,#favSort').forEach(fitSelect);
+const fitSelects=()=>document.querySelectorAll('#d3Light,#favSort').forEach(fitSelect);
 fitSelects();(document.fonts&&document.fonts.ready||Promise.resolve()).then(fitSelects);addEventListener('resize',()=>requestAnimationFrame(fitSelects));
 syncViewBtn();applyView();next();setTimeout(()=>fill(S.tab==='film'?'anim':'film'),1500);
 })();
