@@ -175,7 +175,7 @@ footer{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:8px 1
 .off{opacity:.35;pointer-events:none}
 .hidden{display:none!important}
 .d3only,body.t3d #gGrid,body.t3d #tone,body.t3d #gTone>label{display:none!important} /* 3D keeps 좌우반전 */
-body.t3d #gTone{flex:0 0 auto!important}body.t3d #miniGrid{display:none!important}body.t3d .rbr{display:none!important} /* 3D has no 분할 */
+body.t3d #gTone{flex:0 0 auto!important}body.t3d #miniGrid,body.t3d #miniMeas{display:none!important}body.t3d .rbr{display:none!important} /* 3D has no 분할 */
 body.t3d .d3only{display:flex!important}
 /* 3D toolbar order: 이전·기록·다음 | 좌우반전 · 라이팅 [선택] [ON] | 폴리곤 [ON] … */
 body.t3d .top footer>*{order:20!important}
@@ -781,8 +781,7 @@ header.tov .tsc{display:flex}
 #gBtn{display:inline-flex;align-items:center;gap:6px;padding-left:7px!important;padding-right:8px!important}
 #gBtn .st{width:8px;height:8px;background:var(--soft);outline:2px solid var(--ink);margin:0 2px;flex:none}
 #gBtn.lit .st{background:#3fbf6f}
-#gBtn svg{width:14px;height:14px;fill:currentColor;shape-rendering:crispEdges;flex:none}
-#gBtn b{font-weight:400;color:var(--tx2)}
+#gBtn b{font-weight:400}#gBtn:not(.lit) b{color:var(--tx2)}
 #gBtn.open{background:var(--ink);color:#fff;box-shadow:none;transform:translate(2px,2px)}#gBtn.open b{color:var(--soft)}
 #gPop{position:fixed;z-index:45;background:var(--panel);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--shd);animation:tbdIn .12s steps(3,end)}
 #gPop.out{animation:tbdOut .12s steps(3,end) forwards;pointer-events:none}
@@ -810,6 +809,45 @@ header.tov .tsc{display:flex}
 #gPop #lc button{height:22px;padding:0 9px!important}
 @media (hover:none),(pointer:coarse){#gPop #lc button{height:28px;padding:0 11px!important}#gPop .nm input{height:28px;font-size:14px}#gX,#gTog{height:24px}}
 @media (hover:hover){#gPop .ch button:not(.on):hover{background:var(--yel)}}
+/* ---------- 측정 mode (face proportions) */
+#mBtn{display:inline-flex;align-items:center;gap:5px;padding-left:7px!important;padding-right:8px!important}
+#mBtn svg.ph{width:14px;height:14px;flex:none}
+#miniMeas svg.ph{width:15px;height:15px}
+body.t3d #mBtn{display:none!important}
+#mov{position:absolute;z-index:3;overflow:visible;touch-action:none;cursor:crosshair}
+body.meas #stTop{display:none}
+#mBar{position:absolute;left:10px;top:10px;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:calc(100% - 270px);pointer-events:none}
+#mBar>*{pointer-events:auto}
+#mBar button,#mRes button{min-height:0;min-width:0}
+#mBar svg.ph,#mRes svg.ph{width:14px;height:14px;flex:none}
+#mBar .mseg{background:#fff;border:2px solid var(--ink)}
+#mBar .mseg button{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 8px 0 6px;border:none;background:none;box-shadow:none}
+#mBar .mseg button+button{border-left:2px solid var(--ink)}
+#mBar .mseg button.on{background:var(--ink);color:#fff}
+#mBar .chip b{font-weight:400;color:var(--tx2)}
+#mBar .chip.y,#mRes .chip.y{background:var(--yel)}
+#mBar .chip.ib{width:28px;padding:0;justify-content:center}
+#mBar .nxt{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px;background:var(--ink);color:#fff;white-space:nowrap}
+#mBar .nxt i{width:8px;height:8px;background:var(--pink)}
+#mRes{position:absolute;right:10px;top:10px;z-index:5;background:var(--panel);border:2px solid var(--ink);box-shadow:2px 2px 0 var(--shd);max-width:calc(100% - 20px)}
+#mRes .tt{display:flex;align-items:center;gap:6px;height:22px;padding:0 2px 0 7px;background:var(--ink);color:#fff;font:9px/1 Galmuri9,monospace}
+#mRes .tt span{margin-right:auto;white-space:nowrap}
+#mRes .tt button{width:20px;height:18px;padding:0;border:none;background:none;box-shadow:none;color:#fff;font-size:13px;line-height:1}
+#mRes table{border-collapse:collapse;font-size:12px;width:100%}
+#mRes td,#mRes th{padding:3px 7px 2px;white-space:nowrap;border-top:1px dotted var(--soft);text-align:left}
+#mRes tr:first-child td{border-top:none}
+#mRes td:first-child{color:var(--tx2);padding-right:12px}
+#mRes td.v{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
+#mRes td i{display:inline-block;width:8px;height:8px;margin-right:5px}
+#mRes .ft{display:flex;gap:6px;padding:5px 6px 6px;border-top:2px solid var(--ink)}
+#mRes .ft .chip{box-shadow:1px 1px 0 var(--shd);height:22px;padding:0 7px 0 6px;gap:5px}
+#mRes .mcw{max-height:min(260px,50vh);overflow:auto;max-width:min(560px,calc(100vw - 60px))}
+#mRes .mcmp th{font:9px/1 Galmuri9,monospace;color:var(--tx2);padding-top:6px;border-top:none;position:sticky;top:0;background:var(--panel)}
+#mRes .mcmp td:first-child{max-width:120px;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+#mRes .mdel{width:20px;height:18px;padding:0;border:none;background:none;box-shadow:none;color:var(--tx2)}
+#mRes .mempty{padding:10px 12px;color:var(--tx3)}
+@media (hover:none),(pointer:coarse){#mBar .mseg button,#mBar .nxt{height:30px}#mBar .chip.ib{width:32px}#mRes .ft .chip{height:28px}#mRes .tt{height:26px}#mRes .tt button{width:28px;height:24px}}
+@media (max-width:700px){#mBar{max-width:calc(100% - 20px)}#mRes{top:auto;bottom:52px}}
 /* prev / next: arrow + label as one centered unit */
 #prev,#next{display:inline-flex;align-items:center;justify-content:center;gap:6px}
 #prev .ar,#next .ar{width:6px;height:11px;fill:currentColor;shape-rendering:crispEdges;flex:none} /* pixel arrows, same 11px height as the text */
@@ -1199,7 +1237,7 @@ body[data-tab=pin] :is(#fltPop,#frow){--yel:var(--pink)} /* 보드 tab: the boar
   <i class="rbr"></i>
   <i class="dv"></i>
   <div class="grp d3only" id="gPoly"><label>폴리곤</label><label class="sw lsw" aria-label="폴리곤 켜기 / 끄기"><input type="checkbox" id="d3Poly"><span class="lb"><i></i><b class="t-on">ON</b><b class="t-off">OFF</b></span></label></div>
-  <div class="grp" id="gGrid"><button id="gBtn" aria-haspopup="dialog" aria-expanded="false" aria-label="분할 설정"><i class="st"></i><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 0h10v1h-10zM1 1h12v1h-12zM0 2h3v1h-3zM11 2h3v1h-3zM0 3h2v1h-2zM6 3h4v1h-4zM12 3h2v1h-2zM0 4h2v1h-2zM6 4h4v1h-4zM12 4h2v1h-2zM0 5h2v1h-2zM8 5h2v1h-2zM12 5h2v1h-2zM0 6h2v1h-2zM8 6h2v1h-2zM12 6h2v1h-2zM0 7h2v1h-2zM4 7h2v1h-2zM12 7h2v1h-2zM0 8h2v1h-2zM4 8h2v1h-2zM12 8h2v1h-2zM0 9h2v1h-2zM4 9h4v1h-4zM12 9h2v1h-2zM0 10h2v1h-2zM4 10h4v1h-4zM12 10h2v1h-2zM0 11h3v1h-3zM11 11h3v1h-3zM1 12h12v1h-12zM2 13h10v1h-10z"/></svg><span>분할</span><b id="gName">3분할</b></button></div>
+  <div class="grp" id="gGrid"><button id="gBtn" aria-haspopup="dialog" aria-expanded="false" aria-label="분할 설정"><i class="st"></i><b id="gName">3분할</b></button><button id="mBtn" aria-pressed="false" aria-label="측정 모드" data-tip="얼굴 비율 측정" data-key="M"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M238.15,70.54,185.46,17.86a20,20,0,0,0-28.29,0L17.85,157.17a20,20,0,0,0,0,28.29l52.69,52.68a20,20,0,0,0,28.29,0L238.15,98.83A20,20,0,0,0,238.15,70.54ZM84.68,218.34l-47-47L64,145l23.52,23.52a12,12,0,0,0,17-17L81,128l15-15,23.51,23.52a12,12,0,0,0,17-17L113,96l15-15,23.52,23.52a12,12,0,0,0,17-17L145,64l26.35-26.34,47,47Z"/></svg><span>측정</span></button></div>
   <i class="dv"></i>
   <div class="grp" id="tmr"><label>타이머</label>
     <input type="text" id="tIn" value="05:00" data-tip="시간 입력 · 예: 5, 1:30, 90s" autocomplete="off">
@@ -1210,7 +1248,7 @@ body[data-tab=pin] :is(#fltPop,#frow){--yel:var(--pink)} /* 보드 tab: the boar
       <button id="tReset" data-tip="리셋" aria-label="리셋"><svg viewBox="-0.5 0 10 10"><path d="M1 1h2v1h-2zM8 1h1v1h-1zM1 2h2v1h-2zM7 2h2v1h-2zM1 3h2v1h-2zM6 3h3v1h-3zM1 4h2v1h-2zM5 4h4v1h-4zM1 5h2v1h-2zM5 5h4v1h-4zM1 6h2v1h-2zM6 6h3v1h-3zM1 7h2v1h-2zM7 7h2v1h-2zM1 8h2v1h-2zM8 8h1v1h-1z"/></svg></button>
     </div>
   </div>
-  <div class="grp" id="gMini"><button id="miniGrid" class="mini" data-tip="분할" aria-label="분할 설정"><span class="ml">분할</span><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 0h10v1h-10zM1 1h12v1h-12zM0 2h3v1h-3zM11 2h3v1h-3zM0 3h2v1h-2zM6 3h4v1h-4zM12 3h2v1h-2zM0 4h2v1h-2zM6 4h4v1h-4zM12 4h2v1h-2zM0 5h2v1h-2zM8 5h2v1h-2zM12 5h2v1h-2zM0 6h2v1h-2zM8 6h2v1h-2zM12 6h2v1h-2zM0 7h2v1h-2zM4 7h2v1h-2zM12 7h2v1h-2zM0 8h2v1h-2zM4 8h2v1h-2zM12 8h2v1h-2zM0 9h2v1h-2zM4 9h4v1h-4zM12 9h2v1h-2zM0 10h2v1h-2zM4 10h4v1h-4zM12 10h2v1h-2zM0 11h3v1h-3zM11 11h3v1h-3zM1 12h12v1h-12zM2 13h10v1h-10z"/></svg></button><button id="miniTmr" class="mini" data-tip="타이머" aria-label="타이머 설정"><span class="ml">타이머</span><svg viewBox="0 0 14 14" aria-hidden="true"><path fill-rule="evenodd" d="M4 0h6v1h2v1h1v2h1v6h-1v2h-1v1h-2v1H4v-1H2v-1H1v-2H0V4h1V2h1V1h2zM5 2v1H3v2H2v4h1v2h2v1h4v-1h2V9h1V5h-1V3H9V2z"/><path d="M6 4h2v3h2v2H6z"/></svg></button></div>
+  <div class="grp" id="gMini"><button id="miniMeas" class="mini" data-tip="측정" aria-label="측정 모드"><span class="ml">측정</span><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M238.15,70.54,185.46,17.86a20,20,0,0,0-28.29,0L17.85,157.17a20,20,0,0,0,0,28.29l52.69,52.68a20,20,0,0,0,28.29,0L238.15,98.83A20,20,0,0,0,238.15,70.54ZM84.68,218.34l-47-47L64,145l23.52,23.52a12,12,0,0,0,17-17L81,128l15-15,23.51,23.52a12,12,0,0,0,17-17L113,96l15-15,23.52,23.52a12,12,0,0,0,17-17L145,64l26.35-26.34,47,47Z"/></svg></button><button id="miniGrid" class="mini" data-tip="분할" aria-label="분할 설정"><span class="ml">분할</span><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 0h10v1h-10zM1 1h12v1h-12zM0 2h3v1h-3zM11 2h3v1h-3zM0 3h2v1h-2zM6 3h4v1h-4zM12 3h2v1h-2zM0 4h2v1h-2zM6 4h4v1h-4zM12 4h2v1h-2zM0 5h2v1h-2zM8 5h2v1h-2zM12 5h2v1h-2zM0 6h2v1h-2zM8 6h2v1h-2zM12 6h2v1h-2zM0 7h2v1h-2zM4 7h2v1h-2zM12 7h2v1h-2zM0 8h2v1h-2zM4 8h2v1h-2zM12 8h2v1h-2zM0 9h2v1h-2zM4 9h4v1h-4zM12 9h2v1h-2zM0 10h2v1h-2zM4 10h4v1h-4zM12 10h2v1h-2zM0 11h3v1h-3zM11 11h3v1h-3zM1 12h12v1h-12zM2 13h10v1h-10z"/></svg></button><button id="miniTmr" class="mini" data-tip="타이머" aria-label="타이머 설정"><span class="ml">타이머</span><svg viewBox="0 0 14 14" aria-hidden="true"><path fill-rule="evenodd" d="M4 0h6v1h2v1h1v2h1v6h-1v2h-1v1h-2v1H4v-1H2v-1H1v-2H0V4h1V2h1V1h2zM5 2v1H3v2H2v4h1v2h2v1h4v-1h2V9h1V5h-1V3H9V2z"/><path d="M6 4h2v3h2v2H6z"/></svg></button></div>
   <div id="tbDrawer" class="tbd hidden" role="dialog"><div class="hd"><b id="tbdT"></b><button class="ic" id="tbdX" aria-label="닫기"><svg viewBox="0 0 16 16"><path d="M3 3h2v1h1v1h1v1h2V5h1V4h1V3h2v2h-1v1h-1v1H10v2h1v1h1v1h1v2h-2v-1h-1v-1H9v-1H7v1H6v1H5v1H3v-2h1v-1h1V9h1V7H5V6H4V5H3z"/></svg></button></div><div class="bd" id="tbdBody"></div></div>
 </footer>
 </div>
@@ -1231,6 +1269,9 @@ body[data-tab=pin] :is(#fltPop,#frow){--yel:var(--pink)} /* 보드 tab: the boar
   <div id="zoomUi" class="hidden"><span id="zoomPct">100%</span><button id="zoom1">1:1</button><button id="zoomFit">맞춤</button></div>
   <video id="vid" class="hidden" muted playsinline loop preload="auto" referrerpolicy="no-referrer"></video>
   <svg id="ov"></svg>
+  <svg id="mov" class="hidden"></svg>
+  <div id="mBar" class="hidden"></div>
+  <div id="mRes" class="hidden"></div>
   <div id="pick" class="hidden"></div>
   <div id="stTop"><div class="frow" id="frow"></div><button class="chip hidden" id="pkBack" aria-label="목록으로"><svg class="bk" viewBox="0 0 6 11" aria-hidden="true"><path d="M5 0h1v1h-1zM4 1h2v1h-2zM3 2h3v1h-3zM2 3h4v1h-4zM1 4h5v1h-5zM0 5h6v1h-6zM1 6h5v1h-5zM2 7h4v1h-4zM3 8h3v1h-3zM4 9h2v1h-2zM5 10h1v1h-1z"/></svg>목록<span class="cnt" id="pkCnt"></span></button></div>
   <div id="info" class="mono" role="link" tabindex="0"></div>
@@ -1356,7 +1397,7 @@ const viaProxy=(el,raw)=>{if(!S.proxy||el.dataset.px||/^(data|blob):/.test(raw)|
 new ResizeObserver(()=>placeToasts()).observe($('#stTop'));
 function placeToasts(){const box=$('#toasts'),top=document.querySelector('.top'),inf=$('#info'),st=$('#stage');
   const zen=document.body.classList.contains('zen');let x,y;
-  const stt=$('#stTop');if(!zen&&stt&&stt.getBoundingClientRect().height){const r=stt.getBoundingClientRect();x=r.left;y=r.bottom+6} // always below 필터 / 제목
+  const stt=document.body.classList.contains('meas')?$('#mBar'):$('#stTop');if(!zen&&stt&&stt.getBoundingClientRect().height){const r=stt.getBoundingClientRect();x=r.left;y=r.bottom+6} // always below 필터 / 제목
   else{const r=(zen?st:top).getBoundingClientRect();x=r.left+(zen?10:0);y=zen?r.top+10:r.bottom+18}
   const dr=$('#tbDrawer');if(!zen&&dr&&!dr.classList.contains('hidden')&&dr.offsetParent){const r=dr.getBoundingClientRect();if(r.bottom+6>y&&r.left<x+200)y=r.bottom+6} // open 분할/타이머 mini window: toasts go under it
   let pp=null;try{pp=!zen&&curPop&&POPS[curPop]&&POPS[curPop].el}catch(e){} // curPop is declared further down: toasts during start-up skip this
@@ -1902,7 +1943,7 @@ function showErr(e){
 }
 function show(){
   const t=S.tab,it=S.hist[t][S.pos[t]];cutTimer();cutShownAt=Date.now();
-  zoomReset();msg.className='hidden';if(!it){busy(true,true);return}
+  zoomReset();if(MS){mReset();MS.cmp=false;if(MS.on)mUI()}msg.className='hidden';if(!it){busy(true,true);return}
   busy(true);
   if(it.kind==='3d'){
     img.classList.add('hidden');vid.classList.add('hidden');vid.pause();vid.removeAttribute('src');
@@ -1955,7 +1996,7 @@ function infoTone(){const inf=$('#info');if(!inf)return;let dk=false;
         const g=toneCv.getContext('2d',{willReadFrequently:true});g.clearRect(0,0,8,8);g.drawImage(m,S.flip?nw-x-w:x,y,w,h,0,0,8,8);
         const d=g.getImageData(0,0,8,8).data;let L=0;for(let i=0;i<d.length;i+=4)L+=.2126*d[i]+.7152*d[i+1]+.0722*d[i+2];dk=L/64<140}catch(e){}}}
   inf.classList.toggle('dk',dk)}
-function drawGrid(){requestAnimationFrame(infoTone);if(typeof ZM!=='undefined')infoFit();
+function drawGrid(){requestAnimationFrame(infoTone);if(MS&&MS.on)mDraw();if(typeof ZM!=='undefined')infoFit();
   ov.innerHTML='';const m=media();
   if(m.classList.contains('hidden')||!(m.naturalWidth||m.videoWidth||m===c3d))return;
   const r=m.getBoundingClientRect(),sr=stage.getBoundingClientRect(),w=r.width,h=r.height;
@@ -2030,7 +2071,8 @@ function gThumb(m){const w=32,h=22,L=[],v=f=>f.forEach(p=>L.push(`M${Math.round(
 $('#gSt').innerHTML=G_ST.map(g=>`<button data-g="${g[0]}" aria-label="${g[1]}">${gThumb(g[0])}<span>${g[1]}</span></button>`).join('');
 function gLabel(m){return m==='custom'?`${+$('#gc').value||1}×${+$('#gr').value||1}`:G_ST.find(g=>g[0]===m)[1]}
 function gSync(){const t=S.tab,on=!!S.gridOn[t],m=S.grid[t],tg=$('#gTog');
-  $('#gBtn').classList.toggle('lit',on);$('#gName').textContent=on?gLabel(m):'끔';
+  $('#gBtn').classList.toggle('lit',on);$('#gName').textContent=on?gLabel(m):'분할 OFF';
+  if(typeof MS!=='undefined'&&MS.on&&t==='3d')mToggle(false);
   tg.classList.toggle('off',!on);tg.querySelector('span').textContent=on?'ON':'OFF';tg.setAttribute('aria-pressed',on);$('#gPop').classList.toggle('dis',!on);
   document.querySelectorAll('#gSt button').forEach(b=>b.classList.toggle('on',b.dataset.g===m));$('#customBox').classList.toggle('hidden',m!=='custom');
   if(t==='3d'&&gAt)gClose(true)}
@@ -2093,7 +2135,7 @@ const setTab=n=>{document.querySelectorAll('#setTabs .fx-tab').forEach(b=>b.clas
 $('#setTabs').onclick=e=>{const b=e.target.closest('.fx-tab');if(b)setTab(b.dataset.pane)};
 // ---- custom shortcuts ----
 const KACT=[['next','다음 컷',[' ','arrowright']],['prev','이전 컷',['arrowleft']],['save','지금 컷 기록 / 취소',['s']],['fav','보관함에 담기 / 빼기',['b']],
-  ['tone','색 모드 바꾸기',['g']],['grid','분할 켜기 / 끄기',['d']],['flip','좌우반전',['f']],['zen','UI 숨김',['h']],
+  ['tone','색 모드 바꾸기',['g']],['grid','분할 켜기 / 끄기',['d']],['meas','측정 모드 켜기 / 끄기',['m']],['flip','좌우반전',['f']],['zen','UI 숨김',['h']],
   ['cal','연습 기록 열기 / 닫기',['c']],['lnk','크로키 링크 열기 / 닫기',['l']],['timer','타이머 재생 / 일시정지',['t']],
   ['fprev','영상 한 프레임 뒤로',[',']],['fnext','영상 한 프레임 앞으로',['.']],['keys','단축키 설정 열기',['?']]];
 const KDEF=Object.fromEntries(KACT.map(a=>[a[0],a[2]]));
@@ -2591,14 +2633,14 @@ function zoomCenter(){const r=stage.getBoundingClientRect();return [r.left+img.o
 function zoomClamp(){const mx=img.offsetWidth*(ZM.z-1)/2,my=img.offsetHeight*(ZM.z-1)/2;ZM.tx=Math.max(-mx,Math.min(mx,ZM.tx));ZM.ty=Math.max(-my,Math.min(my,ZM.ty))}
 function zoomAt(z,px,py){z=Math.max(1,Math.min(8,z));const [cx,cy]=zoomCenter();const lx=(px-cx-ZM.tx)/ZM.z,ly=(py-cy-ZM.ty)/ZM.z;
   ZM.tx=px-cx-z*lx;ZM.ty=py-cy-z*ly;ZM.z=z;if(z<=1.01){ZM.z=1;ZM.tx=0;ZM.ty=0}zoomClamp();zoomApply()}
-(()=>{const ok=e=>S.tab!=='3d'&&!img.classList.contains('hidden')&&(e.target===img||e.target===stage||e.target===ov||ov.contains(e.target));
+(()=>{const ok=e=>S.tab!=='3d'&&!img.classList.contains('hidden')&&(e.target===img||e.target===stage||e.target===ov||ov.contains(e.target)||(MS.on&&mov.contains(e.target)));
   // touch double-tap = two short, still taps close together (a quick swipe right after a tap must not count)
   const pts=new Map();let pinch=null,drag=null,tap=null,lastTap=null,touchAt=0;
   stage.addEventListener('wheel',e=>{if(!ok(e))return;e.preventDefault();zoomAt(ZM.z*Math.exp(-e.deltaY*(e.ctrlKey?.01:.0018)),e.clientX,e.clientY)},{passive:false});
-  stage.addEventListener('dblclick',e=>{if(!ok(e)||Date.now()-touchAt<800)return;ZM.z>1.01?zoomReset():zoomAt(2,e.clientX,e.clientY)}); // touch handles its own double-tap
+  stage.addEventListener('dblclick',e=>{if(MS.on||!ok(e)||Date.now()-touchAt<800)return;ZM.z>1.01?zoomReset():zoomAt(2,e.clientX,e.clientY)}); // touch handles its own double-tap
   stage.addEventListener('pointerdown',e=>{if(!ok(e))return;if(e.isPrimary){pts.clear();pinch=null;drag=null}pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(e.pointerType!=='mouse')touchAt=Date.now();
     if(pts.size===2){const [a,b]=[...pts.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:ZM.z,mx:(a.x+b.x)/2,my:(a.y+b.y)/2,sc:false};drag=null;tap=null;lastTap=null;ZM.used=true}
-    else if(pts.size===1){tap=e.pointerType!=='mouse'?{id:e.pointerId,x:e.clientX,y:e.clientY,t:Date.now()}:null;
+    else if(pts.size===1){if(MS.on){tap=null;return}tap=e.pointerType!=='mouse'?{id:e.pointerId,x:e.clientX,y:e.clientY,t:Date.now()}:null;
       if(ZM.z>1.01){drag={x:e.clientX,y:e.clientY,tx:ZM.tx,ty:ZM.ty};try{stage.setPointerCapture(e.pointerId)}catch(_){}}}});
   stage.addEventListener('pointerup',e=>{const t=tap;tap=null;if(!t||t.id!==e.pointerId)return;const now=Date.now();
     if(now-t.t>250||Math.hypot(e.clientX-t.x,e.clientY-t.y)>12){lastTap=null;return} // not a tap (held or moved)
@@ -2622,9 +2664,126 @@ function zoomAt(z,px,py){z=Math.max(1,Math.min(8,z));const [cx,cy]=zoomCenter();
   $('#zoom1').onclick=()=>{const s=img.naturalWidth/img.offsetWidth||1;const [cx,cy]=zoomCenter();zoomAt(Math.max(1,s),cx,cy)};
   $('#zoomFit').onclick=zoomReset;
 })();
+// ---------- 측정 (얼굴 비율): A 박스 · B 자 · C 점 찍기 — points are stored as 0..1 of the shown picture, so zoom / resize keep them in place
+var MS={on:false,mode:'box',box:null,segs:[],pend:null,base:0,ang:false,pts:[],fold:false,cmp:false};
+const MIC={"ruler": "<path d=\"M238.15,70.54,185.46,17.86a20,20,0,0,0-28.29,0L17.85,157.17a20,20,0,0,0,0,28.29l52.69,52.68a20,20,0,0,0,28.29,0L238.15,98.83A20,20,0,0,0,238.15,70.54ZM84.68,218.34l-47-47L64,145l23.52,23.52a12,12,0,0,0,17-17L81,128l15-15,23.51,23.52a12,12,0,0,0,17-17L113,96l15-15,23.52,23.52a12,12,0,0,0,17-17L145,64l26.35-26.34,47,47Z\"/>", "selection": "<path d=\"M156,40a12,12,0,0,1-12,12H112a12,12,0,0,1,0-24h32A12,12,0,0,1,156,40ZM144,204H112a12,12,0,0,0,0,24h32a12,12,0,0,0,0-24ZM208,28H184a12,12,0,0,0,0,24h20V72a12,12,0,0,0,24,0V48A20,20,0,0,0,208,28Zm8,72a12,12,0,0,0-12,12v32a12,12,0,0,0,24,0V112A12,12,0,0,0,216,100Zm0,72a12,12,0,0,0-12,12v20H184a12,12,0,0,0,0,24h24a20,20,0,0,0,20-20V184A12,12,0,0,0,216,172ZM40,156a12,12,0,0,0,12-12V112a12,12,0,0,0-24,0v32A12,12,0,0,0,40,156Zm32,48H52V184a12,12,0,0,0-24,0v24a20,20,0,0,0,20,20H72a12,12,0,0,0,0-24ZM72,28H48A20,20,0,0,0,28,48V72a12,12,0,0,0,24,0V52H72a12,12,0,0,0,0-24Z\"/>", "crosshair": "<path d=\"M232,116h-4.72A100.21,100.21,0,0,0,140,28.72V24a12,12,0,0,0-24,0v4.72A100.21,100.21,0,0,0,28.72,116H24a12,12,0,0,0,0,24h4.72A100.21,100.21,0,0,0,116,227.28V232a12,12,0,0,0,24,0v-4.72A100.21,100.21,0,0,0,227.28,140H232a12,12,0,0,0,0-24Zm-92,87v-3a12,12,0,0,0-24,0v3a76.15,76.15,0,0,1-63-63h3a12,12,0,0,0,0-24H53a76.15,76.15,0,0,1,63-63v3a12,12,0,0,0,24,0V53a76.15,76.15,0,0,1,63,63h-3a12,12,0,0,0,0,24h3A76.15,76.15,0,0,1,140,203ZM128,84a44,44,0,1,0,44,44A44.05,44.05,0,0,0,128,84Zm0,64a20,20,0,1,1,20-20A20,20,0,0,1,128,148Z\"/>", "arrow-counter-clockwise": "<path d=\"M228,128a100,100,0,0,1-98.66,100H128a99.39,99.39,0,0,1-68.62-27.29,12,12,0,0,1,16.48-17.45,76,76,0,1,0-1.57-109c-.13.13-.25.25-.39.37L54.89,92H72a12,12,0,0,1,0,24H24a12,12,0,0,1-12-12V56a12,12,0,0,1,24,0V76.72L57.48,57.06A100,100,0,0,1,228,128Z\"/>", "trash": "<path d=\"M216,48H180V36A28,28,0,0,0,152,8H104A28,28,0,0,0,76,36V48H40a12,12,0,0,0,0,24h4V208a20,20,0,0,0,20,20H192a20,20,0,0,0,20-20V72h4a12,12,0,0,0,0-24ZM100,36a4,4,0,0,1,4-4h48a4,4,0,0,1,4,4V48H100Zm88,168H68V72H188ZM116,104v64a12,12,0,0,1-24,0V104a12,12,0,0,1,24,0Zm48,0v64a12,12,0,0,1-24,0V104a12,12,0,0,1,24,0Z\"/>", "floppy-disk": "<path d=\"M222.14,69.17,186.83,33.86A19.86,19.86,0,0,0,172.69,28H48A20,20,0,0,0,28,48V208a20,20,0,0,0,20,20H208a20,20,0,0,0,20-20V83.31A19.86,19.86,0,0,0,222.14,69.17ZM164,204H92V160h72Zm40,0H188V156a20,20,0,0,0-20-20H88a20,20,0,0,0-20,20v48H52V52H171l33,33ZM164,84a12,12,0,0,1-12,12H96a12,12,0,0,1,0-24h56A12,12,0,0,1,164,84Z\"/>", "copy": "<path d=\"M216,28H88A12,12,0,0,0,76,40V76H40A12,12,0,0,0,28,88V216a12,12,0,0,0,12,12H168a12,12,0,0,0,12-12V180h36a12,12,0,0,0,12-12V40A12,12,0,0,0,216,28ZM156,204H52V100H156Zm48-48H180V88a12,12,0,0,0-12-12H100V52H204Z\"/>", "angle": "<path d=\"M252,200a12,12,0,0,1-12,12H72a12,12,0,0,1-12-12V84H32a12,12,0,0,1,0-24H60V32a12,12,0,0,1,24,0V188H240A12,12,0,0,1,252,200ZM111,84.29a84,84,0,0,1,76.7,76.7,12,12,0,0,0,11.95,11c.33,0,.66,0,1,0a12,12,0,0,0,11-13A108,108,0,0,0,113,60.37a12,12,0,1,0-2,23.92Z\"/>", "table": "<path d=\"M224,44H32A12,12,0,0,0,20,56V192a20,20,0,0,0,20,20H216a20,20,0,0,0,20-20V56A12,12,0,0,0,224,44ZM44,116H76v24H44Zm56,0H212v24H100ZM212,68V92H44V68ZM44,164H76v24H44Zm56,24V164H212v24Z\"/>", "caret-down": "<path d=\"M216.49,104.49l-80,80a12,12,0,0,1-17,0l-80-80a12,12,0,0,1,17-17L128,159l71.51-71.52a12,12,0,0,1,17,17Z\"/>"},mic=n=>`<svg class="ph" viewBox="0 0 256 256" aria-hidden="true">${MIC[n]}</svg>`;
+const M_MODES=[['box','박스','selection'],['rul','자','ruler'],['lm','점 찍기','crosshair']];
+const M_LINES=[['이마선','#c58b9a'],['눈','#5b7fb0'],['코','#5c9a74'],['입','#b08a3c']];
+const M_LM=['정수리','턱 끝','얼굴 왼쪽','얼굴 오른쪽','왼눈 바깥','왼눈 안쪽','오른눈 안쪽','오른눈 바깥','눈 위','눈 아래','코끝','입'];
+const M_KEY='cutref-meas';
+const M_SH={'얼굴 폭 : 높이':'폭:높이','이마선 높이':'이마','눈 높이':'눈','코 높이':'코','입 높이':'입','눈 위 : 눈 아래':'눈 위:아래','눈 ~ 입':'눈~입','눈 너비 / 얼굴 폭':'눈폭/얼굴','미간 / 눈 너비':'미간/눈','눈 세로 / 가로':'눈 세/가','눈 중심 높이':'눈 높이','코끝 높이':'코'};
+const mov=$('#mov'),mBar=$('#mBar'),mRes=$('#mRes');
+function mReset(){MS.box={x0:.3,x1:.7,y0:.18,y1:.86,l:[.27,.52,.68,.8]};MS.segs=[];MS.pend=null;MS.base=0;MS.pts=[]}
+mReset();
+const mOK=()=>S.tab!=='3d'&&!(typeof pkUp==='function'&&pkUp())&&!img.classList.contains('hidden');
+function mRect(){const m=media();if(m.classList.contains('hidden'))return null;const r=m.getBoundingClientRect(),sr=stage.getBoundingClientRect();return {l:r.left-sr.left,t:r.top-sr.top,w:r.width,h:r.height,sl:sr.left,st:sr.top}}
+const fx=v=>isFinite(v)?v.toFixed(2):'—',pcF=v=>isFinite(v)?Math.round(v*100)+'%':'—';
+// lengths in picture px (aspect kept), so ratios read the same at any zoom
+function mLen(a,b,R){return Math.hypot((b[0]-a[0])*R.w,(b[1]-a[1])*R.h)}
+// ---------- draw
+function mDraw(){mov.classList.toggle('hidden',!MS.on);if(!MS.on)return;const R=mRect();if(!R||!mOK()){mov.innerHTML='';return}
+  Object.assign(mov.style,{left:R.l+'px',top:R.t+'px',width:R.w+'px',height:R.h+'px'});mov.setAttribute('viewBox',`0 0 ${R.w} ${R.h}`);
+  const X=u=>u*R.w,Y=v=>v*R.h;let s='';
+  const ln=(a,b,c,d,col,w,dash)=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${col||'#3d3b37'}" stroke-width="${w||2}"${dash?' stroke-dasharray="5 4"':''}/>`;
+  const hd=(x,y,k,col)=>`<rect x="${x-7}" y="${y-7}" width="14" height="14" fill="${col||'#fff'}" stroke="#3d3b37" stroke-width="2"/><rect data-k="${k}" x="${x-17}" y="${y-17}" width="34" height="34" fill="transparent"/>`;
+  const lb=(x,y,t,anc,bg)=>{const w=t.length*6.4+10,ax=anc==='e'?x-w:anc==='m'?x-w/2:x;return `<rect x="${ax}" y="${y-8}" width="${w}" height="16" fill="${bg||'#3d3b37'}"/><text x="${ax+5}" y="${y+4}" font-size="9" font-family="Galmuri9,monospace" fill="${bg?'#3d3b37':'#fff'}">${esc(t)}</text>`};
+  if(MS.mode==='box'){const B=MS.box,x0=X(B.x0),x1=X(B.x1),y0=Y(B.y0),y1=Y(B.y1),w=x1-x0,h=y1-y0,right=x1+8+64<R.w;
+    s+=`<rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="rgba(205,220,240,.16)" stroke="#3d3b37" stroke-width="2"/>`;
+    for(let k=1;k<10;k++){const y=y0+h*k/10;s+=ln(x0,y,x0+(k%5?6:12),y,'#3d3b37',1)}
+    s+=ln((x0+x1)/2,y0,(x0+x1)/2,y1,'#fff',1,1);
+    B.l.forEach((f,i)=>{const y=y0+h*f,[n,c]=M_LINES[i];s+=ln(x0,y,x1,y,c,2)+(right?lb(x1+6,y,`${n} ${pcF(f)}`):lb(x0-22,y,`${n} ${pcF(f)}`,'e'))+hd(x0-(right?16:0),y,'L'+i,c)});
+    s+=hd(x0,y0,'tl')+hd(x1,y0,'tr')+hd(x0,y1,'bl')+hd(x1,y1,'br')}
+  if(MS.mode==='rul'){const L=MS.segs.map(g=>mLen(g[0],g[1],R)),base=L[MS.base]||1;
+    MS.segs.forEach((g,i)=>{const p=[X(g[0][0]),Y(g[0][1])],q=[X(g[1][0]),Y(g[1][1])],isB=i===MS.base,col=isB?'#c58b9a':'#5b7fb0',a=Math.atan2(q[1]-p[1],q[0]-p[0]),nx=-Math.sin(a)*7,ny=Math.cos(a)*7,mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2;
+      s+=ln(p[0],p[1],q[0],q[1],col,3)+ln(p[0]-nx,p[1]-ny,p[0]+nx,p[1]+ny,col,3)+ln(q[0]-nx,q[1]-ny,q[0]+nx,q[1]+ny,col,3);
+      const t=`${i+1} · `+(isB?'기준 1':'× '+fx(L[i]/base)),flat=Math.abs(q[0]-p[0])>=Math.abs(q[1]-p[1]);
+      s+=flat?lb(mx,my-16,t,'m',isB?'#f6c9d3':null):lb(mx+12,my,t,'',isB?'#f6c9d3':null);
+      s+=hd(p[0],p[1],`S${i}a`)+hd(q[0],q[1],`S${i}b`)});
+    if(MS.pend){const x=X(MS.pend[0]),y=Y(MS.pend[1]);s+=`<circle cx="${x}" cy="${y}" r="6" fill="#f6c9d3" stroke="#3d3b37" stroke-width="2"/>`+lb(x+10,y,'끝점 찍기')}}
+  if(MS.mode==='lm'){const P=MS.pts.map(p=>[X(p[0]),Y(p[1])]);
+    if(P.length>=4){const [t,b,l,r]=P;s+=`<rect x="${l[0]}" y="${t[1]}" width="${r[0]-l[0]}" height="${b[1]-t[1]}" fill="none" stroke="#fff" stroke-width="1" stroke-dasharray="5 4"/>`}
+    P.forEach((p,i)=>{s+=`<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="#f6c9d3" stroke="#3d3b37" stroke-width="2"/>`+lb(p[0]+9,p[1]-12,String(i+1))+`<circle data-k="P${i}" cx="${p[0]}" cy="${p[1]}" r="18" fill="transparent"/>`})}
+  mov.innerHTML=s}
+// ---------- results
+function mRows(){const R=mRect()||{w:1,h:1};
+  if(MS.mode==='box'){const B=MS.box,w=(B.x1-B.x0)*R.w,h=(B.y1-B.y0)*R.h,L=B.l;
+    return [['얼굴 폭 : 높이',fx(w/h)+' : 1'],...M_LINES.map((n,i)=>[`<i style="background:${n[1]}"></i>${n[0]} 높이`,pcF(L[i])]),['눈 위 : 눈 아래',fx(L[1]/(1-L[1]))+' : 1'],['눈 ~ 입',pcF(L[3]-L[1])]]}
+  if(MS.mode==='rul'){if(!MS.segs.length)return [['선 없음','두 점 찍기']];const L=MS.segs.map(g=>mLen(g[0],g[1],R)),base=L[MS.base]||1;
+    const rows=MS.segs.map((g,i)=>[`<i style="background:${i===MS.base?'#c58b9a':'#5b7fb0'}"></i>선 ${i+1}`+(i===MS.base?' (기준)':''),i===MS.base?'1.00':fx(L[i]/base)+' 배']);
+    if(MS.ang){const deg=g=>Math.atan2((g[1][1]-g[0][1])*R.h,(g[1][0]-g[0][0])*R.w)*180/Math.PI;
+      MS.segs.forEach((g,i)=>{let d=Math.abs(deg(g))%180;rows.push([`선 ${i+1} 기울기`,Math.round(Math.min(d,180-d))+'°'])});
+      if(MS.segs.length>=2){let d=Math.abs(deg(MS.segs[0])-deg(MS.segs[1]))%180;rows.push(['선 1 ↔ 선 2',Math.round(Math.min(d,180-d))+'°'])}}
+    return rows}
+  const P=MS.pts,has=i=>P.length>i,g=i=>P[i],W=i=>g(i)[0]*R.w,H=i=>g(i)[1]*R.h,fh=has(1)?H(1)-H(0):NaN,fw=has(3)?W(3)-W(2):NaN,ew=has(5)?W(5)-W(4):NaN;
+  return [['얼굴 폭 : 높이',has(3)?fx(fw/fh)+' : 1':'—'],['눈 너비 / 얼굴 폭',has(5)?pcF(ew/fw):'—'],['미간 / 눈 너비',has(6)?fx((W(6)-W(5))/ew):'—'],
+    ['눈 세로 / 가로',has(9)?fx((H(9)-H(8))/ew):'—'],['눈 중심 높이',has(9)?pcF(((H(8)+H(9))/2-H(0))/fh):'—'],['코끝 높이',has(10)?pcF((H(10)-H(0))/fh):'—'],['입 높이',has(11)?pcF((H(11)-H(0))/fh):'—']]}
+function mSaved(){try{return JSON.parse(localStorage.getItem(M_KEY)||'[]')}catch(_){return []}}
+function mStore(a){try{localStorage.setItem(M_KEY,JSON.stringify(a.slice(-60)))}catch(_){toast('저장 공간 부족','err')}}
+function mUI(){mBar.classList.toggle('hidden',!MS.on);mRes.classList.toggle('hidden',!MS.on);document.body.classList.toggle('meas',MS.on);
+  ['#mBtn','#miniMeas'].forEach(q=>{const b=$(q);if(b){b.classList.toggle('on',MS.on);b.setAttribute('aria-pressed',MS.on)}});
+  if(!MS.on)return;
+  let ctx='';
+  if(MS.mode==='rul')ctx=`<button class="chip y" id="mBase">기준 <b>${MS.segs.length?'선 '+(MS.base+1):'—'}</b></button><button class="chip ${MS.ang?'y':''}" id="mAng" aria-pressed="${MS.ang}">${mic('angle')}각도</button>`;
+  if(MS.mode==='lm')ctx=MS.pts.length<M_LM.length?`<span class="nxt"><i></i>${MS.pts.length+1}/${M_LM.length} ${M_LM[MS.pts.length]}</span>`:`<span class="nxt"><i></i>완료</span>`;
+  mBar.innerHTML=`<div class="seg mseg">${M_MODES.map(m=>`<button data-mm="${m[0]}" class="${m[0]===MS.mode?'on':''}">${mic(m[2])}${m[1]}</button>`).join('')}</div>${ctx}<button class="chip ib" id="mUndo" aria-label="되돌리기" data-tip="되돌리기">${mic('arrow-counter-clockwise')}</button><button class="chip ib" id="mClr" aria-label="초기화" data-tip="초기화">${mic('trash')}</button>`;
+  const nm=M_MODES.find(m=>m[0]===MS.mode)[1],canCmp=MS.mode!=='rul';
+  let body;
+  if(MS.cmp&&canCmp){const all=mSaved().filter(e=>e.mode===MS.mode),cols=all.length?all[0].rows.map(r=>r[0]):[];
+    body=all.length?`<div class="mcw"><table class="mcmp"><tr><th>컷</th>${cols.map(c=>`<th>${esc(M_SH[c]||c)}</th>`).join('')}<th></th></tr>${all.slice().reverse().map(e=>`<tr><td title="${esc(e.title)}">${esc(e.title||'(제목 없음)')}</td>${e.rows.map(r=>`<td class="v">${esc(r[1])}</td>`).join('')}<td><button class="mdel" data-del="${e.id}" aria-label="삭제">×</button></td></tr>`).join('')}</table></div>`:`<div class="mempty">저장한 측정 없음</div>`}
+  else body=`<table>${mRows().map(r=>`<tr><td>${r[0]}</td><td class="v">${r[1]}</td></tr>`).join('')}</table>`;
+  mRes.innerHTML=`<div class="tt"><span>측정 · ${MS.cmp&&canCmp?'비교 · ':''}${nm}</span><button id="mFold" aria-label="${MS.fold?'펼치기':'접기'}">${MS.fold?'+':'−'}</button></div>`+
+    (MS.fold?'':body+`<div class="ft">${MS.cmp&&canCmp?'':`<button class="chip" id="mSave">${mic('floppy-disk')}저장</button>`}${canCmp?`<button class="chip ${MS.cmp?'y':''}" id="mCmp">${mic('table')}${MS.cmp?'돌아가기':'비교'}</button>`:''}${MS.cmp&&canCmp?'':`<button class="chip" id="mCopy">${mic('copy')}복사</button>`}</div>`)}
+function mRender(){mDraw();mUI()}
+function mToggle(on){on=on===undefined?!MS.on:on;
+  if(on&&S.tab==='3d'){toast('3D 모델링 탭에서는 측정 불가');return}
+  if(on&&typeof pkUp==='function'&&pkUp()){toast('컷을 먼저 고르기');return}
+  MS.on=on;if(on&&typeof gClose==='function')gClose(true);mRender();if(typeof placeToasts==='function')placeToasts()}
+// ---------- pointer: tap = place point · drag a handle = move it · drag empty = pan (zoomed) · two fingers = zoom (stage handler)
+(()=>{const mp=new Map();let drag=null,tap=null,pan=null;
+  const nrm=e=>{const r=mov.getBoundingClientRect();return [Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))]};
+  mov.addEventListener('pointerdown',e=>{if(e.button>0)return;mp.set(e.pointerId,1);
+    if(mp.size>1){drag=tap=pan=null;return} // second finger: pinch belongs to the stage zoom
+    const k=e.target.dataset&&e.target.dataset.k;
+    if(k){drag={k,id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};try{mov.setPointerCapture(e.pointerId)}catch(_){}return}
+    tap={id:e.pointerId,x:e.clientX,y:e.clientY};try{mov.setPointerCapture(e.pointerId)}catch(_){}});
+  mov.addEventListener('pointermove',e=>{
+    if(drag&&e.pointerId===drag.id){if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<5)return;drag.moved=true;const [u,v]=nrm(e),k=drag.k,B=MS.box;
+      if(MS.mode==='box'){if(k[0]==='L'){B.l[+k.slice(1)]=Math.max(.01,Math.min(.99,(v-B.y0)/(B.y1-B.y0)))}
+        else{const mn=.04;if(k[1]==='l')B.x0=Math.min(u,B.x1-mn);else B.x1=Math.max(u,B.x0+mn);if(k[0]==='t')B.y0=Math.min(v,B.y1-mn);else B.y1=Math.max(v,B.y0+mn)}}
+      if(MS.mode==='rul'){const i=parseInt(k.slice(1)),j=k.slice(-1)==='a'?0:1;if(MS.segs[i])MS.segs[i][j]=[u,v]}
+      if(MS.mode==='lm'){const i=+k.slice(1);if(MS.pts[i])MS.pts[i]=[u,v]}
+      mRender();return}
+    if(tap&&e.pointerId===tap.id&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>8){pan=ZM.z>1.01?{id:tap.id,x:e.clientX,y:e.clientY,tx:ZM.tx,ty:ZM.ty}:null;tap=null}
+    if(pan&&e.pointerId===pan.id&&mp.size===1){ZM.tx=pan.tx+e.clientX-pan.x;ZM.ty=pan.ty+e.clientY-pan.y;zoomClamp();zoomApply()}});
+  const up=e=>{mp.delete(e.pointerId);
+    if(drag&&e.pointerId===drag.id&&!drag.moved&&e.type==='pointerup'&&MS.mode!=='box')tap=drag; // a tap on a point = a new point right there
+    if(tap&&e.pointerId===tap.id&&e.type==='pointerup'){const p=nrm(e);
+      if(MS.mode==='rul'){if(!MS.pend)MS.pend=p;else{MS.segs.push([MS.pend,p]);MS.pend=null}mRender()}
+      if(MS.mode==='lm'&&MS.pts.length<M_LM.length){MS.pts.push(p);mRender()}}
+    if(drag&&e.pointerId===drag.id)drag=null;if(tap&&e.pointerId===tap.id)tap=null;if(pan&&e.pointerId===pan.id)pan=null};
+  mov.addEventListener('pointerup',up);mov.addEventListener('pointercancel',up);
+})();
+// ---------- buttons
+mBar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.mm){MS.mode=b.dataset.mm;MS.pend=null;MS.cmp=false;mRender();return}
+  if(b.id==='mUndo'){if(MS.mode==='rul'){if(MS.pend)MS.pend=null;else MS.segs.pop();MS.base=Math.min(MS.base,Math.max(0,MS.segs.length-1))}if(MS.mode==='lm')MS.pts.pop();if(MS.mode==='box'){const s=MS.segs,p=MS.pts;mReset();MS.segs=s;MS.pts=p}mRender()}
+  if(b.id==='mClr'){if(MS.mode==='rul'){MS.segs=[];MS.pend=null;MS.base=0}if(MS.mode==='lm')MS.pts=[];if(MS.mode==='box'){const s=MS.segs,p=MS.pts;mReset();MS.segs=s;MS.pts=p}mRender()}
+  if(b.id==='mBase'&&MS.segs.length){MS.base=(MS.base+1)%MS.segs.length;mRender()}
+  if(b.id==='mAng'){MS.ang=!MS.ang;mRender()}});
+mRes.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='mFold'){MS.fold=!MS.fold;mUI()}
+  if(b.id==='mCmp'){MS.cmp=!MS.cmp;mUI()}
+  if(b.dataset.del){mStore(mSaved().filter(x=>String(x.id)!==b.dataset.del));mUI()}
+  if(b.id==='mSave'){if(MS.mode==='lm'&&MS.pts.length<M_LM.length){toast(`점 ${M_LM.length}개를 다 찍고 저장`);return}
+    const it=curItem()||{},rows=mRows().map(r=>[r[0].replace(/<[^>]+>/g,''),r[1]]);
+    const a=mSaved();a.push({id:Date.now(),t:new Date().toISOString().slice(0,10),mode:MS.mode,title:String(it.title||'').slice(0,80),url:String(it.url||''),rows});mStore(a);toast('측정 저장 · 비교에서 보기','ok')}
+  if(b.id==='mCopy'){const it=curItem()||{},txt=[`측정 · ${M_MODES.find(m=>m[0]===MS.mode)[1]}`+(it.title?` · ${it.title}`:''),...mRows().map(r=>`${r[0].replace(/<[^>]+>/g,'')}\t${r[1]}`)].join('\n');
+    (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('복사됨','ok'),()=>toast('복사 실패','err'))}});
+$('#mBtn').onclick=()=>mToggle();{const mm=$('#miniMeas');if(mm)mm.onclick=e=>{e.stopPropagation();mToggle()}}
+addEventListener('resize',()=>requestAnimationFrame(mDraw));
 // ---------- swipe on image (touch): left = next, right = previous
 (()=>{let sw=null;
-  stage.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||S.tab==='3d'||ZM.z>1.01||e.target.closest('button,a,.chip,#stTop,#info,#zoomUi,#msg,#pick'))return;sw={x:e.clientX,y:e.clientY,t:Date.now(),id:e.pointerId}});
+  stage.addEventListener('pointerdown',e=>{if(MS.on||e.pointerType==='mouse'||S.tab==='3d'||ZM.z>1.01||e.target.closest('button,a,.chip,#stTop,#info,#zoomUi,#msg,#pick'))return;sw={x:e.clientX,y:e.clientY,t:Date.now(),id:e.pointerId}});
   stage.addEventListener('pointerup',e=>{if(!sw||e.pointerId!==sw.id)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y,dt=Date.now()-sw.t;sw=null;
     if(ZM.used||ZM.z>1.01){ZM.used=false;return}
     if(dt<700&&Math.abs(dx)>60&&Math.abs(dy)<Math.abs(dx)*.6){dx<0?next():prev()}});
@@ -2952,6 +3111,7 @@ document.addEventListener('keydown',e=>{
   else if(act==='tone'&&S.tab==='3d'){{const L=[...D3LIGHTS,['off','꺼짐']],i=L.findIndex(x=>x[0]===S.d3light);S.d3light=L[(i+1)%L.length][0];d3Set();toast('라이팅: '+nm(L,S.d3light))}}
   else if(act==='grid'&&S.tab==='3d'){S.d3poly=!S.d3poly;d3Set();toast('폴리곤 '+(S.d3poly?'켜짐':'꺼짐'))}
   else if(act==='tone'){if(pkUp())return;S.tone=tones[(tones.indexOf(S.tone)+1)%tones.length];save();applyView();toast('색: '+({color:'컬러',gray:'흑백'})[S.tone])}
+  else if(act==='meas')mToggle();
   else if(act==='grid'){S.gridOn[S.tab]=!S.gridOn[S.tab];save();applyView();toast('분할 '+(S.gridOn[S.tab]?'켜짐':'꺼짐'))}
   else if(act==='flip'){if(pkUp())return;S.flip=!S.flip;applyView();toast('좌우반전 '+(S.flip?'켜짐':'꺼짐'))}
   else if(act==='zen')setZen(!document.body.classList.contains('zen'));
