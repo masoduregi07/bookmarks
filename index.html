@@ -790,7 +790,7 @@ header.tov .tsc{display:flex}
 #gPop button{min-height:0;min-width:0;box-shadow:none}
 #gTog{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 6px 0 5px!important;border:2px solid var(--ink);background:var(--mint);font-size:11px;font-weight:700;line-height:1}
 #gTog i{width:6px;height:6px;background:#3fbf6f;outline:2px solid var(--ink);margin:0 1px}
-#gTog.off{background:#fff;font-weight:400;color:var(--tx2)}#gTog.off i{background:var(--soft)}
+#gTog.is-off{background:#fff;font-weight:400;color:var(--tx2)}#gTog.is-off i{background:var(--soft)}
 #gTog:active{transform:none}
 #gX{width:22px;height:20px;padding:0!important;border:none;background:none;display:inline-flex;align-items:center;justify-content:center}
 #gX svg{width:16px;height:16px;fill:var(--ink);shape-rendering:crispEdges}
@@ -2073,7 +2073,7 @@ function gLabel(m){return m==='custom'?`${+$('#gc').value||1}×${+$('#gr').value
 function gSync(){const t=S.tab,on=!!S.gridOn[t],m=S.grid[t],tg=$('#gTog');
   $('#gBtn').classList.toggle('lit',on);$('#gName').textContent=on?gLabel(m):'분할 OFF';
   if(typeof MS!=='undefined'&&MS.on&&t==='3d')mToggle(false);
-  tg.classList.toggle('off',!on);tg.querySelector('span').textContent=on?'ON':'OFF';tg.setAttribute('aria-pressed',on);$('#gPop').classList.toggle('dis',!on);
+  tg.classList.toggle('is-off',!on);tg.querySelector('span').textContent=on?'ON':'OFF';tg.setAttribute('aria-pressed',on);$('#gPop').classList.toggle('dis',!on);
   document.querySelectorAll('#gSt button').forEach(b=>b.classList.toggle('on',b.dataset.g===m));$('#customBox').classList.toggle('hidden',m!=='custom');
   if(t==='3d'&&gAt)gClose(true)}
 var gAt=null,gT=0;
