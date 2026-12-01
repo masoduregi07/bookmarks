@@ -799,15 +799,16 @@ header.tov .tsc{display:flex}
 #gPop .sl{font-size:11px;color:var(--tx2);line-height:1;margin:0 0 6px}
 #gPop .box{background:#fff;border:1px solid var(--soft)}
 #gPop.dis .box,#gPop.dis .ln{opacity:.5}
-#gPop .ga{display:grid;grid-template-columns:repeat(4,58px)}
+#gPop .ga{display:grid;grid-template-columns:repeat(4,minmax(58px,1fr))}
 #gPop .ga button{display:flex;flex-direction:column;align-items:center;gap:5px;padding:7px 0 6px!important;border:none;background:none;font-size:11px;line-height:1;color:var(--ink);white-space:nowrap}
 #gPop .ga button:not(:nth-child(4n)){border-right:1px dotted var(--soft)}
 #gPop .ga button:nth-child(n+5){border-top:1px dotted var(--soft)}
 #gPop .ga svg{width:34px;height:24px;display:block;outline:1.5px solid var(--ink);background:#fff;color:var(--ink)}
 #gPop .ga button.on{background:var(--yel);font-weight:700}
 @media (hover:hover){#gPop .ga button:not(.on):hover{background:#f6f1df}}
-#gPop .nm{display:flex;align-items:center;justify-content:center;gap:6px;padding:6px 8px;border-top:1px solid var(--soft);font-size:11px;color:var(--tx2)}
-#gPop .nm input{width:40px;min-height:0;height:24px;padding:0 4px;text-align:center;font-size:12px;color:var(--ink)}
+#gPop .nm{display:flex;align-items:center;justify-content:center;gap:5px;padding:5px 8px;border-top:1px solid var(--soft);font-size:11px;color:var(--tx2)}
+#gPop .nm input{width:34px;min-height:0!important;height:20px;padding:0 2px;border-width:2px;line-height:1;text-align:center;font-size:12px;color:var(--ink);-moz-appearance:textfield}
+#gPop .nm input::-webkit-inner-spin-button,#gPop .nm input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 #gPop .ln{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
 #gPop .ln .lb{font-size:11px;color:var(--tx2);line-height:1}
 #gPop .sws{display:flex;gap:7px;margin-right:auto}
@@ -815,7 +816,7 @@ header.tov .tsc{display:flex}
 #gPop .sws button.on{box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--ink)}
 #gPop .opw{gap:6px}
 #gPop #opPct{min-width:0;font-size:11px;color:var(--tx2)}
-@media (hover:none),(pointer:coarse){#gPop .sws button{width:24px;height:24px}#gPop .sws{gap:9px}#gPop .nm input{height:28px;font-size:14px}#gX{width:26px;height:26px}#gTog{width:34px;height:20px}#gTog i{width:10px;height:10px}#gTog.is-on i{left:18px}}
+@media (hover:none),(pointer:coarse){#gPop .sws button{width:24px;height:24px}#gPop .sws{gap:9px}#gPop .nm input{height:22px;width:36px;font-size:13px}#gX{width:26px;height:26px}#gTog{width:34px;height:20px}#gTog i{width:10px;height:10px}#gTog.is-on i{left:18px}}
 /* ---------- 측정 mode (face proportions) */
 #mBtn{display:inline-flex;align-items:center;gap:5px;padding-left:7px!important;padding-right:8px!important}
 #mBtn svg.ph{width:14px;height:14px;flex:none}
