@@ -789,7 +789,7 @@ header.tov .tsc{display:flex}
 #gPop button:active{transform:none}
 #gPop .hd{display:flex;align-items:center;gap:8px;height:28px;padding:0 6px 0 10px;background:var(--yel);border-bottom:2px solid var(--ink)}
 #gPop .hd b{font-weight:700}
-#gPop .hd small{font-size:11px;color:var(--tx2);margin-right:auto;white-space:nowrap}
+#gX{margin-left:auto}
 #gTog{width:30px;height:16px;padding:0!important;border:2px solid var(--ink);background:#fff;position:relative}
 #gTog i{position:absolute;left:2px;top:2px;width:8px;height:8px;background:var(--soft)}
 #gTog.is-on{background:var(--mint)}#gTog.is-on i{left:16px;background:var(--ink)}
@@ -797,16 +797,16 @@ header.tov .tsc{display:flex}
 #gX svg{width:16px;height:16px;fill:var(--ink);shape-rendering:crispEdges}
 #gPop .bd{padding:8px 10px 10px}
 #gPop .sl{font-size:11px;color:var(--tx2);line-height:1;margin:0 0 6px}
-#gPop .box{background:#fff;border:2px solid var(--ink)}
+#gPop .box{background:#fff;border:1px solid var(--soft)}
 #gPop.dis .box,#gPop.dis .ln{opacity:.5}
 #gPop .ga{display:grid;grid-template-columns:repeat(4,58px)}
 #gPop .ga button{display:flex;flex-direction:column;align-items:center;gap:5px;padding:7px 0 6px!important;border:none;background:none;font-size:11px;line-height:1;color:var(--ink);white-space:nowrap}
 #gPop .ga button:not(:nth-child(4n)){border-right:1px dotted var(--soft)}
 #gPop .ga button:nth-child(n+5){border-top:1px dotted var(--soft)}
-#gPop .ga svg{width:34px;height:24px;display:block;outline:2px solid var(--ink);background:#fff;color:var(--ink)}
+#gPop .ga svg{width:34px;height:24px;display:block;outline:1.5px solid var(--ink);background:#fff;color:var(--ink)}
 #gPop .ga button.on{background:var(--yel);font-weight:700}
 @media (hover:hover){#gPop .ga button:not(.on):hover{background:#f6f1df}}
-#gPop .nm{display:flex;align-items:center;justify-content:center;gap:6px;padding:6px 8px;border-top:2px solid var(--ink);font-size:11px;color:var(--tx2)}
+#gPop .nm{display:flex;align-items:center;justify-content:center;gap:6px;padding:6px 8px;border-top:1px solid var(--soft);font-size:11px;color:var(--tx2)}
 #gPop .nm input{width:40px;min-height:0;height:24px;padding:0 4px;text-align:center;font-size:12px;color:var(--ink)}
 #gPop .ln{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
 #gPop .ln .lb{font-size:11px;color:var(--tx2);line-height:1}
@@ -1262,7 +1262,7 @@ body[data-tab=pin] :is(#fltPop,#frow){--yel:var(--pink)} /* 보드 tab: the boar
 </div>
 
 <div id="gPop" class="hidden" role="dialog" aria-label="분할">
-  <div class="hd"><b>분할</b><small id="gSub">· 3분할</small><button id="gTog" class="is-on" role="switch" aria-checked="true" aria-label="분할 켜기 / 끄기"><i></i></button><button id="gX" aria-label="닫기"><svg viewBox="0 0 16 16"><path d="M3 3h2v1h1v1h1v1h2V5h1V4h1V3h2v2h-1v1h-1v1H10v2h1v1h1v1h1v2h-2v-1h-1v-1H9v-1H7v1H6v1H5v1H3v-2h1v-1h1V9h1V7H5V6H4V5H3z"/></svg></button></div>
+  <div class="hd"><b>분할</b><button id="gTog" class="is-on" role="switch" aria-checked="true" aria-label="분할 켜기 / 끄기"><i></i></button><button id="gX" aria-label="닫기"><svg viewBox="0 0 16 16"><path d="M3 3h2v1h1v1h1v1h2V5h1V4h1V3h2v2h-1v1h-1v1H10v2h1v1h1v1h1v2h-2v-1h-1v-1H9v-1H7v1H6v1H5v1H3v-2h1v-1h1V9h1V7H5V6H4V5H3z"/></svg></button></div>
   <div class="bd">
     <div class="sl">스타일</div>
     <div class="box"><div class="ga" id="gSt"></div><div class="nm hidden" id="customBox">칸<input id="gc" type="number" min="1" max="24" value="4" aria-label="가로 칸">×<input id="gr" type="number" min="1" max="24" value="4" aria-label="세로 칸"></div></div>
@@ -2082,7 +2082,7 @@ function gLabel(m){return m==='custom'?`${+$('#gc').value||1}×${+$('#gr').value
 function gSync(){const t=S.tab,on=!!S.gridOn[t],m=S.grid[t],tg=$('#gTog');
   $('#gBtn').classList.toggle('lit',on);$('#gName').textContent=on?gLabel(m):'분할 OFF';
   if(typeof MS!=='undefined'&&MS.on&&t==='3d')mToggle(false);
-  tg.classList.toggle('is-on',on);tg.setAttribute('aria-checked',on);$('#gSub').textContent='· '+(on?gLabel(m):'꺼짐');$('#gPop').classList.toggle('dis',!on);
+  tg.classList.toggle('is-on',on);tg.setAttribute('aria-checked',on);$('#gPop').classList.toggle('dis',!on);
   document.querySelectorAll('#gSt button').forEach(b=>b.classList.toggle('on',b.dataset.g===m));$('#customBox').classList.toggle('hidden',m!=='custom');
   if(t==='3d'&&gAt)gClose(true)}
 var gAt=null,gT=0;
