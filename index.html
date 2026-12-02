@@ -3140,7 +3140,21 @@ lgm.addEventListener('click',async e=>{const a=e.target.closest('[data-a]');if(!
   else if(a.dataset.a==='src'){const r=LOG.find(x=>x.id===id);if(r&&safeLink(r.link))window.open(safeLink(r.link),'_blank','noopener,noreferrer');else toast('원본 링크가 없음','err')}
   else{LOG=LOG.filter(r=>r.id!==id);saveLog();renderCal();syncSaveBtn();toast('기록 지움')}});
 document.addEventListener('pointerdown',e=>{if(lgm.dataset.log&&!e.target.closest('#favMenu')){lgm.classList.add('hidden');lgm.dataset.log='';document.querySelectorAll('#calDay .lg.sel').forEach(x=>x.classList.remove('sel'))}},true);
-$('#calDay').addEventListener('click',e=>{const el=e.target.closest('.lg');if(!el)return;e.preventDefault();if(lgNoClick){lgNoClick=false;return}e.stopPropagation();lgMenu(el)});
+// tap a logged cut = open it big in the tab it came from. It is slotted in right after that tab's current cut, so
+// 이전 goes back to what was on screen there and 다음 컷 carries on from it (the cut that was next, or a fresh random one) — the log is not a playlist
+function logOpen(id){const r=LOG.find(x=>x.id===id);if(!r||!r.url)return;
+  let t=TABNAMEOK(r.tab)?r.tab:S.tab;if(t==='3d')t=S.tab==='3d'?'film':S.tab; // 3D records are snapshots (pictures), not models
+  const o={kind:r.kind==='vid'?'vid':'img',url:r.url,thumb:r.thumb||'',title:r.title||'',link:r.link||'',src:r.src||SRCNAME[t]||'',fromLog:r.id};
+  const H=S.hist[t],cur=H[S.pos[t]];
+  if(!(cur&&cur.url===o.url)){H.splice(S.pos[t]+1,0,o);S.pos[t]++;if(H.length>300){const cut=H.length-300;H.splice(0,cut);S.pos[t]-=cut}}
+  const P=PK[t];if(P)P.open=false; // 여러 장 보기 grid closes: the picked cut shows big (목록 button brings the grid back)
+  if(curPop)closeP();
+  if(S.tab!==t){S.tab=t;save();syncViewBtn()}
+  show();pkSync();applyView();prevSync();
+  if(innerWidth<900||calFull)closeCal();toast(`${TABNAME[t]||''} 탭에서 열림 · 다음 컷은 이어서`,'ok')}
+const TABNAMEOK=t=>['film','anim','fig','game','photo','pin','3d'].includes(t);
+$('#calDay').addEventListener('click',e=>{const el=e.target.closest('.lg');if(!el)return;e.preventDefault();if(lgNoClick){lgNoClick=false;return}e.stopPropagation();logOpen(el.dataset.id)});
+$('#calDay').addEventListener('keydown',e=>{const el=e.target.closest('.lg');if(!el)return;if(e.key==='Enter'){e.preventDefault();logOpen(el.dataset.id)}if(e.key===' '||e.key==='ContextMenu'){e.preventDefault();lgMenu(el)}});
 $('#calDay').addEventListener('pointerdown',e=>{const el=e.target.closest('.lg');if(!el||e.button)return;
   const st={el,x:e.clientX,y:e.clientY,id:e.pointerId,t:setTimeout(()=>{st.on=true;el.classList.add('lift');const g=document.createElement('div');g.className='lgghost';
     g.style.backgroundImage=`url("${el.querySelector('img').src}")`;g.style.left=st.x+'px';g.style.top=st.y+'px';document.body.appendChild(g);st.g=g;
@@ -3153,9 +3167,9 @@ addEventListener('pointermove',e=>{const st=lgDrag;if(!st||e.pointerId!==st.id)r
 document.addEventListener('touchmove',e=>{if(lgDrag&&lgDrag.on)e.preventDefault()},{passive:false}); // no scrolling while carrying a picture
 const lgEnd=e=>{const st=lgDrag;if(!st||e.pointerId!==st.id)return;clearTimeout(st.t);lgDrag=null;if(!st.on)return;
   lgNoClick=true;setTimeout(()=>lgNoClick=false,400);st.el.classList.remove('lift');st.g.remove();const t=lgTab(),hit=t.classList.contains('drop');t.classList.remove('drop');
-  if(hit)logToFav(st.el.dataset.id)};
+  if(hit)logToFav(st.el.dataset.id);else lgMenu(st.el)}; // long-press let go anywhere else = the menu (보관함 담기 · 원본 · 지우기)
 addEventListener('pointerup',lgEnd);addEventListener('pointercancel',lgEnd);
-$('#calDay').addEventListener('contextmenu',e=>{if(e.target.closest('.lg'))e.preventDefault()});
+$('#calDay').addEventListener('contextmenu',e=>{const el=e.target.closest('.lg');if(!el)return;e.preventDefault();if(e.pointerType!=='touch'&&!lgDrag)lgMenu(el)});
 
 // ---------- croquis link list (side panel)
 const LNKK='cutref-links';
