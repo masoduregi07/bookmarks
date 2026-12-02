@@ -84,7 +84,7 @@ input[type=checkbox]:not(#gridOn):checked{background:var(--ink);box-shadow:inset
 #c3d:active{cursor:grabbing}
 #img,#vid{max-width:100%;max-height:100%;display:block;user-select:none;-webkit-user-drag:none}
 .flip{transform:scaleX(-1)}
-#img.zoomed{cursor:grab;will-change:transform}
+#img.zoomed{cursor:grab}
 #img.zoomed:active{cursor:grabbing}
 #zoomUi{position:absolute;left:10px;bottom:10px;z-index:4;display:flex;align-items:center;gap:4px;font-size:11px}
 #zoomUi span{background:var(--panel);border:2px solid var(--ink);padding:1px 6px;line-height:18px}
@@ -2654,7 +2654,11 @@ $('#wzDim').addEventListener('click',closeWiz);
   window.fixDv=()=>requestAnimationFrame(fix);new ResizeObserver(()=>requestAnimationFrame(fix)).observe(ft);fix()})();
 // ---------- zoom (pinch / wheel / drag / double-tap) for still images
 const ZM={z:1,tx:0,ty:0,used:false};
+// will-change only while the picture is moving: a layer that keeps it is drawn once and then stretched (soft image at high zoom);
+// dropping it after the gesture makes the browser redraw the picture sharp at the new size
+let zWc=0;
 function zoomApply(){requestAnimationFrame(infoTone);const on=ZM.z>1.01;img.classList.toggle('zoomed',on);
+  img.style.willChange='transform';clearTimeout(zWc);zWc=setTimeout(()=>{img.style.willChange='auto'},220);
   img.style.transform=on||ZM.tx||ZM.ty?`translate(${ZM.tx}px,${ZM.ty}px) scale(${ZM.z})${S.flip?' scaleX(-1)':''}`:'';
   $('#zoomUi').classList.toggle('hidden',!on||img.classList.contains('hidden'));$('#zoomPct').textContent=Math.round(ZM.z*100)+'%';infoFit();
   if(on){const it=curItem();if(it&&it.hd&&img.dataset.hd!==it.hd&&ZM.z>1.4){img.dataset.hd=it.hd;delete img.dataset.px;img.dataset.raw=it.hd;img.src=M(it.hd)}}
