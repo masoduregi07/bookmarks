@@ -1976,6 +1976,7 @@ function media(){return !c3d.classList.contains('hidden')?c3d:vid.classList.cont
 // error kinds → [title, hint]; hint is shown under the message
 const ERRK=[
   [/조건에 맞는/,'결과 없음',''],
+  [/\b429\b/,'잠시 연결 중단','요청이 많아 연결을 잠시 중단했습니다. 약 1분 뒤에 다시 시도해주세요.'],
   [/핀터레스트 보드를 추가/,'보드 없음','보드 › 추가에 공개 보드 주소 붙여넣기 · 예: pinterest.com/아이디/보드이름'],
   [/보드를 찾지 못함|보드에 핀이 없음|보드 내용을 읽지/,'보드 확인 필요','보드 버튼에서 주소 확인 · 비공개 보드는 불러올 수 없음.'],
   [/핀터레스트 연결 실패/,'핀터레스트 연결 실패','잠시 후 다시 · 계속되면 중계 Worker 허용 목록에 pinterest.com 추가 필요.'],
