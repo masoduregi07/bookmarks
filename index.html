@@ -272,7 +272,7 @@ body.zen #stTop,body.zen #srcLink{display:none}
 /* toolbar balance */
 footer{column-gap:0!important;justify-content:center}
 footer .dv{flex:1 1 0;min-width:16px;max-width:150px;align-self:stretch;display:flex;justify-content:center}
-footer .dv::before{content:"";border-left:2px dotted var(--tx3);margin:2px 0}
+footer .dv::before{content:"";border-left:2px solid var(--tx3);margin:2px 0}
 /* PC: groups packed left with fixed gaps; only 타이머 sits at the right end */
 @media not all and (pointer:coarse){
   footer .dv{flex:0 0 28px;max-width:28px}
@@ -1231,7 +1231,7 @@ body[data-tab=pin] :is(#fltPop,#frow){--yel:var(--pink)} /* 보드 tab: the boar
 
 /* 툴바를 무대 위쪽에 겹쳐 한 창으로: 무대가 툴바 밑까지 올라가고, 내용은 툴바 아래부터 배치 */
 #app{row-gap:0}
-.top footer{position:relative;z-index:6;box-shadow:none!important;background:color-mix(in srgb,var(--panel) 92%,transparent)}
+.top footer{position:relative;z-index:6;box-shadow:none!important;border-bottom-color:transparent!important;background:linear-gradient(90deg,var(--tx3) 0 10px,transparent 10px 16px) left bottom/16px 2px repeat-x,color-mix(in srgb,var(--panel) 92%,transparent)}
 #stage{margin-top:calc(-1 * var(--fh,0px));padding-top:var(--fh,0px)}
 #c3d,#pick{top:var(--fh,0px)}
 #stTop{top:calc(var(--fh,0px) + 10px)}
