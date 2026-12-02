@@ -1238,6 +1238,12 @@ body[data-tab=pin] :is(#fltPop,#frow){--yel:var(--pink)} /* 보드 tab: the boar
 #stTop{top:calc(var(--fh,0px) + 10px)}
 body.zen #stage{margin-top:10px;padding-top:0}
 body.zen #c3d,body.zen #pick{top:0}
+
+/* 머리줄 아이콘: 켜짐 = 밑줄 대신 눌린 칸(진한 바탕 + 위·왼쪽 안쪽 그림자) */
+.top header .ibar button.ic{z-index:0}
+.top header .ibar button.ic::after{opacity:0!important;left:-3px;right:-3px;top:0;bottom:5px;height:auto;background:#d6d3cb;box-shadow:inset 2px 2px 0 rgba(0,0,0,.14);z-index:-1;transition:none}
+.top header .ibar button.ic.on::after{opacity:1!important}
+.top header .ibar button.ic.on svg,.top header .ibar button.ic.on .lb{transform:translateY(-1px)!important}
 </style>
 </head>
 <body>
