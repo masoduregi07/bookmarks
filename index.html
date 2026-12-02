@@ -884,6 +884,9 @@ body.meas #stTop{display:none}
 /* prev / next: arrow + label as one centered unit */
 #prev,#next{display:inline-flex;align-items:center;justify-content:center;gap:6px}
 #prev .ar,#next .ar{width:6px;height:11px;fill:currentColor;shape-rendering:crispEdges;flex:none} /* pixel arrows, same 11px height as the text */
+:where(#prev,#next,#saveCut){min-height:28px} /* trimmed labels no longer set the height: keep the toolbar's 28px row (touch rule 30px still wins) */
+#prev .bt,#next .bt,#saveCut span{line-height:1;text-box:trim-both cap alphabetic}
+#prev .bt{margin-right:-2px} /* the label ends the button: drop Galmuri's empty right bearing so both sides match */ /* label box = letter height → centered with the icon by flex (same rule as the other boxes) */
 #tone .ti{display:none;width:14px;height:14px;shape-rendering:crispEdges}
 #tone button{display:inline-flex;align-items:center;justify-content:center}
 /* very narrow phones: squeeze button side padding so 이전·기록·다음 컷·반전·색 stay on one row */
