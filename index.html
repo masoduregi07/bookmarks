@@ -1254,7 +1254,7 @@ body[data-tab=pin] :is(#fltPop,#frow){--yel:var(--pink)} /* 보드 tab: the boar
 
 <footer>
   <div class="grp">
-    <button id="prev"><svg class="ar" viewBox="0 0 6 11" aria-hidden="true"><path d="M5 0h1v1h-1zM4 1h2v1h-2zM3 2h3v1h-3zM2 3h4v1h-4zM1 4h5v1h-5zM0 5h6v1h-6zM1 6h5v1h-5zM2 7h4v1h-4zM3 8h3v1h-3zM4 9h2v1h-2zM5 10h1v1h-1z"/></svg><span class="bt">이전</span></button>
+    <button id="prev"><svg class="ar" viewBox="0 0 6 11" aria-hidden="true"><path d="M5 0h1v1h-1zM4 1h2v1h-2zM3 2h3v1h-3zM2 3h4v1h-4zM1 4h5v1h-5zM0 5h6v1h-6zM1 6h5v1h-5zM2 7h4v1h-4zM3 8h3v1h-3zM4 9h2v1h-2zM5 10h1v1h-1z"/></svg><span class="bt">이전 컷</span></button>
     <button id="saveCut" data-tip="오늘 연습에 기록" data-key="S"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M230.14,70.54,185.46,25.85a20,20,0,0,0-28.29,0L33.86,149.17A19.85,19.85,0,0,0,28,163.31V208a20,20,0,0,0,20,20H92.69a19.86,19.86,0,0,0,14.14-5.86L230.14,98.82a20,20,0,0,0,0-28.28ZM91,204H52V165l84-84,39,39ZM192,103,153,64l18.34-18.34,39,39Z"/></svg><span>기록</span></button>
     <button id="next"><span class="bt">다음 컷</span><svg class="ar" viewBox="0 0 6 11" aria-hidden="true"><path d="M0 0h1v1H0zM0 1h2v1H0zM0 2h3v1H0zM0 3h4v1H0zM0 4h5v1H0zM0 5h6v1H0zM0 6h5v1H0zM0 7h4v1H0zM0 8h3v1H0zM0 9h2v1H0zM0 10h1v1H0z"/></svg></button>
   </div>
@@ -2233,7 +2233,7 @@ function fCount(t){const f=S.f[t];
   if(t==='3d')return f.parts.length+f.partsEx.length+(f.pose?1:0)+(f.range!=='wide'?1:0)+(f.rim?1:0);
   if(t==='film')return (f.movies||[]).length+f.genre.length+(f.year.length?1:0)+f.country.length+f.ratio.length+Object.values(f.ex).reduce((a,v)=>a+v.length,0)+(f.person?1:0)+(f.onePer?1:0);
   return (f.mat?1:0)+f.kinds.length+f.kindsEx.length+(f.region?1:0)+(f.score?1:0)+f.tags.trim().split(/\s+/).filter(Boolean).length+(f.artists||[]).length+(f.artistsEx||[]).length+(f.works||[]).length}
-function renderRow(){const t=S.tab,f=S.f[t],n=fCount(t),ch=[];
+function renderRow(){const t=S.tab,f=S.f[t],n=fCount(t),ch=[],pb=$('#pkBack');if(pb.parentNode!==$('#stTop'))$('#stTop').appendChild(pb); // keep 목록 out of the row while it is rebuilt
   if(t==='3d'){const cur=f.parts[0]||'hand';$('#frow').innerHTML=`<div class="seg" id="d3seg">${D3PARTS.map(([v,l])=>`<button data-d3p="${v}"${cur===v?' class="on"':''}>${l}</button>`).join('')}</div>`;return}
   if(t==='film'){(f.movies||[]).forEach(m=>ch.push([m.name,'mv',String(m.id)]));const lab=(k,n)=>k==='genre'?(KO_GENRE[n]||n):k==='country'?((KO_CTRY[n]||[n])[0]):n;if(f.year.length)ch.push([yrLabel(f.year),'yr']);for(const k of['genre','year','country','ratio']){const seen=new Set();if(k!=='year')f[k].forEach(x=>{if(seen.has('i'+x.name))return;seen.add('i'+x.name);ch.push([lab(k,x.name),'c',k,x.id])});f.ex[k].forEach(x=>{if(seen.has('e'+x.name))return;seen.add('e'+x.name);ch.push(['−'+lab(k,x.name),'cx',k,x.id])})}
     if(f.person)ch.push([f.person.name,'p']);if(f.onePer)ch.push(['영화당 1장','one'])}
@@ -2249,6 +2249,7 @@ function renderRow(){const t=S.tab,f=S.f[t],n=fCount(t),ch=[];
     f.tags.trim().split(/\s+/).filter(Boolean).forEach(x=>ch.push([x,'t',x]))}
   $('#frow').innerHTML=`<button class="chip${curPop==='flt'?' on':''}" id="fltBtn"><span class="ar"></span>${t==='pin'?'보드':'필터'}${n?`<span class="cnt">${n}</span>`:''}</button>`+
     (ch.length?ch.slice(0,3).map(c=>`<span class="chip set${/x$/.test(c[1])?' ex':''}" data-rm="${c.slice(1).map(esc).join('|')}">${esc(c[0])}<b>×</b></span>`).join('')+`<span class="more" data-more data-extra="${Math.max(0,ch.length-3)}"></span>`:''); // at most 3 chips; the rest live in the filter window
+  $('#fltBtn').after(pb); // 목록 sits right of 필터, before the chosen-filter chips
   $('#fltBtn').onclick=e=>{e.stopPropagation();curPop==='flt'?closeP():openP('flt')};fitChips();try{pkHead()}catch(_){}
 }
 // chips never take more than 2 lines on screen: drop from the end into the +N count
