@@ -1228,6 +1228,15 @@ body[data-tab=pin] :is(#fltPop,#frow){--yel:var(--pink)} /* 보드 tab: the boar
 .cn .sl .r .nm{font-weight:700}
 .cn .sl .r .ds{font-size:11px;color:var(--tx2)}
 .cn .sl .r small{font-weight:400;font-size:11px;color:var(--tx2)}
+
+/* 툴바를 무대 위쪽에 겹쳐 한 창으로: 무대가 툴바 밑까지 올라가고, 내용은 툴바 아래부터 배치 */
+#app{row-gap:0}
+.top footer{position:relative;z-index:6;box-shadow:none!important;background:color-mix(in srgb,var(--panel) 92%,transparent)}
+#stage{margin-top:calc(-1 * var(--fh,0px));padding-top:var(--fh,0px)}
+#c3d,#pick{top:var(--fh,0px)}
+#stTop{top:calc(var(--fh,0px) + 10px)}
+body.zen #stage{margin-top:10px;padding-top:0}
+body.zen #c3d,body.zen #pick{top:0}
 </style>
 </head>
 <body>
@@ -1861,7 +1870,7 @@ function resetQueues(tab){clearQ(tab);fill(tab)}
 // ---------- picker (보기 = 여러 장): load a set of cuts, show them as a grid, tap one to view it big
 const PK={},pkEl=$('#pick'),pkOK=t=>S.view==='grid'&&t!=='3d';
 const PKAR={film:16/9,anim:16/9,game:16/9,fig:3/4,photo:3/4,pin:3/4},PKMAX=12;
-const pkWH=()=>[stage.clientWidth-24,stage.clientHeight-62];
+const pkWH=()=>{const fh=document.body.classList.contains('zen')?0:parseFloat(getComputedStyle(stage).paddingTop)||0;return [stage.clientWidth-24,stage.clientHeight-fh-62]};
 // how many fit: tiles at least 200px (landscape) / 130px (portrait) wide, never more than 12 — extra room makes tiles bigger, not more
 function pkCount(t){const [W,H]=pkWH(),ar=PKAR[t]||16/9,gap=10;let n=1;
   for(let c=1;c<=8;c++){const tw=(W-gap*(c-1))/c;if(c>1&&tw<(ar>1?200:130))break;n=Math.max(n,Math.min(PKMAX,c*Math.max(1,Math.floor((H+gap)/(tw/ar+gap)))))}return n}
@@ -2551,6 +2560,7 @@ $('#wz').addEventListener('click',async e=>{const b=e.target.closest('[data-w]')
 $('#wz').addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();closeWiz()}});
 $('#wzDim').addEventListener('click',closeWiz);
 // ---------- touch: drag the toolbar's corner grip up/down to collapse it in steps (double-tap: full ↔ smallest)
+(()=>{const ft=document.querySelector('.top footer'),r=document.documentElement;const f=()=>r.style.setProperty('--fh',ft.offsetHeight+'px');f();new ResizeObserver(f).observe(ft)})();
 (()=>{const ft=document.querySelector('.top footer'),g=document.createElement('div');g.id='tbGrip';g.setAttribute('aria-label','툴바 크기 조절');
   g.innerHTML='<svg viewBox="0 0 16 16"><path d="M12 2h2v2h-2zM8 6h2v2H8zM12 6h2v2h-2zM4 10h2v2H4zM8 10h2v2H8zM12 10h2v2h-2z"/></svg>';ft.appendChild(g);
   const TBK=matchMedia('(max-width:560px)').matches?'cutref-tb-m':'cutref-tb'; // phones start at the one-row minimum
