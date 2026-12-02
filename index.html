@@ -1471,7 +1471,7 @@ const netMsg=(m,ko)=>String(m||'').replace(/Failed to fetch|Load failed|NetworkE
 const abs=u=>!u?u:u.startsWith('//')?'https:'+u:u.startsWith('/')?SB.replace(/\/$/,'')+u:u;
 
 // ---------- FILM-GRAB (WordPress REST)
-const fg={pages:{},seenPost:new Set()};
+const fg={pages:{},seenPost:new Set(),buf:{},inflight:{}};
 const dec=s=>new DOMParser().parseFromString(s||'','text/html').body.textContent;
 const FGROUPS=[['genre','장르',['genre']],['year','연도',['year','years']],['country','국가',['country','countries']],['ratio','화면비',['aspect','aspect-ratio','aspect-ratios','aspectratio']]];
 const FGC={ready:null,groups:{},err:false};
@@ -1528,21 +1528,24 @@ async function fgRandom(){
   const srv=groups[0],rest=groups.slice(1);
   const exIds=['genre','year','country','ratio'].flatMap(k=>(f.ex&&f.ex[k]||[]).map(x=>x.id));
   let q='';if(srv)q+='&categories='+f[srv].map(x=>x.id).join(',');if(exIds.length)q+='&categories_exclude='+exIds.join(',');if(f.person)q+='&tags='+f.person.id;
-  const per=rest.length?10:1,key=q+'|'+per;
+  /* one request = 10 movies; they are kept in fg.buf and handed out one per cut, so a 12-tile grid costs ~2 requests instead of 12 (FILM-GRAB answers bursts with HTTP 429) */
+  const per=10,key=q+'|'+per;
   if(!fg.pages[key]){const {headers}=await getJSON(FG+`posts?per_page=${per}&_fields=id${q}`);
     const tot=parseInt(headers.get('X-WP-Total'));if(tot===0)throw new Error('조건에 맞는 영화가 없음');
     fg.pages[key]=parseInt(headers.get('X-WP-TotalPages'))||Math.ceil((tot||1000)/per)}
+  const buf=fg.buf[key]||(fg.buf[key]=[]);
+  const take=()=>{while(buf.length){const p=buf.pop();if(f.onePer&&fg.seenPost.has(p.id))continue;
+      const imgs=pickImages(p.content.rendered).filter(u=>!S.seen.film.has(u));if(!imgs.length)continue;
+      fg.seenPost.add(p.id);const url=imgs[rnd(imgs.length)];return {kind:'img',url,title:dec(p.title.rendered),link:p.link,key:url}}return null};
   for(let tries=0;tries<6;tries++){
-    const page=1+rnd(fg.pages[key]);
-    let data;try{({data}=await getJSON(FG+`posts?per_page=${per}&page=${page}&_fields=id,link,title,content,categories${q}`))}catch(e){if(tries<5)continue;throw e}
-    const list=data.filter(p=>rest.every(k=>f[k].some(x=>(p.categories||[]).includes(x.id)))&&!exIds.some(i=>(p.categories||[]).includes(i))&&!(f.onePer&&fg.seenPost.has(p.id)));
-    for(let i=list.length-1;i>0;i--){const j=rnd(i+1);[list[i],list[j]]=[list[j],list[i]]}
-    for(const p of list){
-      const imgs=pickImages(p.content.rendered).filter(u=>!S.seen.film.has(u));
-      if(!imgs.length)continue;
-      fg.seenPost.add(p.id);
-      const url=imgs[rnd(imgs.length)];return {kind:'img',url,title:dec(p.title.rendered),link:p.link,key:url};
-    }
+    const got=take();if(got)return got;
+    /* workers that find the buffer empty at the same time share one request */
+    if(!fg.inflight[key])fg.inflight[key]=(async()=>{const page=1+rnd(fg.pages[key]);
+        const {data}=await getJSON(FG+`posts?per_page=${per}&page=${page}&_fields=id,link,title,content,categories${q}`);
+        const list=data.filter(p=>rest.every(k=>f[k].some(x=>(p.categories||[]).includes(x.id)))&&!exIds.some(i=>(p.categories||[]).includes(i)));
+        for(let i=list.length-1;i>0;i--){const j=rnd(i+1);[list[i],list[j]]=[list[j],list[i]]}
+        buf.push(...list)})().finally(()=>{fg.inflight[key]=null});
+    try{await fg.inflight[key]}catch(e){if(/HTTP 4(03|29)/.test(e.message)||tries>=5)throw e}
   }
   throw new Error(rest.length?'조건에 맞는 컷을 찾지 못함 · 필터를 줄여 보기':'이미지를 찾지 못함');
 }
@@ -2243,7 +2246,7 @@ const MATS=[['','작화'],['settei','설정화']];
 const REGIONS=[['','전체'],['jp','일본'],['west','서양']],SCORES=[[0,'전체'],[20,'20+'],[50,'50+'],[100,'100+']];
 let fltDirty=false;
 function fChange(){fltDirty=true;save();renderRow();renderFlt();if(curPop)placeP(curPop)}
-function applyFilter(){const t=S.tab;clearQ(t);fg.pages={};next();toast('필터 적용','ok')}
+function applyFilter(){const t=S.tab;clearQ(t);fg.pages={};fg.buf={};next();toast('필터 적용','ok')}
 function fCount(t){const f=S.f[t];
   if(t==='fig')return f.kinds.length+f.kindsEx.length+(f.kw.trim()?1:0)+(f.kwEx.trim()?1:0)+(f.onePer?1:0);
   if(t==='game')return f.games.length+(f.kind?1:0);
@@ -2488,7 +2491,7 @@ if(S.legacyAnim)loadCats().then(()=>{const a=FGC.groups.genre&&FGC.groups.genre.
   if(a&&!S.f.film.genre.length){S.f.film.genre=[{id:a.id,name:a.name}];save();renderRow();resetQueues('film')}},()=>{});
 $('#resetBtn').onclick=()=>{fillPop(DEF);toast('기본값으로 채움 · 저장을 눌러 적용')};
 $('#saveBtn').onclick=()=>{const c=readPop(),ch=['proxy','fgUrl','sbUrl'].some(k=>c[k]!==S[k]);closeP();if(!ch)return;
-  Object.assign(S,c);applyCfg();save();fg.pages={};FGC.ready=null;FGC.done=false;FGC.groups={};for(const k in S.queue)clearQ(k);pb.us.buf=[];pb.px.buf=[];toast('설정 저장됨','ok');
+  Object.assign(S,c);applyCfg();save();fg.pages={};fg.buf={};FGC.ready=null;FGC.done=false;FGC.groups={};for(const k in S.queue)clearQ(k);pb.us.buf=[];pb.px.buf=[];toast('설정 저장됨','ok');
   if(S.pos[S.tab]<0||!msg.classList.contains('hidden'))next();else fill(S.tab)};
 const advOpen=on=>{$('#advB').classList.toggle('hidden',!on);$('#advT').setAttribute('aria-expanded',on);if(curPop==='set')placeP('set')};
 $('#advT').onclick=()=>advOpen($('#advB').classList.contains('hidden'));
