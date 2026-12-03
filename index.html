@@ -1176,7 +1176,10 @@ body[data-tab=pin] :is(#fltPop,#frow){--yel:var(--pink)} /* 보드 tab: the boar
 #fltPop .pbbm-r{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 #fltPop .pbbm{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 8px 0 7px;border:none;background:var(--yel);box-shadow:1px 1px 0 rgba(61,59,55,.18);color:#3d3b37;font-size:11px;font-weight:400;text-decoration:none;cursor:grab;-webkit-touch-callout:default}
 #fltPop .fl .pbsv{display:flex;flex-wrap:wrap;align-items:center;column-gap:10px;row-gap:2px;line-height:16px}#fltPop .pbsv a{font-size:11px;white-space:nowrap;color:var(--ink)}
-#fltPop .pbbm .vh{font-size:0;letter-spacing:0}
+#fltPop .fl .fx-row.top .fx-l{padding-top:0} /* .fl labels sit centered in their cell: no top nudge */
+#fltPop .pbemp{display:block;line-height:15px;padding-top:1px} /* Galmuri ink rides ~1px high in its line: nudge to true center */
+#fltPop .pbbm>span{display:block;line-height:15px;padding-top:1px;align-self:center}
+#fltPop .pbbm .vh{font-size:0;line-height:0;letter-spacing:0;vertical-align:top}
 #fltPop .pbta{display:flex;flex-direction:column;gap:6px;margin-top:6px}
 #fltPop .pbta textarea{width:100%;box-sizing:border-box;height:64px;resize:vertical;font:inherit;font-size:11px;border:2px solid var(--ink);background:#fff;padding:4px 6px}
 #fltPop .pbta button{align-self:flex-end}
@@ -2396,7 +2399,7 @@ function renderFlt0(){const t=S.tab,b=$('#fltBody');$('#fltSum').textContent=fCo
         +(PINS[b.u]?`<button type="button" data-pbact="open" data-u="${esc(b.u)}">${PHI('open')}핀터레스트에서 다시 수집</button>`:`<button type="button" data-pbact="re" data-u="${esc(b.u)}">${PHI('re')}다시 불러오기</button>`)
         +`<hr><button type="button" class="dg" data-pbact="del" data-u="${esc(b.u)}">${PHI('trash')}보드 삭제…</button></div>`;
     const chips=f.boards.length?'<div class="pbl">'+f.boards.map(b=>`<div class="pbli${f.sel.includes(b.u)?' on':''}" data-pbrow="${esc(b.u)}" role="checkbox" aria-checked="${f.sel.includes(b.u)}" tabindex="0"><span class="cb"></span><span class="pbn">${esc(b.n||b.u)}</span>${PINS[b.u]?`<small>${PINS[b.u].pins.length}</small>`:(PSRVL.list||[]).some(x=>x.b===b.u)?`<small data-tip="계정에 저장된 핀">${PSRVL.list.find(x=>x.b===b.u).cnt}</small>`:b.imp&&pinSrvOn()&&!PSRVL.list&&!PSRVL.err?`<small>…</small>`:b.imp?`<small class="pbw" data-tip="수집한 핀이 이 기기에 없음 · 최근 핀만 나옴">최근만</small>`:`<small>${b.c||''}</small>`}${PINS[b.u]?'<i class="pbt">전체</i>':''}<span class="sp"></span>`
-        +`<button type="button" class="pbi" data-pbshare="${esc(b.u)}" aria-label="${esc(b.n||b.u)} 공유 링크 복사" data-tip="공유 링크 복사">${PHI('link')}</button><button type="button" class="pbi${pinMenu===b.u?' on':''}" data-pbmenu="${esc(b.u)}" aria-label="${esc(b.n||b.u)} 메뉴">${PHI('dots')}</button>${menu(b)}</div>`).join('')+'</div>':'<span class="wk-msg">아직 추가한 보드가 없음</span>';
+        +`<button type="button" class="pbi" data-pbshare="${esc(b.u)}" aria-label="${esc(b.n||b.u)} 공유 링크 복사" data-tip="공유 링크 복사">${PHI('link')}</button><button type="button" class="pbi${pinMenu===b.u?' on':''}" data-pbmenu="${esc(b.u)}" aria-label="${esc(b.n||b.u)} 메뉴">${PHI('dots')}</button>${menu(b)}</div>`).join('')+'</div>':'<span class="wk-msg pbemp">아직 추가한 보드가 없음</span>';
     b.innerHTML=`<div class="fx-row top"><span class="fx-l">보드</span><div>${chips}</div></div>`
       +`<div class="fx-row top"><span class="fx-l">추가</span><div><form class="pbadd" id="pbAdd" autocomplete="off"><input type="text" id="pbIn" placeholder="pinterest.com/아이디/보드이름" aria-label="핀터레스트 보드 주소"><button type="submit">${PHI('plus')}추가</button></form><span class="wk-msg pbhint">공개 보드만 · 최근 핀 약 25개 · 자동 갱신</span></div></div>`
       +`<div class="fx-row top"><span class="fx-l">수집</span><div><div class="pbbm-r"><a class="pbbm" id="pbBm" href="${esc(pinBM())}" draggable="true" title="즐겨찾기 막대로 끌어다 놓기">${PHI('bm')}<span><span class="vh">📌 </span>핀터레스트 보드 수집</span></a><button type="button" id="pbPaste">${PHI('paste')}붙여넣기</button></div>`
