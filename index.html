@@ -1634,7 +1634,7 @@ function cutrefPins(SITE){
       var a=g.closest('a'),id=((a&&a.getAttribute('href')||'').match(/\/pin\/([\w-]+)/)||[])[1]||'';seen.set(p,{i:p,l:id,t:(g.alt||'').slice(0,80)})}
     return c}
   function show(){var n=seen.size;st.textContent=(fin?'완료 · ':stop?'멈춤 · ':'수집 중 · ')+n+'장'+(fin?' 수집':'');
-    fill.style.width=(fin?100:tot?M(100,n/tot*100):M(90,n/10))+'%';hint.textContent=fin?'"'+N+'" 보드'+(tot?' · 총 '+tot:'')+(viaApi?' · 빠른 모드':' · 스크롤')+(viaApi&&(why.dup||why.noimg||why.other)?' · 중복 '+why.dup+' · 이미지 없음 '+why.noimg+(why.other?' · 기타 '+why.other:''):'')+(why.sec?' · 섹션 '+why.sec:''):(tot?'보드 핀 '+tot+'개 중 · ':'')+(viaApi&&!stop?'가려져도 계속 수집 (빠른 모드)':hid?'창이 가려져 잠시 멈춤 · 다시 보면 이어서':stop?'계속을 누르면 이어서':'자동으로 내리는 중')}
+    fill.style.width=(fin?100:tot?M(100,n/tot*100):M(90,n/10))+'%';hint.textContent=fin?'"'+N+'" 보드'+(tot?' · 총 '+tot:'')+(viaApi?' · 빠른 모드':' · 스크롤')+(viaApi&&why.noimg?' · 이미지 없음 '+why.noimg:'')+(why.sec?' · 섹션 '+why.sec:''):(tot?'보드 핀 '+tot+'개 중 · ':'')+(viaApi&&!stop?'가려져도 계속 수집 (빠른 모드)':hid?'창이 가려져 잠시 멈춤 · 다시 보면 이어서':stop?'계속을 누르면 이어서':'자동으로 내리는 중')}
   function done(){fin=true;d.removeEventListener('visibilitychange',vis);clearTimeout(timer);row.textContent='';row.append(bCopy,bSend);show()}
   function tick(){if(stop||fin)return;if(!tot)tot=count();if(d.hidden){hid=true;grab();show();return}var c=grab(),n=seen.size,H=d.documentElement.scrollHeight;
     if(n>=1000||(tot&&n>=tot)||c<scrollY+innerHeight){done();return}
