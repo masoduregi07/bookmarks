@@ -1750,8 +1750,20 @@ async function pinRandom(){const f=S.f.pin;if(!f.boards.length)throw new Error('
 
 // ---------- SAKUGABOORU (Moebooru API)
 const sbBuf={q:'',list:[]};
+// ---------- 화면 캡처: Danbooru "screencap" (일본 애니 TV · 극장판 실제 장면). 익명 검색은 태그 2개까지 → 등급 · 자막 · 편집본은 받은 뒤 거름
+const DB='https://danbooru.donmai.us/',dbBuf={q:'',list:[]};
+async function dbJSON(u){try{const r=await fetch(u,{credentials:'omit'});if(r.ok)return await r.json();if(r.status===422)throw new Error('태그가 너무 많음')}catch(e){if(/태그/.test(e.message))throw e}return (await getJSON(u)).data}
+async function dbRandom(){const a=S.f.anim,w=(a.works||[]).length?a.works[Math.floor(Math.random()*a.works.length)]:'';
+  const q=DB+'posts.json?limit=100&random=true&tags='+encodeURIComponent(['screencap',w].filter(Boolean).join(' '));
+  let list=dbBuf.q===q?dbBuf.list.filter(p=>!S.seen.anim.has('db'+p.id)):[];
+  if(!list.length){const data=await dbJSON(q),bad=/(^| )(subtitled|english_text|third-party_edit|edited|meme|parody|comic|text_focus|watermark)( |$)/;
+    list=(Array.isArray(data)?data:[]).filter(p=>p&&p.rating==='g'&&(p.file_url||p.large_file_url)&&/^(jpe?g|png|webp)$/i.test(p.file_ext||'')&&!bad.test(p.tag_string||'')&&!S.seen.anim.has('db'+p.id))}
+  if(!list.length){dbBuf.q='';throw new Error(w?'이 작품의 화면 캡처가 없음 · 작품 태그 확인':'화면 캡처를 못 받음 · 잠시 후 다시')}
+  const p=list[0];dbBuf.q=q;dbBuf.list=list.slice(1);
+  const nm=s=>(s||'').split(' ').filter(Boolean).slice(0,2).map(x=>x.replace(/_/g,' ')).join(', ');
+  return {kind:'img',url:p.file_url||p.large_file_url,thumb:p.large_file_url||p.preview_file_url||p.file_url,title:[nm(p.tag_string_copyright),nm(p.tag_string_character)].filter(Boolean).join(' · ')||'#'+p.id,link:DB+'posts/'+p.id,key:'db'+p.id,src:'DANBOORU'}}
 async function sbRandom(){
-  const a=S.f.anim,tl=['order:random'];
+  const a=S.f.anim,tl=['order:random'];if(a.mat==='cap')return dbRandom();
   if(S.sbRating)tl.push('rating:'+S.sbRating);
   if(a.region==='west')tl.push('western');else if(a.region==='jp')tl.push('-western');
   if(a.score)tl.push('score:>='+a.score);
@@ -2310,7 +2322,7 @@ const ARTISTS=[['시조',[['kenichi_kutsuna','쿠츠나 켄이치'],['ryo-timo',
   ['한국',[['moaang','Moaang'],['myoun','MYOUN'],['bono','BONO'],['kes','Kes'],['nanman','NANMAN']]]];
 const wkName=k=>k.replace(/_/g,' ');
 const ARTALL=ARTISTS.flatMap(g=>g[1]),artName=k=>(ARTALL.find(x=>x[0]===k)||[k,k])[1];
-const MATS=[['','작화'],['settei','설정화']];
+const MATS=[['','작화'],['settei','설정화'],['cap','화면 캡처']];
 const REGIONS=[['','전체'],['jp','일본'],['west','서양']],SCORES=[[0,'전체'],[20,'20+'],[50,'50+'],[100,'100+']];
 let fltDirty=false;
 function fChange(){fltDirty=true;save();renderRow();renderFlt();if(curPop)placeP(curPop)}
@@ -2333,7 +2345,7 @@ function renderRow(){const t=S.tab,f=S.f[t],n=fCount(t),ch=[],pb=$('#pkBack');if
   else if(t==='photo'){if(f.q)ch.push(['“'+f.q+'”','pq']);else f.topics.forEach(k=>ch.push([nm(PTOPICS,k),'pt',k]));if(f.orient)ch.push([nm(PORIENT,f.orient),'po'])}
   else if(t==='3d'){f.parts.forEach(k=>ch.push([nm(D3PARTS,k),'dp',k]));f.partsEx.forEach(k=>ch.push(['−'+nm(D3PARTS,k),'dpx',k]));
     if(f.pose)ch.push([nm(D3POSES,f.pose),'dpo']);if(f.range!=='wide')ch.push(['각도 '+nm(D3RANGE,f.range),'drg']);if(f.rim)ch.push(['림 조명','drim'])}
-  else{if(f.mat==='settei')ch.push(['설정화','mat']);f.kinds.forEach(k=>ch.push([(KINDS.find(x=>x[0]===k)||[k,k])[1],'k',k]));f.kindsEx.forEach(k=>ch.push(['−'+(KINDS.find(x=>x[0]===k)||[k,k])[1],'kx',k]));
+  else{if(f.mat)ch.push([f.mat==='cap'?'화면 캡처':'설정화','mat']);f.kinds.forEach(k=>ch.push([(KINDS.find(x=>x[0]===k)||[k,k])[1],'k',k]));f.kindsEx.forEach(k=>ch.push(['−'+(KINDS.find(x=>x[0]===k)||[k,k])[1],'kx',k]));
     if(f.region)ch.push([REGIONS.find(x=>x[0]===f.region)[1],'r']);if(f.score)ch.push(['인기 '+f.score+'+','s']);
     (f.works||[]).forEach(k=>ch.push([wkName(k),'wk',k]));(f.artists||[]).forEach(k=>ch.push([artName(k),'ar',k]));(f.artistsEx||[]).forEach(k=>ch.push(['−'+artName(k),'arx',k]));
     f.tags.trim().split(/\s+/).filter(Boolean).forEach(x=>ch.push([x,'t',x]))}
@@ -2378,7 +2390,7 @@ $('#fltPop').addEventListener('input',e=>{if(e.target.id==='yrA'||e.target.id===
 $('#fltPop').addEventListener('change',e=>{if(e.target.id!=='yrA'&&e.target.id!=='yrB')return;const f=S.f.film,a=+$('#yrA').value,b=+$('#yrB').value,n=yrKids.length-1;
   f.year=a===0&&b===n?[]:yrKids.slice(a,b+1).map(k=>({id:k.id,name:k.name}));f.ex.year=[];fChange()});
 function renderFlt(){renderFlt0();yrPaint()}
-function renderFlt0(){const t=S.tab,b=$('#fltBody');$('#fltSum').textContent=fCount(t)?'':'전체에서 랜덤';$('#fltTitle').textContent=(t==='pin'?'보드 · ':'필터 · ')+({film:'FILM-GRAB',anim:'SAKUGABOORU',fig:'피규어','3d':'3D 모델',game:'게임 일러스트',photo:'패션 사진',pin:'핀터레스트'})[t];
+function renderFlt0(){const t=S.tab,b=$('#fltBody');$('#fltSum').textContent=fCount(t)?'':'전체에서 랜덤';$('#fltTitle').textContent=(t==='pin'?'보드 · ':'필터 · ')+({film:'FILM-GRAB',anim:S.f.anim.mat==='cap'?'DANBOORU':'SAKUGABOORU',fig:'피규어','3d':'3D 모델',game:'게임 일러스트',photo:'패션 사진',pin:'핀터레스트'})[t];
   const ae=document.activeElement&&document.activeElement.id,sel=ae&&document.activeElement.selectionStart;
   if(t==='film'){const f=S.f.film;let h='';
     if(!Object.keys(FGC.groups).length){const none=FGC.done&&!FGC.err; // loaded fine but no usable groups: say so (re-requesting here looped forever)
@@ -2439,8 +2451,8 @@ function renderFlt0(){const t=S.tab,b=$('#fltBody');$('#fltSum').textContent=fCo
     const TABS=[['kind','작화',(f.mat?1:0)+f.kinds.length+f.kindsEx.length+(f.region?1:0)+(f.score?1:0)],['artist','애니메이터',f.artists.length+f.artistsEx.length],['tag','작품 · 태그',nTag+(f.works||[]).length]];
     const row=(l,h,top)=>`<div class="fx-row${top?' top':''}"><span class="fx-l">${l}</span><div>${h}</div></div>`;
     let body='';
-    if(ft==='kind')body=row('자료',`<div class="gr">${opts(MATS,v=>(f.mat||'')===v,'data-mat')}</div>`)+row('지역',`<div class="gr">${opts(REGIONS,v=>f.region===v,'data-region')}</div>`)+row('인기',`<div class="gr">${opts(SCORES,v=>f.score===+v,'data-score')}</div>`)+row('등급',`<div class="gr">${opts([['s','안전만'],['','전체']],v=>(S.sbRating||'')===v,'data-rating')}</div>`)
-      +(f.mat==='settei'?'':row('종류',`<div class="gr tall">${opts(KINDS,v=>f.kinds.includes(v),'data-kind',v=>f.kindsEx.includes(v))}</div>`,1));
+    if(ft==='kind')body=row('자료',`<div class="gr">${opts(MATS,v=>(f.mat||'')===v,'data-mat')}</div>`)+(f.mat==='cap'?row('출처','<span class="wk-msg pbemp">Danbooru · 실제 장면 · 전체연령</span>'):row('지역',`<div class="gr">${opts(REGIONS,v=>f.region===v,'data-region')}</div>`)+row('인기',`<div class="gr">${opts(SCORES,v=>f.score===+v,'data-score')}</div>`)+row('등급',`<div class="gr">${opts([['s','안전만'],['','전체']],v=>(S.sbRating||'')===v,'data-rating')}</div>`)
+      +(f.mat?'':row('종류',`<div class="gr tall">${opts(KINDS,v=>f.kinds.includes(v),'data-kind',v=>f.kindsEx.includes(v))}</div>`,1)));
     else if(ft==='artist')body=ARTISTS.map(([g,l])=>row(g,`<div class="gr tall">${opts(l,v=>f.artists.includes(v),'data-art',v=>f.artistsEx.includes(v))}</div>`,1)).join('');
     else body=row('<span style="display:block;padding-top:3px">작품</span>',`<div class="wk-box"><input type="text" id="fWork" placeholder="작품 이름을 영어로 (예: naruto)" autocomplete="off"><div class="wk-list" id="wkList"></div></div>${(f.works||[]).length?`<div class="gr" style="margin-top:6px">${f.works.map(k=>`<span class="o on" data-wkdel="${esc(k)}" title="누르면 빼기">${esc(wkName(k))} ×</span>`).join('')}</div>`:''}`,1)
       +row('태그',`<input type="text" id="fTags" value="${esc(f.tags)}" placeholder="예: yutaka_nakamura  -3d_cg" autocomplete="off">`);

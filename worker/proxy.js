@@ -1,5 +1,7 @@
-// cutref-proxy v6 — 컷 레퍼런스 전용 CORS 프록시
+// cutref-proxy v7 — 컷 레퍼런스 전용 CORS 프록시
 // Cloudflare 대시보드 → Workers & Pages → cutref-proxy → 코드 편집에 이 파일 내용을 그대로 붙여 넣고 배포.
+//
+// v7: 애니메이션 탭 화면 캡처(Danbooru) — danbooru.donmai.us API · cdn.donmai.us 이미지 허용
 //
 // v5에서 바뀐 점
 // - 허용 목록에 사이트가 실제로 쓰는 곳 추가: 위키(fandom · wiki.gg)와 그 이미지, 굿스마일 상품 사진, 핀터레스트 이미지 · 보드 RSS
@@ -15,6 +17,7 @@ const ALLOW = [
   ['sakugabooru.com'],
   ['goodsmile.com'],
   ['safebooru.org'],
+  ['donmai.us'],                  // Danbooru 화면 캡처 API와 이미지 (danbooru.donmai.us · cdn.donmai.us)
   ['fandom.com'],                 // 게임 위키 API (genshin-impact.fandom.com 등)
   ['wikia.nocookie.net'],         // fandom 이미지
   ['wiki.gg'],                    // 명일방주 · 엔드필드 위키 API와 이미지
