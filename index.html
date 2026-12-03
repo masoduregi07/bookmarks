@@ -1620,18 +1620,19 @@ function cutrefPins(SITE){
   x.onclick=function(){stop=true;clearTimeout(timer);d.removeEventListener('visibilitychange',vis);box.remove();window.__crp=null};
   function vis(){if(d.hidden||!hid)return;hid=false;idle=0;if(!stop&&!fin){clearTimeout(timer);timer=setTimeout(tick,600)}show()}d.addEventListener('visibilitychange',vis);
   if(!okPage){st.textContent='보드 화면이 아님';hint.textContent='핀터레스트에서 보드를 연 다음 다시 눌러 주세요';row.remove();return}
-  (function(){var w=d.createTreeWalker(d.body,NodeFilter.SHOW_TEXT),n,k=0;while((n=w.nextNode())&&k++<4000){var t=n.nodeValue.trim(),m=t.match(/^(?:핀\s*([\d,.]+)\s*개|([\d,.]+)\s*(?:Pins?|개의 핀|핀))$/i);
-    if(m){var r=n.parentElement.getBoundingClientRect();if(r.top+scrollY<900){tot=+(m[1]||m[2]).replace(/[,.]/g,'');break}}}})();
+  function count(){var re=/^(?:핀\s*([\d,.]+)\s*개|([\d,.]+)\s*(?:Pins?|개의 핀|핀))$/i,es=d.querySelectorAll('div,span,p,h2,h3');for(var i=0;i<es.length&&i<6000;i++){var e=es[i],t=(e.textContent||'').replace(/\s+/g,' ').trim();
+    if(t.length>16)continue;var m=t.match(re);if(!m)continue;var r=e.getBoundingClientRect();if(r.height&&r.top+scrollY<1200)return +(m[1]||m[2]).replace(/[,.]/g,'')}return 0}
+  tot=count();
   function cut(){var hs=d.querySelectorAll('h2,h3,h4,[role=heading]');for(var i=0;i<hs.length;i++){var t=hs[i].textContent;
     if(t.length<60&&/더 많은 아이디어|추가 아이디어|비슷한 아이디어|More ideas|More like this|Find more ideas|Ideas you might love/i.test(t))return hs[i].getBoundingClientRect().top+scrollY}return Infinity}
-  function grab(){var c=cut(),im=d.querySelectorAll('a[href*="/pin/"] img');for(var i=0;i<im.length&&seen.size<1000;i++){var g=im[i],s=g.currentSrc||g.src||'',r=g.getBoundingClientRect();
+  function grab(){var c=cut(),im=d.querySelectorAll('a[href*="/pin/"] img');for(var i=0;i<im.length&&seen.size<M(1000,tot||1000);i++){var g=im[i],s=g.currentSrc||g.src||'',r=g.getBoundingClientRect();
       if(r.width<60||r.top+scrollY>=c)continue;var p=s.replace(/^https?:\/\/i\.pinimg\.com\/[^/]+\//,'');if(p===s||seen.has(p))continue;
       var a=g.closest('a'),id=((a&&a.getAttribute('href')||'').match(/\/pin\/([\w-]+)/)||[])[1]||'';seen.set(p,{i:p,l:id,t:(g.alt||'').slice(0,80)})}
     return c}
   function show(){var n=seen.size;st.textContent=(fin?'완료 · ':stop?'멈춤 · ':'수집 중 · ')+n+'장'+(fin?' 수집':'');
     fill.style.width=(fin?100:tot?M(100,n/tot*100):M(90,n/10))+'%';hint.textContent=fin?'"'+N+'" 보드':(tot?'보드 핀 '+tot+'개 중 · ':'')+(viaApi&&!stop?'가려져도 계속 수집 (빠른 모드)':hid?'창이 가려져 잠시 멈춤 · 다시 보면 이어서':stop?'계속을 누르면 이어서':'자동으로 내리는 중')}
   function done(){fin=true;d.removeEventListener('visibilitychange',vis);clearTimeout(timer);row.textContent='';row.append(bCopy,bSend);show()}
-  function tick(){if(stop||fin)return;if(d.hidden){hid=true;grab();show();return}var c=grab(),n=seen.size,H=d.documentElement.scrollHeight;
+  function tick(){if(stop||fin)return;if(!tot)tot=count();if(d.hidden){hid=true;grab();show();return}var c=grab(),n=seen.size,H=d.documentElement.scrollHeight;
     if(n>=1000||(tot&&n>=tot)||c<scrollY+innerHeight){done();return}
     idle=(H===lastH&&n===lastN)?idle+1:0;lastH=H;lastN=n;if(idle>=8){done();return}
     window.scrollBy(0,Math.round(innerHeight*.85));show();timer=setTimeout(tick,700)}
@@ -1641,7 +1642,7 @@ function cutrefPins(SITE){
   bCopy.onclick=function(){var s=data(),ok=function(){bCopy.textContent='복사됨'},no=function(){var t=el('textarea','position:fixed;left:-999px');t.value=s;d.body.appendChild(t);t.select();try{d.execCommand('copy');ok()}catch(e){}t.remove()};
     if(navigator.clipboard)navigator.clipboard.writeText(s).then(ok,no);else no()};
   function add(v){if(!v||(v.type&&v.type!=='pin'))return;var im=v.images||{},o=im['736x']||im.orig||im['474x']||im['236x']||{},u=o.url||'';
-    var p=u.replace(/^https?:\/\/i\.pinimg\.com\/[^/]+\//,'');if(!u||p===u||seen.has(p)||seen.size>=1000)return;seen.set(p,{i:p,l:String(v.id||''),t:String(v.grid_title||v.title||v.description||'').trim().slice(0,80)})}
+    var p=u.replace(/^https?:\/\/i\.pinimg\.com\/[^/]+\//,'');if(!u||p===u||seen.has(p)||seen.size>=M(1000,tot||1000))return;seen.set(p,{i:p,l:String(v.id||''),t:String(v.grid_title||v.title||v.description||'').trim().slice(0,80)})}
   function Q(r,o){return fetch('/resource/'+r+'/get/?source_url='+encodeURIComponent(location.pathname)+'&data='+encodeURIComponent(JSON.stringify({options:o,context:{}}))+'&_='+Date.now(),
       {credentials:'include',headers:{'Accept':'application/json, text/javascript, */*; q=0.01','X-Requested-With':'XMLHttpRequest','X-Pinterest-AppState':'active','X-Pinterest-PWS-Handler':'www/[username]/[slug].js'}})
     .then(function(r){if(!r.ok)throw r.status;return r.json()}).then(function(j){if(!j||!j.resource_response)throw 0;return j.resource_response})}
