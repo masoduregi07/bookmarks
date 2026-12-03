@@ -1609,7 +1609,7 @@ const PHI=n=>`<svg viewBox="0 0 256 256" aria-hidden="true"><path d="${{plus:'M2
 // runs on a Pinterest board page (as a bookmarklet): scrolls to the end, collects every pin above "More ideas", hands the list to cutref
 function cutrefPins(SITE){
   if(window.__crp){window.__crp.style.display='';return}
-  var d=document,M=Math.min,seen=new Map(),stop=false,fin=false,hid=false,viaApi=false,go=null,idle=0,lastH=0,lastN=0,tot=0,timer=0;
+  var d=document,M=Math.min,seen=new Map(),stop=false,fin=false,hid=false,viaApi=false,go=null,why={raw:0,dup:0,noimg:0,other:0,sec:0},idle=0,lastH=0,lastN=0,tot=0,timer=0;
   var seg=location.pathname.split('/').filter(Boolean),okPage=/(^|\.)pinterest\./.test(location.hostname)&&seg.length>=2&&!/^(pin|search|ideas|today|_|settings|business)$/i.test(seg[0]);
   var B=okPage?decodeURIComponent(seg[0])+'/'+decodeURIComponent(seg[1]):'',h1=d.querySelector('h1'),N=(h1&&h1.textContent.trim())||seg[1]||'';
   function el(t,css,txt){var e=d.createElement(t);if(css)e.style.cssText=css;if(txt!=null)e.textContent=txt;return e}
@@ -1630,11 +1630,11 @@ function cutrefPins(SITE){
   function cut(){var hs=d.querySelectorAll('h2,h3,h4,[role=heading]');for(var i=0;i<hs.length;i++){var t=hs[i].textContent;
     if(t.length<60&&/더 많은 아이디어|추가 아이디어|비슷한 아이디어|More ideas|More like this|Find more ideas|Ideas you might love/i.test(t))return hs[i].getBoundingClientRect().top+scrollY}return Infinity}
   function grab(){var c=cut(),im=d.querySelectorAll('a[href*="/pin/"] img');for(var i=0;i<im.length&&seen.size<M(1000,tot||1000);i++){var g=im[i],s=g.currentSrc||g.src||'',r=g.getBoundingClientRect();
-      if(r.width<60||r.top+scrollY>=c)continue;var p=s.replace(/^https?:\/\/i\.pinimg\.com\/[^/]+\//,'');if(p===s||seen.has(p))continue;
+      if(r.width<60||r.top+scrollY>=c)continue;var p=/^https?:\/\/i\.pinimg\.com\/(\d+x\d*|originals)\//.test(s)?s.replace(/^https?:\/\/i\.pinimg\.com\/[^/]+\//,''):/^https:\/\/i\.pinimg\.com\//.test(s)?s:'';if(!p||seen.has(p))continue;
       var a=g.closest('a'),id=((a&&a.getAttribute('href')||'').match(/\/pin\/([\w-]+)/)||[])[1]||'';seen.set(p,{i:p,l:id,t:(g.alt||'').slice(0,80)})}
     return c}
   function show(){var n=seen.size;st.textContent=(fin?'완료 · ':stop?'멈춤 · ':'수집 중 · ')+n+'장'+(fin?' 수집':'');
-    fill.style.width=(fin?100:tot?M(100,n/tot*100):M(90,n/10))+'%';hint.textContent=fin?'"'+N+'" 보드':(tot?'보드 핀 '+tot+'개 중 · ':'')+(viaApi&&!stop?'가려져도 계속 수집 (빠른 모드)':hid?'창이 가려져 잠시 멈춤 · 다시 보면 이어서':stop?'계속을 누르면 이어서':'자동으로 내리는 중')}
+    fill.style.width=(fin?100:tot?M(100,n/tot*100):M(90,n/10))+'%';hint.textContent=fin?'"'+N+'" 보드'+(tot?' · 총 '+tot:'')+(viaApi?' · 빠른 모드':' · 스크롤')+(viaApi&&(why.dup||why.noimg||why.other)?' · 중복 '+why.dup+' · 이미지 없음 '+why.noimg+(why.other?' · 기타 '+why.other:''):'')+(why.sec?' · 섹션 '+why.sec:''):(tot?'보드 핀 '+tot+'개 중 · ':'')+(viaApi&&!stop?'가려져도 계속 수집 (빠른 모드)':hid?'창이 가려져 잠시 멈춤 · 다시 보면 이어서':stop?'계속을 누르면 이어서':'자동으로 내리는 중')}
   function done(){fin=true;d.removeEventListener('visibilitychange',vis);clearTimeout(timer);row.textContent='';row.append(bCopy,bSend);show()}
   function tick(){if(stop||fin)return;if(!tot)tot=count();if(d.hidden){hid=true;grab();show();return}var c=grab(),n=seen.size,H=d.documentElement.scrollHeight;
     if(n>=1000||(tot&&n>=tot)||c<scrollY+innerHeight){done();return}
@@ -1645,8 +1645,12 @@ function cutrefPins(SITE){
   bSend.onclick=function(){if(!seen.size)return;window.open(SITE+'#pinimp='+encodeURIComponent(data()),'_blank')};
   bCopy.onclick=function(){var s=data(),ok=function(){bCopy.textContent='복사됨'},no=function(){var t=el('textarea','position:fixed;left:-999px');t.value=s;d.body.appendChild(t);t.select();try{d.execCommand('copy');ok()}catch(e){}t.remove()};
     if(navigator.clipboard)navigator.clipboard.writeText(s).then(ok,no);else no()};
-  function add(v){if(!v||(v.type&&v.type!=='pin'))return;var im=v.images||{},o=im['736x']||im.orig||im['474x']||im['236x']||{},u=o.url||'';
-    var p=u.replace(/^https?:\/\/i\.pinimg\.com\/[^/]+\//,'');if(!u||p===u||seen.has(p)||seen.size>=M(1000,tot||1000))return;seen.set(p,{i:p,l:String(v.id||''),t:String(v.grid_title||v.title||v.description||'').trim().slice(0,80)})}
+  function pick(v){var im=v.images||{},o=im['736x']||im.orig||im['474x']||im['236x']||im['170x']||{};if(o.url)return o.url;
+    var sp=v.story_pin_data||{},pg=(sp.pages_preview||sp.pages||[])[0]||{},bl=(pg.blocks||[])[0]||{},bi=(bl.image&&bl.image.images)||(pg.image&&pg.image.images)||{};o=bi.originals||bi['736x']||bi['474x']||{};if(o.url)return o.url;
+    var vl=(v.videos&&v.videos.video_list)||(bl.video&&bl.video.video_list)||{};for(var k in vl)if(vl[k]&&vl[k].thumbnail)return vl[k].thumbnail;
+    return v.image_large_url||v.image_medium_url||''}
+  function add(v){if(!v)return;why.raw++;if(v.type&&v.type!=='pin'){why.other++;return}var u=pick(v);
+    var p=/^https?:\/\/i\.pinimg\.com\/(\d+x\d*|originals)\//.test(u)?u.replace(/^https?:\/\/i\.pinimg\.com\/[^/]+\//,''):/^https:\/\/i\.pinimg\.com\//.test(u)?u:'';if(!p){why.noimg++;return}if(seen.has(p)){why.dup++;return}if(seen.size>=M(1000,tot||1000))return;seen.set(p,{i:p,l:String(v.id||''),t:String(v.grid_title||v.title||v.description||'').trim().slice(0,80)})}
   function Q(r,o){return fetch('/resource/'+r+'/get/?source_url='+encodeURIComponent(location.pathname)+'&data='+encodeURIComponent(JSON.stringify({options:o,context:{}}))+'&_='+Date.now(),
       {credentials:'include',headers:{'Accept':'application/json, text/javascript, */*; q=0.01','X-Requested-With':'XMLHttpRequest','X-Pinterest-AppState':'active','X-Pinterest-PWS-Handler':'www/[username]/[slug].js'}})
     .then(function(r){if(!r.ok)throw r.status;return r.json()}).then(function(j){if(!j||!j.resource_response)throw 0;return j.resource_response})}
@@ -1654,8 +1658,14 @@ function cutrefPins(SITE){
     if(bd.pin_count)tot=bd.pin_count;if(bd.name)N=bd.name;var bm=null,tries=0;viaApi=true;
     function page(){if(stop||fin)return;var o={board_id:bd.id,board_url:bd.url||location.pathname,page_size:250,field_set_key:'react_grid_pin',filter_section_pins:false,layout:'default',redux_normalize_feed:true};if(bm)o.bookmarks=[bm];
       return Q('BoardFeedResource',o).then(function(R){tries=0;var a=R.data||[];for(var i=0;i<a.length;i++)add(a[i]);bm=R.bookmark;show();
-        if(!a.length||!bm||bm==='-end-'||seen.size>=1000||(tot&&seen.size>=tot))return done();return page()},
+        if(!a.length||!bm||bm==='-end-'||seen.size>=1000||(tot&&seen.size>=tot))return secs();return page()},
         function(e){if(++tries<3)return new Promise(function(ok){setTimeout(ok,800*tries)}).then(page);throw e})}
+    function secs(){if(fin||stop||seen.size>=M(1000,tot||1000)||!bd.section_count)return done();
+      return Q('BoardSectionsResource',{board_id:bd.id}).then(function(R){var L=(R.data||[]).map(function(x){return x.id}).filter(Boolean),i=0;
+        function one(sb){if(stop||fin)return;if(i>=L.length||seen.size>=M(1000,tot||1000))return done();var o={section_id:L[i],page_size:250};if(sb)o.bookmarks=[sb];
+          return Q('BoardSectionPinsResource',o).then(function(R){var a=R.data||[];for(var k=0;k<a.length;k++){var n0=seen.size;add(a[k]);if(seen.size>n0)why.sec++}show();
+            if(a.length&&R.bookmark&&R.bookmark!=='-end-')return one(R.bookmark);i++;return one()},function(){i++;return one()})}
+        return one()},function(){done()})}
     go=page;return page()})}
   show();hint.textContent='보드 목록 받는 중…';
   viaFeed().catch(function(){if(fin)return;viaApi=false;go=null;if(seen.size){done();return}window.scrollTo(0,0);show();timer=setTimeout(tick,400)});
@@ -2509,7 +2519,6 @@ $('#fltPop').addEventListener('click',async e=>{const t=e.target;
   if(row){const k=row.dataset.pbrow;f.sel=f.sel.includes(k)?f.sel.filter(x=>x!==k):[...f.sel,k];pinMenu='';fChange()}},true);
 $('#fltPop').addEventListener('keydown',e=>{const r=e.target.closest&&e.target.closest('[data-pbrow]');if(r&&e.target===r&&(e.key===' '||e.key==='Enter')){e.preventDefault();r.click()}
   else if(e.key==='Escape'&&pinMenu){e.stopPropagation();pinMenu='';renderFlt()}},true);
-$('#fltPop').addEventListener('dragstart',e=>{const a=e.target.closest&&e.target.closest('#pbBm');if(!a||!e.dataTransfer)return;const u=a.getAttribute('href'),n='📌 핀터레스트 보드 수집';try{e.dataTransfer.setData('text/x-moz-url',u+'\n'+n);e.dataTransfer.setData('text/uri-list',u);e.dataTransfer.setData('text/plain',u)}catch(_){}});
 $('#fltPop').addEventListener('click',async e=>{const t=e.target.closest('#pbBm,#pbPaste,#pbTaGo');if(!t)return;
   if(t.id==='pbBm'){e.preventDefault();try{await navigator.clipboard.writeText(t.getAttribute('href'));toast('즐겨찾기 막대로 끌어다 놓기 · 모바일은 복사된 코드를 북마크 주소에 붙여넣기')}catch(err){toast('즐겨찾기 막대로 끌어다 놓기')}return}
   if(t.id==='pbPaste'){if(!pinPaste){try{const c=navigator.clipboard&&navigator.clipboard.readText?await navigator.clipboard.readText():'';if(/"cutref"\s*:\s*"pins"/.test(c)){pinImportTxt(c);return}const sl=c.match(/#pinshare=([@\w%./-]+)/);if(sl){pinShared(sl[1]).catch(er=>toast('공유 링크 · '+er.message,'err'));return}}catch(err){}}
