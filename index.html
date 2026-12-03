@@ -1163,7 +1163,7 @@ body[data-tab=pin] :is(#fltPop,#frow){--yel:var(--pink)} /* 보드 tab: the boar
 @media (hover:hover){#fltPop .pbli:hover{background:#f4f3ef}#fltPop .pbli.on:hover{background:#e9e8e2}}
 #fltPop .pbli .cb{flex:none;width:8px;height:8px;border:2px solid var(--ink);background:#fff}#fltPop .pbli.on .cb{background:var(--ink)}
 #fltPop .pbn{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#fltPop .pbli small{font-size:10px;color:var(--tx3)}#fltPop .pbli .sp{flex:1 1 auto}
+#fltPop .pbli small{font-size:10px;color:var(--tx3)}#fltPop .pbli small.pbw{color:#b4234a}#fltPop .pbli .sp{flex:1 1 auto}
 #fltPop .pbi{flex:none;display:inline-flex;align-items:center;justify-content:center;width:24px;height:22px;padding:0;border:none!important;background:none!important;box-shadow:none!important;min-width:0!important;min-height:0!important;cursor:pointer}
 #fltPop .pbi svg{width:14px;height:14px;fill:var(--ink);opacity:.65}#fltPop .pbi.on svg{opacity:1}@media (hover:hover){#fltPop .pbi:hover svg{opacity:1}}
 #fltPop .pbm{position:absolute;right:2px;top:100%;z-index:6;width:max-content;background:#fbfaf6;border:2px solid var(--ink);box-shadow:2px 2px 0 #c6c3ba;padding:4px 0;cursor:default}
@@ -1667,10 +1667,13 @@ async function pinLoad(b,force){const c=pinBuf[b];if(c&&!force&&Date.now()-c.t<3
 let PSEEN=[];try{PSEEN=JSON.parse(localStorage.getItem('cutref-pinseen')||'[]')||[]}catch(e){PSEEN=[]}
 const pseen=new Set(PSEEN),pseenSave=()=>{try{localStorage.setItem('cutref-pinseen',JSON.stringify(PSEEN))}catch(e){}};
 function pseenAdd(k){if(pseen.has(k))return;PSEEN.push(k);pseen.add(k);while(PSEEN.length>3000)pseen.delete(PSEEN.shift());pseenSave()}
+const pinRssWarned=new Set();
 async function pinRandom(){const f=S.f.pin;if(!f.boards.length)throw new Error('보드 버튼에서 핀터레스트 보드를 추가하거나 수집하면 시작');
   const pick=f.sel.length?f.boards.filter(b=>f.sel.includes(b.u)):f.boards;let lastE=null;const all=[];
   for(const b of pick){let c;const P=PINS[b.u];
-    if(P&&P.pins&&P.pins.length)c={name:P.n,items:P.pins.map(pinExp)};else try{c=await pinLoad(b.u)}catch(e){lastE=e;continue}
+    if(P&&P.pins&&P.pins.length)c={name:P.n,items:P.pins.map(pinExp)};else{try{c=await pinLoad(b.u)}catch(e){lastE=e;continue}
+      // a board collected on another device: its pins never reached this one, so only the RSS (latest ~25 pins) is left → the grid keeps showing the same few
+      if(b.imp&&!pinRssWarned.has(b.u)){pinRssWarned.add(b.u);toast(`"${b.n||b.u}" 수집한 핀이 이 기기에 없음 · 최근 ${c.items.length}장만 반복됨 → 보드 창에서 다시 수집하거나 공유 링크로 옮기기`,'err')}}
     c.items.forEach(i=>all.push([b,c,i]))}
   if(!all.length)throw lastE||new Error('보드에 핀이 없음');
   // every pin of the chosen boards has the same chance (a small board no longer comes up as often as a big one)
@@ -2342,7 +2345,7 @@ function renderFlt0(){const t=S.tab,b=$('#fltBody');$('#fltSum').textContent=fCo
     const menu=b=>pinMenu!==b.u?'':`<div class="pbm" data-pbm="1"><button type="button" data-pbact="share" data-u="${esc(b.u)}">${PHI('link')}공유 링크 복사</button>`
         +(PINS[b.u]?`<button type="button" data-pbact="open" data-u="${esc(b.u)}">${PHI('open')}핀터레스트에서 다시 수집</button>`:`<button type="button" data-pbact="re" data-u="${esc(b.u)}">${PHI('re')}다시 불러오기</button>`)
         +`<hr><button type="button" class="dg" data-pbact="del" data-u="${esc(b.u)}">${PHI('trash')}보드 삭제…</button></div>`;
-    const chips=f.boards.length?'<div class="pbl">'+f.boards.map(b=>`<div class="pbli${f.sel.includes(b.u)?' on':''}" data-pbrow="${esc(b.u)}" role="checkbox" aria-checked="${f.sel.includes(b.u)}" tabindex="0"><span class="cb"></span><span class="pbn">${esc(b.n||b.u)}</span><small>${PINS[b.u]?PINS[b.u].pins.length:b.c||''}</small>${PINS[b.u]?'<i class="pbt">전체</i>':''}<span class="sp"></span>`
+    const chips=f.boards.length?'<div class="pbl">'+f.boards.map(b=>`<div class="pbli${f.sel.includes(b.u)?' on':''}" data-pbrow="${esc(b.u)}" role="checkbox" aria-checked="${f.sel.includes(b.u)}" tabindex="0"><span class="cb"></span><span class="pbn">${esc(b.n||b.u)}</span>${PINS[b.u]?`<small>${PINS[b.u].pins.length}</small>`:b.imp?`<small class="pbw" data-tip="수집한 핀이 이 기기에 없음 · 최근 핀만 나옴">최근만</small>`:`<small>${b.c||''}</small>`}${PINS[b.u]?'<i class="pbt">전체</i>':''}<span class="sp"></span>`
         +`<button type="button" class="pbi" data-pbshare="${esc(b.u)}" aria-label="${esc(b.n||b.u)} 공유 링크 복사" data-tip="공유 링크 복사">${PHI('link')}</button><button type="button" class="pbi${pinMenu===b.u?' on':''}" data-pbmenu="${esc(b.u)}" aria-label="${esc(b.n||b.u)} 메뉴">${PHI('dots')}</button>${menu(b)}</div>`).join('')+'</div>':'<span class="wk-msg">아직 추가한 보드가 없음</span>';
     b.innerHTML=`<div class="fx-row top"><span class="fx-l">보드</span><div>${chips}</div></div>`
       +`<div class="fx-row top"><span class="fx-l">추가</span><div><form class="pbadd" id="pbAdd" autocomplete="off"><input type="text" id="pbIn" placeholder="pinterest.com/아이디/보드이름" aria-label="핀터레스트 보드 주소"><button type="submit">${PHI('plus')}추가</button></form><span class="wk-msg pbhint">공개 보드만 · 최근 핀 약 25개 · 자동 갱신</span></div></div>`
