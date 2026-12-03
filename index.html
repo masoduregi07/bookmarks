@@ -2462,11 +2462,12 @@ $('#fltPop').addEventListener('click',e=>{const tb=e.target.closest('[data-ftab]
 function pinDel(u){if(pinSrvOn()){api('/boards/pins?b='+encodeURIComponent(u),{method:'DELETE'}).catch(()=>{});delete PSRV[u];if(PSRVL.list)PSRVL.list=PSRVL.list.filter(x=>x.b!==u)}
   const f=S.f.pin,b=f.boards.find(v=>v.u===u);f.boards=f.boards.filter(v=>v.u!==u);f.sel=f.sel.filter(v=>v!==u);delete pinBuf[u];if(PINS[u]){delete PINS[u];pinSave()}toast((b&&b.n||u)+' 보드 삭제');fChange()}
 const pinSite=()=>location.origin+location.pathname;
-async function pinShare(u,anchor){const f=S.f.pin,b=f.boards.find(v=>v.u===u)||{u},P=PINS[u],n=b.n||(P&&P.n)||u;
-  const make=async()=>{if(!P)return pinSite()+'#pinshare=@'+u.split('/').map(encodeURIComponent).join('/');
+async function pinShare(u,anchor){const f=S.f.pin,b=f.boards.find(v=>v.u===u)||{u};let P=PINS[u];const n=b.n||(P&&P.n)||u;
+  const make=async()=>{if(!P&&b.imp&&pinSrvOn()){try{const sv=await pinSrvGet(u);if(sv.pins.length)P={n:sv.n,pins:sv.pins}}catch(e){}} // pins kept on the account (not on this device) still make a full share link
+    if(!P)return pinSite()+'#pinshare=@'+u.split('/').map(encodeURIComponent).join('/');
     if(!SP.tok)throw new Error('수집한 보드 공유는 설정 › 계정에서 로그인한 뒤 사용');
     const {d}=await api('/share',{method:'POST',headers:{'Content-Type':'application/json'},body:J({b:u,n,pins:P.pins})});return pinSite()+'#pinshare='+d.id};
-  const job=make(),tail=P?' · 30일 동안 열림':'';
+  const job=make(),tail=P||b.imp?' · 30일 동안 열림':'';
   try{if(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write){ // Safari: the copy must start inside the tap, before the server answers
       await navigator.clipboard.write([new ClipboardItem({'text/plain':job.then(t=>new Blob([t],{type:'text/plain'}))})])}
     else await navigator.clipboard.writeText(await job);
