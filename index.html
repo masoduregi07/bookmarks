@@ -1676,23 +1676,27 @@ const pinRssWarned=new Set();
 // kept in memory here (no local storage quota); PINS stays the local copy on the device that collected
 const PSRV={},PSRVL={list:null,at:0};
 const pinSrvOn=()=>{try{return !!(SP.tok&&syOn())}catch(e){return false}};
-async function pinSrvGet(u){if(PSRV[u])return PSRV[u];const {d}=await api('/boards/pins?b='+encodeURIComponent(u));return PSRV[u]={n:d.n,pins:Array.isArray(d.pins)?d.pins:[]}}
+const PSRVX={}; // a board the account didn't have: don't ask again for a minute (every cut would)
+async function pinSrvGet(u){if(PSRV[u])return PSRV[u];const x=PSRVX[u];if(x&&Date.now()-x.t<60e3)throw x.e;
+  try{const {d}=await api('/boards/pins?b='+encodeURIComponent(u));delete PSRVX[u];return PSRV[u]={n:d.n,pins:Array.isArray(d.pins)?d.pins:[]}}catch(e){PSRVX[u]={t:Date.now(),e};throw e}}
 async function pinSrvPut(u){const P=PINS[u];if(!pinSrvOn()||!P||!P.pins||!P.pins.length)return false;
   try{const {d}=await api('/boards/pins?b='+encodeURIComponent(u),{method:'PUT',headers:{'Content-Type':'application/json'},body:J({n:P.n,pins:P.pins})});
-    PSRV[u]={n:P.n,pins:P.pins};if(PSRVL.list){PSRVL.list=PSRVL.list.filter(x=>x.b!==u);PSRVL.list.push({b:u,n:P.n,cnt:d.cnt,updated:d.updated})}return true}catch(e){return false}}
+    PSRV[u]={n:P.n,pins:P.pins};if(PSRVL.list){PSRVL.list=PSRVL.list.filter(x=>x.b!==u);PSRVL.list.push({b:u,n:P.n,cnt:d.cnt,updated:d.updated})}return true}catch(e){PSRVL.err=pinSrvWhy(e);toast(`"${P.n||u}" 계정 저장 실패 · ${PSRVL.err}`,'err');return false}}
 async function pinSrvList(force){if(!pinSrvOn())return null;if(!force&&PSRVL.list&&Date.now()-PSRVL.at<300e3)return PSRVL.list;
-  try{const {d}=await api('/boards');PSRVL.list=Array.isArray(d)?d:[];PSRVL.at=Date.now()}catch(e){PSRVL.list=null}return PSRVL.list}
+  try{const {d}=await api('/boards');PSRVL.list=Array.isArray(d)?d:[];PSRVL.at=Date.now();PSRVL.err=''}catch(e){PSRVL.list=null;PSRVL.err=pinSrvWhy(e)}return PSRVL.list}
+// old Worker (no /boards yet) answers '없는 주소'
+const pinSrvWhy=e=>/없는 주소/.test(e&&e.message||'')?'서버(워커) 코드가 아직 예전 버전 · worker/archive.js 다시 배포 필요':(e&&e.message)||'계정 서버 연결 실패';
 // boards collected on this device but not (fully) on the account yet → upload once
-async function pinSrvSyncUp(){const L=await pinSrvList(true);if(!L)return;let n=0;
+async function pinSrvSyncUp(){const L=await pinSrvList(true);if(!L){if(PSRVL.err&&Object.keys(PINS).length)toast('보드 계정 저장 안 됨 · '+PSRVL.err,'err');if(curPop==='flt'&&S.tab==='pin')renderFlt();return}let n=0;
   for(const u in PINS){const P=PINS[u];if(!P||!P.pins||!P.pins.length)continue;const x=L.find(v=>v.b===u);if(!x||x.cnt<P.pins.length||x.updated<(P.t||0))if(await pinSrvPut(u))n++}
   if(n)toast(`보드 ${n}개 핀 목록을 계정에 저장 · 다른 기기에서도 전체 사용`,'ok');if(curPop==='flt'&&S.tab==='pin')renderFlt()}
 async function pinRandom(){const f=S.f.pin;if(!f.boards.length)throw new Error('보드 버튼에서 핀터레스트 보드를 추가하거나 수집하면 시작');
   const pick=f.sel.length?f.boards.filter(b=>f.sel.includes(b.u)):f.boards;let lastE=null;const all=[];
   for(const b of pick){let c;const P=PINS[b.u];
-    let sv=null;if(!(P&&P.pins&&P.pins.length)&&b.imp&&pinSrvOn()){try{sv=await pinSrvGet(b.u)}catch(e){}} // collected elsewhere: take the full list from my account
+    let sv=null,why='';if(!(P&&P.pins&&P.pins.length)&&b.imp&&pinSrvOn()){try{sv=await pinSrvGet(b.u)}catch(e){why=/서버에 이 보드 핀이 없음/.test(e.message)?'계정에 아직 없음 → 수집한 기기(PC)에서 사이트를 한 번 열면 자동 저장':pinSrvWhy(e)}} // collected elsewhere: take the full list from my account
     if(P&&P.pins&&P.pins.length)c={name:P.n,items:P.pins.map(pinExp)};else if(sv&&sv.pins.length)c={name:sv.n||b.n,items:sv.pins.map(pinExp)};else{try{c=await pinLoad(b.u)}catch(e){lastE=e;continue}
       // a board collected on another device and not on the account: only the RSS (latest ~25 pins) is left → the grid keeps showing the same few
-      if(b.imp&&!pinRssWarned.has(b.u)){pinRssWarned.add(b.u);toast(`"${b.n||b.u}" 수집한 핀이 이 기기에 없음 · 최근 ${c.items.length}장만 반복됨 → ${pinSrvOn()?'수집한 기기에서 사이트를 한 번 열면 계정에 저장됨':'두 기기 모두 계정 연동(로그인)하면 전체 공유'}`,'err')}}
+      if(b.imp&&!pinRssWarned.has(b.u)){pinRssWarned.add(b.u);toast(`"${b.n||b.u}" 수집한 핀이 이 기기에 없음 · 최근 ${c.items.length}장만 반복됨 → ${pinSrvOn()?why||'수집한 기기에서 사이트를 한 번 열면 계정에 저장됨':'두 기기 모두 계정 연동(로그인)하면 전체 공유'}`,'err')}}
     c.items.forEach(i=>all.push([b,c,i]))}
   if(!all.length)throw lastE||new Error('보드에 핀이 없음');
   // every pin of the chosen boards has the same chance (a small board no longer comes up as often as a big one)
@@ -2360,17 +2364,18 @@ function renderFlt0(){const t=S.tab,b=$('#fltBody');$('#fltSum').textContent=fCo
   }else if(t==='game'){const f=S.f.game,row=(l,h)=>`<div class="fx-row top"><span class="fx-l">${l}</span><div><div class="gr tall">${h}</div></div></div>`;
     b.innerHTML=row('게임',opts(GAMES.map(g=>[g[0],g[1]]),v=>f.games.includes(v),'data-game'))+row('종류',opts(GKINDS,v=>(f.kind||'')===v,'data-gkind'))
       +`<div class="ft"><span class="wk-msg">이미지 출처 · 각 게임 팬 위키</span><a id="fReset">초기화</a></div>`;
-  }else if(t==='pin'){const f=S.f.pin;if(pinSrvOn()&&!PSRVL.list&&!PSRVL.ld){PSRVL.ld=1;pinSrvList().then(()=>{PSRVL.ld=0;if(curPop==='flt'&&S.tab==='pin')renderFlt()})}
+  }else if(t==='pin'){const f=S.f.pin;if(pinSrvOn()&&!PSRVL.list&&!PSRVL.ld&&Date.now()-(PSRVL.tried||0)>60e3){PSRVL.ld=1;PSRVL.tried=Date.now();pinSrvList().then(()=>{PSRVL.ld=0;if(curPop==='flt'&&S.tab==='pin')renderFlt()})}
     const menu=b=>pinMenu!==b.u?'':`<div class="pbm" data-pbm="1"><button type="button" data-pbact="share" data-u="${esc(b.u)}">${PHI('link')}공유 링크 복사</button>`
         +(PINS[b.u]?`<button type="button" data-pbact="open" data-u="${esc(b.u)}">${PHI('open')}핀터레스트에서 다시 수집</button>`:`<button type="button" data-pbact="re" data-u="${esc(b.u)}">${PHI('re')}다시 불러오기</button>`)
         +`<hr><button type="button" class="dg" data-pbact="del" data-u="${esc(b.u)}">${PHI('trash')}보드 삭제…</button></div>`;
-    const chips=f.boards.length?'<div class="pbl">'+f.boards.map(b=>`<div class="pbli${f.sel.includes(b.u)?' on':''}" data-pbrow="${esc(b.u)}" role="checkbox" aria-checked="${f.sel.includes(b.u)}" tabindex="0"><span class="cb"></span><span class="pbn">${esc(b.n||b.u)}</span>${PINS[b.u]?`<small>${PINS[b.u].pins.length}</small>`:(PSRVL.list||[]).some(x=>x.b===b.u)?`<small data-tip="계정에 저장된 핀">${PSRVL.list.find(x=>x.b===b.u).cnt}</small>`:b.imp&&pinSrvOn()&&!PSRVL.list?`<small>…</small>`:b.imp?`<small class="pbw" data-tip="수집한 핀이 이 기기에 없음 · 최근 핀만 나옴">최근만</small>`:`<small>${b.c||''}</small>`}${PINS[b.u]?'<i class="pbt">전체</i>':''}<span class="sp"></span>`
+    const chips=f.boards.length?'<div class="pbl">'+f.boards.map(b=>`<div class="pbli${f.sel.includes(b.u)?' on':''}" data-pbrow="${esc(b.u)}" role="checkbox" aria-checked="${f.sel.includes(b.u)}" tabindex="0"><span class="cb"></span><span class="pbn">${esc(b.n||b.u)}</span>${PINS[b.u]?`<small>${PINS[b.u].pins.length}</small>`:(PSRVL.list||[]).some(x=>x.b===b.u)?`<small data-tip="계정에 저장된 핀">${PSRVL.list.find(x=>x.b===b.u).cnt}</small>`:b.imp&&pinSrvOn()&&!PSRVL.list&&!PSRVL.err?`<small>…</small>`:b.imp?`<small class="pbw" data-tip="수집한 핀이 이 기기에 없음 · 최근 핀만 나옴">최근만</small>`:`<small>${b.c||''}</small>`}${PINS[b.u]?'<i class="pbt">전체</i>':''}<span class="sp"></span>`
         +`<button type="button" class="pbi" data-pbshare="${esc(b.u)}" aria-label="${esc(b.n||b.u)} 공유 링크 복사" data-tip="공유 링크 복사">${PHI('link')}</button><button type="button" class="pbi${pinMenu===b.u?' on':''}" data-pbmenu="${esc(b.u)}" aria-label="${esc(b.n||b.u)} 메뉴">${PHI('dots')}</button>${menu(b)}</div>`).join('')+'</div>':'<span class="wk-msg">아직 추가한 보드가 없음</span>';
     b.innerHTML=`<div class="fx-row top"><span class="fx-l">보드</span><div>${chips}</div></div>`
       +`<div class="fx-row top"><span class="fx-l">추가</span><div><form class="pbadd" id="pbAdd" autocomplete="off"><input type="text" id="pbIn" placeholder="pinterest.com/아이디/보드이름" aria-label="핀터레스트 보드 주소"><button type="submit">${PHI('plus')}추가</button></form><span class="wk-msg pbhint">공개 보드만 · 최근 핀 약 25개 · 자동 갱신</span></div></div>`
       +`<div class="fx-row top"><span class="fx-l">수집</span><div><div class="pbbm-r"><a class="pbbm" id="pbBm" href="${esc(pinBM())}" draggable="true" title="즐겨찾기 막대로 끌어다 놓기">${PHI('bm')}핀터레스트 보드 수집</a><button type="button" id="pbPaste">${PHI('paste')}붙여넣기</button></div>`
       +(pinPaste?`<div class="pbta"><textarea id="pbTa" placeholder="수집 상자에서 [복사]한 내용 · 또는 공유 링크" aria-label="핀 수집 데이터"></textarea><button type="button" id="pbTaGo">가져오기</button></div>`:'')
       +`<span class="wk-msg pbhint">① 위 버튼을 즐겨찾기 막대로 끌어다 놓기<br>② 보드에서 그 즐겨찾기 누르면 끝까지 자동 수집<br>③ [cutref로 보내기] 누르면 여기로 들어옴</span></div></div>`
+      +`<div class="fx-row"><span class="fx-l">계정</span><div><span class="wk-msg pbhint" id="pbSrv">${!pinSrvOn()?'로그인 안 됨 · 이 기기에서 수집한 핀만 사용':PSRVL.list?`보드 ${PSRVL.list.length}개 저장됨 (이 계정)`:PSRVL.err?esc(PSRVL.err):'확인 중…'}</span>${pinSrvOn()&&Object.keys(PINS).length?' <a id="pbUp">이 기기 보드 지금 올리기</a>':''}</div></div>`
       +`<div class="ft"><span class="wk-msg">선택 없음 = 모든 보드에서 랜덤 · "전체" = 수집한 보드</span><a id="fReset">초기화</a></div>`;
   }else if(t==='photo'){const f=S.f.photo,row=(l,h)=>`<div class="fx-row top"><span class="fx-l">${l}</span><div><div class="gr tall">${h}</div></div></div>`;
     const src=['us','px'].map(k=>PSVC[k].key()?`<span class="o${(f.off||[]).includes(k)?'':' on'}" data-psrc="${k}"><i class="dot"></i>${PSVC[k].n}</span>`:`<span class="o add" data-pwz="${k}">+ ${PSVC[k].n} 연결</span>`).join('');
@@ -2412,6 +2417,7 @@ $('#fltPop').addEventListener('click',e=>{const tb=e.target.closest('[data-ftab]
   const wa=e.target.closest('[data-wkadd]'),wd=e.target.closest('[data-wkdel]');
   if(wa||wd){const f=S.f.anim;f.works=f.works||[];if(wa){if(!f.works.includes(wa.dataset.wkadd))f.works=[...f.works,wa.dataset.wkadd]}else f.works=f.works.filter(x=>x!==wd.dataset.wkdel);
     fChange();const i=$('#fWork');if(i&&wa&&!TOUCH())i.focus();return}
+  if(e.target.closest('#pbUp')){const a=e.target.closest('#pbUp');a.textContent='올리는 중…';PSRVL.list=null;pinSrvSyncUp().then(()=>{if(curPop==='flt'&&S.tab==='pin')renderFlt()});return}
   const o=e.target.closest('.o,#fReset');if(!o)return;const t=S.tab,f=S.f[t];
   if(o.dataset.pwz){closeP();openWiz(o.dataset.pwz);return}
   if(o.dataset.psrc){const k=o.dataset.psrc;f.off=(f.off||[]).includes(k)?f.off.filter(x=>x!==k):[...(f.off||[]),k];return fChange()}
