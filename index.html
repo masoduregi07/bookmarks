@@ -1176,6 +1176,7 @@ body[data-tab=pin] :is(#fltPop,#frow){--yel:var(--pink)} /* 보드 tab: the boar
 #fltPop .pbbm-r{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 #fltPop .pbbm{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 8px 0 7px;border:none;background:var(--yel);box-shadow:1px 1px 0 rgba(61,59,55,.18);color:#3d3b37;font-size:11px;font-weight:400;text-decoration:none;cursor:grab;-webkit-touch-callout:default}
 #fltPop .fl .pbsv{display:flex;flex-wrap:wrap;align-items:center;column-gap:10px;row-gap:2px;line-height:16px}#fltPop .pbsv a{font-size:11px;white-space:nowrap;color:var(--ink)}
+#fltPop .pbbm .vh{font-size:0;letter-spacing:0}
 #fltPop .pbta{display:flex;flex-direction:column;gap:6px;margin-top:6px}
 #fltPop .pbta textarea{width:100%;box-sizing:border-box;height:64px;resize:vertical;font:inherit;font-size:11px;border:2px solid var(--ink);background:#fff;padding:4px 6px}
 #fltPop .pbta button{align-self:flex-end}
@@ -2398,7 +2399,7 @@ function renderFlt0(){const t=S.tab,b=$('#fltBody');$('#fltSum').textContent=fCo
         +`<button type="button" class="pbi" data-pbshare="${esc(b.u)}" aria-label="${esc(b.n||b.u)} 공유 링크 복사" data-tip="공유 링크 복사">${PHI('link')}</button><button type="button" class="pbi${pinMenu===b.u?' on':''}" data-pbmenu="${esc(b.u)}" aria-label="${esc(b.n||b.u)} 메뉴">${PHI('dots')}</button>${menu(b)}</div>`).join('')+'</div>':'<span class="wk-msg">아직 추가한 보드가 없음</span>';
     b.innerHTML=`<div class="fx-row top"><span class="fx-l">보드</span><div>${chips}</div></div>`
       +`<div class="fx-row top"><span class="fx-l">추가</span><div><form class="pbadd" id="pbAdd" autocomplete="off"><input type="text" id="pbIn" placeholder="pinterest.com/아이디/보드이름" aria-label="핀터레스트 보드 주소"><button type="submit">${PHI('plus')}추가</button></form><span class="wk-msg pbhint">공개 보드만 · 최근 핀 약 25개 · 자동 갱신</span></div></div>`
-      +`<div class="fx-row top"><span class="fx-l">수집</span><div><div class="pbbm-r"><a class="pbbm" id="pbBm" href="${esc(pinBM())}" draggable="true" title="즐겨찾기 막대로 끌어다 놓기">${PHI('bm')}핀터레스트 보드 수집</a><button type="button" id="pbPaste">${PHI('paste')}붙여넣기</button></div>`
+      +`<div class="fx-row top"><span class="fx-l">수집</span><div><div class="pbbm-r"><a class="pbbm" id="pbBm" href="${esc(pinBM())}" draggable="true" title="즐겨찾기 막대로 끌어다 놓기">${PHI('bm')}<span><span class="vh">📌 </span>핀터레스트 보드 수집</span></a><button type="button" id="pbPaste">${PHI('paste')}붙여넣기</button></div>`
       +(pinPaste?`<div class="pbta"><textarea id="pbTa" placeholder="수집 상자에서 [복사]한 내용 · 또는 공유 링크" aria-label="핀 수집 데이터"></textarea><button type="button" id="pbTaGo">가져오기</button></div>`:'')
       +`<span class="wk-msg pbhint">① 위 버튼을 즐겨찾기 막대로 끌어다 놓기<br>② 보드에서 그 즐겨찾기 누르면 끝까지 자동 수집<br>③ [cutref로 보내기] 누르면 여기로 들어옴</span></div></div>`
       +`<div class="fx-row"><span class="fx-l">계정</span><div class="pbsv"><span class="wk-msg" id="pbSrv">${!pinSrvOn()?'로그인 안 됨 · 이 기기에서 수집한 핀만 사용':PSRVL.list?`보드 ${PSRVL.list.length}개 저장됨 (이 계정)`:PSRVL.err?esc(PSRVL.err):'확인 중…'}</span>${pinSrvOn()&&(Object.keys(PINS).length||f.boards.some(b=>b.imp&&!PINS[b.u]&&!(PSRVL.list||[]).some(x=>x.b===b.u)))?'<a id="pbUp">계정에 지금 올리기</a>':''}</div></div>`
@@ -2505,6 +2506,7 @@ $('#fltPop').addEventListener('click',async e=>{const t=e.target;
   if(row){const k=row.dataset.pbrow;f.sel=f.sel.includes(k)?f.sel.filter(x=>x!==k):[...f.sel,k];pinMenu='';fChange()}},true);
 $('#fltPop').addEventListener('keydown',e=>{const r=e.target.closest&&e.target.closest('[data-pbrow]');if(r&&e.target===r&&(e.key===' '||e.key==='Enter')){e.preventDefault();r.click()}
   else if(e.key==='Escape'&&pinMenu){e.stopPropagation();pinMenu='';renderFlt()}},true);
+$('#fltPop').addEventListener('dragstart',e=>{const a=e.target.closest&&e.target.closest('#pbBm');if(!a||!e.dataTransfer)return;const u=a.getAttribute('href'),n='📌 핀터레스트 보드 수집';try{e.dataTransfer.setData('text/x-moz-url',u+'\n'+n);e.dataTransfer.setData('text/uri-list',u);e.dataTransfer.setData('text/plain',u)}catch(_){}});
 $('#fltPop').addEventListener('click',async e=>{const t=e.target.closest('#pbBm,#pbPaste,#pbTaGo');if(!t)return;
   if(t.id==='pbBm'){e.preventDefault();try{await navigator.clipboard.writeText(t.getAttribute('href'));toast('즐겨찾기 막대로 끌어다 놓기 · 모바일은 복사된 코드를 북마크 주소에 붙여넣기')}catch(err){toast('즐겨찾기 막대로 끌어다 놓기')}return}
   if(t.id==='pbPaste'){if(!pinPaste){try{const c=navigator.clipboard&&navigator.clipboard.readText?await navigator.clipboard.readText():'';if(/"cutref"\s*:\s*"pins"/.test(c)){pinImportTxt(c);return}const sl=c.match(/#pinshare=([@\w%./-]+)/);if(sl){pinShared(sl[1]).catch(er=>toast('공유 링크 · '+er.message,'err'));return}}catch(err){}}
