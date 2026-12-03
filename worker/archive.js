@@ -125,6 +125,42 @@ async function route(req, env) {
     return json({ id, exp });
   }
 
+  // ---- my boards (보드 탭): each collected board's pin list (addresses only) kept per account, so every device draws from all of it
+  if (p === '/boards' && m === 'GET') {
+    await boardsTable(env);
+    const r = await env.DB.prepare('SELECT b,n,cnt,updated FROM boards WHERE sub=? ORDER BY updated DESC').bind(sub).all();
+    return json(r.results);
+  }
+  if (p === '/boards/pins') {
+    await boardsTable(env);
+    const bs = String(u.searchParams.get('b') || '').split('/').filter(Boolean);
+    if (bs.length !== 2 || !bs.every(x => x.length <= 100)) throw fail(400, '보드 주소 형식이 이상함');
+    const b = bs.join('/');
+    if (m === 'GET') {
+      const row = await env.DB.prepare('SELECT n,v,updated FROM boards WHERE sub=? AND b=?').bind(sub, b).first();
+      if (!row) throw fail(404, '서버에 이 보드 핀이 없음');
+      return new Response(`{"b":${JSON.stringify(b)},"n":${JSON.stringify(row.n || '')},"updated":${row.updated},"pins":${row.v}}`, { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
+    }
+    if (m === 'PUT') {
+      const raw = await req.text();
+      if (raw.length > 700000) throw fail(413, '보드가 너무 큼 (핀 1000장까지)');
+      let d; try { d = JSON.parse(raw); } catch { throw fail(400, '요청 형식이 이상함'); }
+      const pins = (Array.isArray(d.pins) ? d.pins : []).slice(0, 1000).filter(x => x && typeof x.i === 'string' && x.i.length <= 300)
+        .map(x => ({ i: x.i, l: String(x.l || '').slice(0, 200), t: String(x.t || '').slice(0, 120) }));
+      if (!pins.length) throw fail(400, '저장할 핀이 없음');
+      const have = await env.DB.prepare('SELECT COUNT(*) n FROM boards WHERE sub=? AND b<>?').bind(sub, b).first();
+      if (have.n >= 200) throw fail(429, '보드가 너무 많음 (계정당 200개)');
+      const now = Date.now();
+      await env.DB.prepare('INSERT OR REPLACE INTO boards(sub,b,n,v,cnt,updated) VALUES(?,?,?,?,?,?)')
+        .bind(sub, b, String(d.n || bs[1]).slice(0, 80), JSON.stringify(pins), pins.length, now).run();
+      return json({ ok: true, cnt: pins.length, updated: now });
+    }
+    if (m === 'DELETE') {
+      await env.DB.prepare('DELETE FROM boards WHERE sub=? AND b=?').bind(sub, b).run();
+      return json({ ok: true });
+    }
+  }
+
   if (p === '/me' && m === 'GET') {
     const me = await env.DB.prepare('SELECT email,name,picture FROM users WHERE sub=?').bind(sub).first();
     const st = await env.DB.prepare('SELECT COUNT(*) n, COALESCE(SUM(size),0) used FROM items WHERE sub=?').bind(sub).first();
@@ -368,6 +404,10 @@ async function codesTable(env) { if (CODES_OK) return;
 let SHARES_OK = false;
 async function sharesTable(env) { if (SHARES_OK) return;
   await env.DB.prepare('CREATE TABLE IF NOT EXISTS shares (id TEXT PRIMARY KEY, sub TEXT NOT NULL, v TEXT NOT NULL, exp INTEGER NOT NULL)').run(); SHARES_OK = true; }
+
+let BOARDS_OK = false;
+async function boardsTable(env) { if (BOARDS_OK) return;
+  await env.DB.prepare('CREATE TABLE IF NOT EXISTS boards (sub TEXT NOT NULL, b TEXT NOT NULL, n TEXT, v TEXT NOT NULL, cnt INTEGER NOT NULL, updated INTEGER NOT NULL, PRIMARY KEY (sub, b))').run(); BOARDS_OK = true; }
 
 // ---------- small utils
 async function body(req) { try { return await req.json(); } catch { throw fail(400, '요청 형식이 이상함'); } }

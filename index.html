@@ -1646,7 +1646,7 @@ function pinImport(o){
   const n=String(o.n||u.split('/')[1]).slice(0,80),f=S.f.pin,b=f.boards.find(v=>v.u===u);
   PINS[u]={n,t:Date.now(),pins};pinSave();delete pinBuf[u];pins.forEach(p=>S.seen.pin.delete(pinExp(p).img));
   if(b){b.c=pins.length;b.imp=1;if(!b.n)b.n=n;f.boards=[...f.boards]}else f.boards=[...f.boards,{u,n,c:pins.length,imp:1}];
-  pinPaste=false;fChange();return {n:b&&b.n||n,c:pins.length,isNew:!b}}
+  pinPaste=false;fChange();pinSrvPut(u);return {n:b&&b.n||n,c:pins.length,isNew:!b}}
 function pinImportTxt(t){const o=JSON.parse(String(t||'').trim());const r=pinImport(o);toast(`${r.n} 보드 ${r.isNew?'추가':'갱신'} · 핀 ${r.c}장`,'ok');
   if(S.tab!=='pin'){const nb=document.querySelector('.tabs button[data-tab="pin"]');if(nb)nb.click()}return r}
 const pinKey=v=>{const m=String(v||'').trim().replace(/^https?:\/\//,'').replace(/^(www\.|[a-z]{2}\.)?pinterest\.[a-z.]+\//i,'').replace(/[?#].*$/,'').replace(/\.rss$/,'').split('/').filter(Boolean);
@@ -1668,12 +1668,27 @@ let PSEEN=[];try{PSEEN=JSON.parse(localStorage.getItem('cutref-pinseen')||'[]')|
 const pseen=new Set(PSEEN),pseenSave=()=>{try{localStorage.setItem('cutref-pinseen',JSON.stringify(PSEEN))}catch(e){}};
 function pseenAdd(k){if(pseen.has(k))return;PSEEN.push(k);pseen.add(k);while(PSEEN.length>3000)pseen.delete(PSEEN.shift());pseenSave()}
 const pinRssWarned=new Set();
+// my boards on the server (계정 연동): the pin list (addresses only) lives on the account, so every device draws from all of it.
+// kept in memory here (no local storage quota); PINS stays the local copy on the device that collected
+const PSRV={},PSRVL={list:null,at:0};
+const pinSrvOn=()=>{try{return !!(SP.tok&&syOn())}catch(e){return false}};
+async function pinSrvGet(u){if(PSRV[u])return PSRV[u];const {d}=await api('/boards/pins?b='+encodeURIComponent(u));return PSRV[u]={n:d.n,pins:Array.isArray(d.pins)?d.pins:[]}}
+async function pinSrvPut(u){const P=PINS[u];if(!pinSrvOn()||!P||!P.pins||!P.pins.length)return false;
+  try{const {d}=await api('/boards/pins?b='+encodeURIComponent(u),{method:'PUT',headers:{'Content-Type':'application/json'},body:J({n:P.n,pins:P.pins})});
+    PSRV[u]={n:P.n,pins:P.pins};if(PSRVL.list){PSRVL.list=PSRVL.list.filter(x=>x.b!==u);PSRVL.list.push({b:u,n:P.n,cnt:d.cnt,updated:d.updated})}return true}catch(e){return false}}
+async function pinSrvList(force){if(!pinSrvOn())return null;if(!force&&PSRVL.list&&Date.now()-PSRVL.at<300e3)return PSRVL.list;
+  try{const {d}=await api('/boards');PSRVL.list=Array.isArray(d)?d:[];PSRVL.at=Date.now()}catch(e){PSRVL.list=null}return PSRVL.list}
+// boards collected on this device but not (fully) on the account yet → upload once
+async function pinSrvSyncUp(){const L=await pinSrvList(true);if(!L)return;let n=0;
+  for(const u in PINS){const P=PINS[u];if(!P||!P.pins||!P.pins.length)continue;const x=L.find(v=>v.b===u);if(!x||x.cnt<P.pins.length||x.updated<(P.t||0))if(await pinSrvPut(u))n++}
+  if(n)toast(`보드 ${n}개 핀 목록을 계정에 저장 · 다른 기기에서도 전체 사용`,'ok');if(curPop==='flt'&&S.tab==='pin')renderFlt()}
 async function pinRandom(){const f=S.f.pin;if(!f.boards.length)throw new Error('보드 버튼에서 핀터레스트 보드를 추가하거나 수집하면 시작');
   const pick=f.sel.length?f.boards.filter(b=>f.sel.includes(b.u)):f.boards;let lastE=null;const all=[];
   for(const b of pick){let c;const P=PINS[b.u];
-    if(P&&P.pins&&P.pins.length)c={name:P.n,items:P.pins.map(pinExp)};else{try{c=await pinLoad(b.u)}catch(e){lastE=e;continue}
-      // a board collected on another device: its pins never reached this one, so only the RSS (latest ~25 pins) is left → the grid keeps showing the same few
-      if(b.imp&&!pinRssWarned.has(b.u)){pinRssWarned.add(b.u);toast(`"${b.n||b.u}" 수집한 핀이 이 기기에 없음 · 최근 ${c.items.length}장만 반복됨 → 보드 창에서 다시 수집하거나 공유 링크로 옮기기`,'err')}}
+    let sv=null;if(!(P&&P.pins&&P.pins.length)&&b.imp&&pinSrvOn()){try{sv=await pinSrvGet(b.u)}catch(e){}} // collected elsewhere: take the full list from my account
+    if(P&&P.pins&&P.pins.length)c={name:P.n,items:P.pins.map(pinExp)};else if(sv&&sv.pins.length)c={name:sv.n||b.n,items:sv.pins.map(pinExp)};else{try{c=await pinLoad(b.u)}catch(e){lastE=e;continue}
+      // a board collected on another device and not on the account: only the RSS (latest ~25 pins) is left → the grid keeps showing the same few
+      if(b.imp&&!pinRssWarned.has(b.u)){pinRssWarned.add(b.u);toast(`"${b.n||b.u}" 수집한 핀이 이 기기에 없음 · 최근 ${c.items.length}장만 반복됨 → ${pinSrvOn()?'수집한 기기에서 사이트를 한 번 열면 계정에 저장됨':'두 기기 모두 계정 연동(로그인)하면 전체 공유'}`,'err')}}
     c.items.forEach(i=>all.push([b,c,i]))}
   if(!all.length)throw lastE||new Error('보드에 핀이 없음');
   // every pin of the chosen boards has the same chance (a small board no longer comes up as often as a big one)
@@ -2341,11 +2356,11 @@ function renderFlt0(){const t=S.tab,b=$('#fltBody');$('#fltSum').textContent=fCo
   }else if(t==='game'){const f=S.f.game,row=(l,h)=>`<div class="fx-row top"><span class="fx-l">${l}</span><div><div class="gr tall">${h}</div></div></div>`;
     b.innerHTML=row('게임',opts(GAMES.map(g=>[g[0],g[1]]),v=>f.games.includes(v),'data-game'))+row('종류',opts(GKINDS,v=>(f.kind||'')===v,'data-gkind'))
       +`<div class="ft"><span class="wk-msg">이미지 출처 · 각 게임 팬 위키</span><a id="fReset">초기화</a></div>`;
-  }else if(t==='pin'){const f=S.f.pin;
+  }else if(t==='pin'){const f=S.f.pin;if(pinSrvOn()&&!PSRVL.list&&!PSRVL.ld){PSRVL.ld=1;pinSrvList().then(()=>{PSRVL.ld=0;if(curPop==='flt'&&S.tab==='pin')renderFlt()})}
     const menu=b=>pinMenu!==b.u?'':`<div class="pbm" data-pbm="1"><button type="button" data-pbact="share" data-u="${esc(b.u)}">${PHI('link')}공유 링크 복사</button>`
         +(PINS[b.u]?`<button type="button" data-pbact="open" data-u="${esc(b.u)}">${PHI('open')}핀터레스트에서 다시 수집</button>`:`<button type="button" data-pbact="re" data-u="${esc(b.u)}">${PHI('re')}다시 불러오기</button>`)
         +`<hr><button type="button" class="dg" data-pbact="del" data-u="${esc(b.u)}">${PHI('trash')}보드 삭제…</button></div>`;
-    const chips=f.boards.length?'<div class="pbl">'+f.boards.map(b=>`<div class="pbli${f.sel.includes(b.u)?' on':''}" data-pbrow="${esc(b.u)}" role="checkbox" aria-checked="${f.sel.includes(b.u)}" tabindex="0"><span class="cb"></span><span class="pbn">${esc(b.n||b.u)}</span>${PINS[b.u]?`<small>${PINS[b.u].pins.length}</small>`:b.imp?`<small class="pbw" data-tip="수집한 핀이 이 기기에 없음 · 최근 핀만 나옴">최근만</small>`:`<small>${b.c||''}</small>`}${PINS[b.u]?'<i class="pbt">전체</i>':''}<span class="sp"></span>`
+    const chips=f.boards.length?'<div class="pbl">'+f.boards.map(b=>`<div class="pbli${f.sel.includes(b.u)?' on':''}" data-pbrow="${esc(b.u)}" role="checkbox" aria-checked="${f.sel.includes(b.u)}" tabindex="0"><span class="cb"></span><span class="pbn">${esc(b.n||b.u)}</span>${PINS[b.u]?`<small>${PINS[b.u].pins.length}</small>`:(PSRVL.list||[]).some(x=>x.b===b.u)?`<small data-tip="계정에 저장된 핀">${PSRVL.list.find(x=>x.b===b.u).cnt}</small>`:b.imp&&pinSrvOn()&&!PSRVL.list?`<small>…</small>`:b.imp?`<small class="pbw" data-tip="수집한 핀이 이 기기에 없음 · 최근 핀만 나옴">최근만</small>`:`<small>${b.c||''}</small>`}${PINS[b.u]?'<i class="pbt">전체</i>':''}<span class="sp"></span>`
         +`<button type="button" class="pbi" data-pbshare="${esc(b.u)}" aria-label="${esc(b.n||b.u)} 공유 링크 복사" data-tip="공유 링크 복사">${PHI('link')}</button><button type="button" class="pbi${pinMenu===b.u?' on':''}" data-pbmenu="${esc(b.u)}" aria-label="${esc(b.n||b.u)} 메뉴">${PHI('dots')}</button>${menu(b)}</div>`).join('')+'</div>':'<span class="wk-msg">아직 추가한 보드가 없음</span>';
     b.innerHTML=`<div class="fx-row top"><span class="fx-l">보드</span><div>${chips}</div></div>`
       +`<div class="fx-row top"><span class="fx-l">추가</span><div><form class="pbadd" id="pbAdd" autocomplete="off"><input type="text" id="pbIn" placeholder="pinterest.com/아이디/보드이름" aria-label="핀터레스트 보드 주소"><button type="submit">${PHI('plus')}추가</button></form><span class="wk-msg pbhint">공개 보드만 · 최근 핀 약 25개 · 자동 갱신</span></div></div>`
@@ -2424,7 +2439,8 @@ $('#fltPop').addEventListener('click',e=>{const tb=e.target.closest('[data-ftab]
   else if(o.dataset.score!==undefined)f.score=+o.dataset.score;
   else if(o.dataset.rating!==undefined){S.sbRating=o.dataset.rating}
   fChange()});
-function pinDel(u){const f=S.f.pin,b=f.boards.find(v=>v.u===u);f.boards=f.boards.filter(v=>v.u!==u);f.sel=f.sel.filter(v=>v!==u);delete pinBuf[u];if(PINS[u]){delete PINS[u];pinSave()}toast((b&&b.n||u)+' 보드 삭제');fChange()}
+function pinDel(u){if(pinSrvOn()){api('/boards/pins?b='+encodeURIComponent(u),{method:'DELETE'}).catch(()=>{});delete PSRV[u];if(PSRVL.list)PSRVL.list=PSRVL.list.filter(x=>x.b!==u)}
+  const f=S.f.pin,b=f.boards.find(v=>v.u===u);f.boards=f.boards.filter(v=>v.u!==u);f.sel=f.sel.filter(v=>v!==u);delete pinBuf[u];if(PINS[u]){delete PINS[u];pinSave()}toast((b&&b.n||u)+' 보드 삭제');fChange()}
 const pinSite=()=>location.origin+location.pathname;
 async function pinShare(u,anchor){const f=S.f.pin,b=f.boards.find(v=>v.u===u)||{u},P=PINS[u],n=b.n||(P&&P.n)||u;
   const make=async()=>{if(!P)return pinSite()+'#pinshare=@'+u.split('/').map(encodeURIComponent).join('/');
@@ -3286,7 +3302,7 @@ document.addEventListener('keydown',e=>{
 // ---------- 구글 로그인 · 기기 연동 (Worker: /auth · /docs · /upload · /img)
 // 연습 기록 · 링크 · 보관함 · 설정을 내 계정 서버에 두고 기기끼리 맞춤. 업로드한 이미지는 R2 창고에.
 var SYNC={url:'https://cutref-archive.masoduregi.workers.dev',cid:'737432106953-u902ff3pnj2qkd0orpbj2fknk3893q3i.apps.googleusercontent.com'}; // ← Worker 주소, 구글 OAuth 웹 클라이언트 ID
-const SYK='cutref-sync',SETK=['cutref2','cutref-keys','cutref-tabs','cutref-pins'],DOCS=['log','links','fav','set'];
+const SYK='cutref-sync',SETK=['cutref2','cutref-keys','cutref-tabs'],DOCS=['log','links','fav','set'];
 var SP={tok:'',me:null,ver:{},base:{},h:{},last:0,setJ:'',setMt:0};
 try{Object.assign(SP,JSON.parse(localStorage.getItem(SYK)||'{}'))}catch(e){}
 const SY={busy:false,again:false,timer:0,dirty:new Set(),boot:true};
@@ -3359,6 +3375,7 @@ async function syPush(k,v,base){for(let i=0;i<4;i++){
     if(st!==409){SP.ver[k]=d.ver;return v}
     const m=merge(k,v,d.v);if(J(m)!==J(v))await DOC[k].put(m);v=m;base=d.ver} // another device saved first: fold theirs in, try again
   throw new Error('다른 기기와 동시에 저장됨 · 잠시 후 다시')}
+setTimeout(()=>{if(pinSrvOn())pinSrvSyncUp()},6000); // boot: boards collected on this device → account
 async function syRun(){if(!SP.tok||!syOn())return;if(SY.busy){SY.again=true;return}
   SY.busy=true;const boot=SY.boot;SY.boot=false;clearTimeout(SY.timer);syUI('busy');let reload=false;
   try{const {d}=await api('/docs?have='+encodeURIComponent(J(SP.ver)));const map={};for(const x of d.docs||[])map[x.k]=x;
@@ -3380,7 +3397,7 @@ function syDirty(k){if(!SP||!SP.tok||!SYNC||!SYNC.url||!SYNC.cid)return; // may 
   if(k==='set'){const j=J(setDoc());if(j===SP.setJ)return;SP.setJ=j;SP.setMt=Date.now();spSave()}
   SY.dirty.add(k);clearTimeout(SY.timer);SY.timer=setTimeout(syRun,2500)}
 // every save of a synced key marks its doc for the next push
-{const W={'cutref-log':'log','cutref-links':'links','cutref2':'set','cutref-keys':'set','cutref-tabs':'set','cutref-pins':'set'};
+{const W={'cutref-log':'log','cutref-links':'links','cutref2':'set','cutref-keys':'set','cutref-tabs':'set'};
   Storage.prototype.setItem=function(k,v){lsRaw.call(this,k,v);if(this===localStorage&&W[k])syDirty(W[k])}}
 // ---- login
 const gisLoad=()=>window.google&&google.accounts&&google.accounts.id?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');
@@ -3394,7 +3411,7 @@ const syMsg=(t,err)=>{const m=$('#syMsg');if(!m)return;m.textContent=t||'';m.cla
 async function syLogin(cred){syMsg('구글 확인 완료 · 연동 서버에 로그인 중…');try{if(!cred)throw new Error('구글에서 로그인 정보를 못 받음');const {d}=await api('/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:J({credential:cred})});
     await syGotToken(d)}
   catch(e){console.error('[cutref sync] login',e);syMsg('로그인 실패 · '+e.message,true);toast('로그인 실패 · '+e.message,'err')}}
-async function syGotToken(d){Object.assign(SP,{tok:d.token,me:{email:d.email,name:d.name,picture:d.picture||''},ver:{},base:{},h:{}});syMe();spSave();syUI();syMsg('');toast(d.email+' 로그인 · 동기화 중','ok');await syRun()}
+async function syGotToken(d){setTimeout(()=>pinSrvSyncUp(),1500);Object.assign(SP,{tok:d.token,me:{email:d.email,name:d.name,picture:d.picture||''},ver:{},base:{},h:{}});syMe();spSave();syUI();syMsg('');toast(d.email+' 로그인 · 동기화 중','ok');await syRun()}
 // profile photo (link-code logins and older sessions don't carry it, so ask /me once)
 async function syMe(){if(!SP.tok||(SP.me&&SP.me.pk))return;try{const {d}=await api('/me');SP.me={...(SP.me||{}),email:d.email||SP.me&&SP.me.email,name:d.name||'',picture:d.picture||'',pk:1};spSave();syUI()}catch(e){}}
 function syLogout(expired){Object.assign(SP,{tok:'',me:null,ver:{},base:{},h:{},last:0});spSave();SY.dirty.clear();clearTimeout(SY.timer);syUI();

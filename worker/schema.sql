@@ -49,3 +49,5 @@ CREATE TABLE IF NOT EXISTS docs (
 CREATE TABLE IF NOT EXISTS codes (code TEXT PRIMARY KEY, sub TEXT NOT NULL, exp INTEGER NOT NULL);
 -- 보드 공유 링크 (30일) · 서버가 처음 쓸 때 스스로 만듦
 CREATE TABLE IF NOT EXISTS shares (id TEXT PRIMARY KEY, sub TEXT NOT NULL, v TEXT NOT NULL, exp INTEGER NOT NULL);
+-- 내 보드 핀 목록 (보드 탭 · 이미지 주소만) · 서버가 처음 쓸 때 스스로 만듦
+CREATE TABLE IF NOT EXISTS boards (sub TEXT NOT NULL, b TEXT NOT NULL, n TEXT, v TEXT NOT NULL, cnt INTEGER NOT NULL, updated INTEGER NOT NULL, PRIMARY KEY (sub, b));
