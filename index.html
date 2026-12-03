@@ -1236,6 +1236,10 @@ body[data-tab=pin] :is(#fltPop,#frow){--yel:var(--pink)} /* 보드 tab: the boar
 #stage{margin-top:calc(-1 * var(--fh,0px));padding-top:var(--fh,0px)}
 #c3d,#pick{top:var(--fh,0px)}
 #stTop{top:calc(var(--fh,0px) + 10px)}
+/* the other things pinned to the stage's top also start below the overlaid toolbar (측정 툴바·결과창, 모래시계 = middle of the visible part) */
+#mBar,#mRes{top:calc(var(--fh,0px) + 10px)}#hg{top:calc(50% + var(--fh,0px) / 2)}
+body.zen #mBar,body.zen #mRes{top:10px}body.zen #hg{top:50%}
+@media (max-width:700px){#mRes{top:auto}}
 body.zen #stage{margin-top:10px;padding-top:0}
 body.zen #c3d,body.zen #pick{top:0}
 
