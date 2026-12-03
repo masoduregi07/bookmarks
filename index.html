@@ -1157,8 +1157,8 @@ body.tbwide[data-tb="1"] #tmr{display:flex!important}
 #fltPop .pbadd{gap:4px!important}
 #fltPop .pbadd{align-items:center;height:26px;margin:0}#fltPop #pbIn{margin:0!important}
 body[data-tab=pin] :is(#fltPop,#frow){--yel:var(--pink)} /* 보드 tab: the board window and its row wear the tab's pink */
-#fltPop .pbl{display:grid;grid-template-columns:minmax(0,1fr)}
-#fltPop .pbli{position:relative;display:flex;align-items:center;gap:6px;padding:2px 2px 2px 6px;border-top:1px dotted #c9c7bf;font-size:12px;line-height:18px;cursor:pointer}
+#fltPop .pbl{display:grid;grid-template-columns:minmax(0,1fr);margin-left:-4px}
+#fltPop .pbli{position:relative;display:flex;align-items:center;gap:6px;padding:2px 2px 2px 4px;border-top:1px dotted #c9c7bf;font-size:12px;line-height:18px;cursor:pointer}
 #fltPop .pbli:first-child{border-top:none}#fltPop .pbli.on{background:#efeee9}
 @media (hover:hover){#fltPop .pbli:hover{background:#f4f3ef}#fltPop .pbli.on:hover{background:#e9e8e2}}
 #fltPop .pbli .cb{flex:none;width:8px;height:8px;border:2px solid var(--ink);background:#fff}#fltPop .pbli.on .cb{background:var(--ink)}
@@ -1175,6 +1175,7 @@ body[data-tab=pin] :is(#fltPop,#frow){--yel:var(--pink)} /* 보드 tab: the boar
 #fltPop .pbt{font-style:normal;font-size:9px;line-height:1;padding:1px 2px;border:1px solid currentColor;opacity:.75}
 #fltPop .pbbm-r{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 #fltPop .pbbm{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 8px 0 7px;border:none;background:var(--yel);box-shadow:1px 1px 0 rgba(61,59,55,.18);color:#3d3b37;font-size:11px;font-weight:400;text-decoration:none;cursor:grab;-webkit-touch-callout:default}
+#fltPop .fl .pbsv{display:flex;flex-wrap:wrap;align-items:center;column-gap:10px;row-gap:2px;line-height:16px}#fltPop .pbsv a{font-size:11px;white-space:nowrap;color:var(--ink)}
 #fltPop .pbta{display:flex;flex-direction:column;gap:6px;margin-top:6px}
 #fltPop .pbta textarea{width:100%;box-sizing:border-box;height:64px;resize:vertical;font:inherit;font-size:11px;border:2px solid var(--ink);background:#fff;padding:4px 6px}
 #fltPop .pbta button{align-self:flex-end}
@@ -2385,7 +2386,7 @@ function renderFlt0(){const t=S.tab,b=$('#fltBody');$('#fltSum').textContent=fCo
       +`<div class="fx-row top"><span class="fx-l">수집</span><div><div class="pbbm-r"><a class="pbbm" id="pbBm" href="${esc(pinBM())}" draggable="true" title="즐겨찾기 막대로 끌어다 놓기">${PHI('bm')}핀터레스트 보드 수집</a><button type="button" id="pbPaste">${PHI('paste')}붙여넣기</button></div>`
       +(pinPaste?`<div class="pbta"><textarea id="pbTa" placeholder="수집 상자에서 [복사]한 내용 · 또는 공유 링크" aria-label="핀 수집 데이터"></textarea><button type="button" id="pbTaGo">가져오기</button></div>`:'')
       +`<span class="wk-msg pbhint">① 위 버튼을 즐겨찾기 막대로 끌어다 놓기<br>② 보드에서 그 즐겨찾기 누르면 끝까지 자동 수집<br>③ [cutref로 보내기] 누르면 여기로 들어옴</span></div></div>`
-      +`<div class="fx-row"><span class="fx-l">계정</span><div><span class="wk-msg pbhint" id="pbSrv">${!pinSrvOn()?'로그인 안 됨 · 이 기기에서 수집한 핀만 사용':PSRVL.list?`보드 ${PSRVL.list.length}개 저장됨 (이 계정)`:PSRVL.err?esc(PSRVL.err):'확인 중…'}</span>${pinSrvOn()&&(Object.keys(PINS).length||f.boards.some(b=>b.imp&&!PINS[b.u]&&!(PSRVL.list||[]).some(x=>x.b===b.u)))?' <a id="pbUp">계정에 지금 올리기</a>':''}</div></div>`
+      +`<div class="fx-row"><span class="fx-l">계정</span><div class="pbsv"><span class="wk-msg" id="pbSrv">${!pinSrvOn()?'로그인 안 됨 · 이 기기에서 수집한 핀만 사용':PSRVL.list?`보드 ${PSRVL.list.length}개 저장됨 (이 계정)`:PSRVL.err?esc(PSRVL.err):'확인 중…'}</span>${pinSrvOn()&&(Object.keys(PINS).length||f.boards.some(b=>b.imp&&!PINS[b.u]&&!(PSRVL.list||[]).some(x=>x.b===b.u)))?'<a id="pbUp">계정에 지금 올리기</a>':''}</div></div>`
       +`<div class="ft"><span class="wk-msg">선택 없음 = 모든 보드에서 랜덤 · "전체" = 수집한 보드</span><a id="fReset">초기화</a></div>`;
   }else if(t==='photo'){const f=S.f.photo,row=(l,h)=>`<div class="fx-row top"><span class="fx-l">${l}</span><div><div class="gr tall">${h}</div></div></div>`;
     const src=['us','px'].map(k=>PSVC[k].key()?`<span class="o${(f.off||[]).includes(k)?'':' on'}" data-psrc="${k}"><i class="dot"></i>${PSVC[k].n}</span>`:`<span class="o add" data-pwz="${k}">+ ${PSVC[k].n} 연결</span>`).join('');
