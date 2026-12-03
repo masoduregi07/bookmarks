@@ -1441,6 +1441,7 @@ const FDEF=()=>({film:{genre:[],year:[],country:[],ratio:[],ex:{genre:[],year:[]
 S.f=FDEF();S.legacyAnim=false;const D3PARTS_ID=['hand','foot','head'];
 try{const p=JSON.parse(localStorage.getItem('cutref2')||'{}');
   if(p.f){const d=FDEF();S.f={film:{...d.film,...p.f.film,ex:{...d.film.ex,...((p.f.film||{}).ex||{})}},anim:{...S.f.anim,...p.f.anim},fig:{...S.f.fig,...(p.f.fig||{})},'3d':{...S.f['3d'],...(p.f['3d']||{})},game:{...S.f.game,...(p.f.game||{})},photo:{...S.f.photo,...(p.f.photo||{})},pin:{...S.f.pin,...(p.f.pin||{})}}}else{if(p.tags)S.f.anim.tags=p.tags;if(p.onlyAnim)S.legacyAnim=true}}catch(e){}
+if(S.f.anim&&!['','settei'].includes(S.f.anim.mat||''))S.f.anim.mat=''; // 없앤 자료(화면 캡처) 저장값 정리
 for(const k of['src','dbTag','dbEx'])delete S.f.fig[k];delete S.f['3d'].wire;
 {const f=S.f['3d'];f.parts=[f.parts.find(x=>D3PARTS_ID.includes(x))||'hand'];f.partsEx=[];f.pose='';f.range='wide';f.rim=false}
 for(const t of['film','anim','fig','3d','game','photo','pin'])if(!S.grid[t]){S.grid[t]='thirds';S.gridOn[t]=false}
