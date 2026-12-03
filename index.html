@@ -1237,6 +1237,7 @@ body[data-tab=pin] :is(#fltPop,#frow){--yel:var(--pink)} /* 보드 tab: the boar
 /* 툴바를 무대 위쪽에 겹쳐 한 창으로: 무대가 툴바 밑까지 올라가고, 내용은 툴바 아래부터 배치 */
 #app{row-gap:0}
 .top footer{position:relative;z-index:6;box-shadow:none!important;border-bottom-color:var(--tx3)!important;background:color-mix(in srgb,var(--panel) 92%,transparent)}
+.top footer::after{content:"";position:absolute;left:-2px;right:-2px;bottom:-2px;height:2px;pointer-events:none;background:linear-gradient(90deg,var(--ink) 2px,transparent 2px calc(100% - 2px),var(--ink) calc(100% - 2px))} /* gray bottom line stops at the dark side lines: no mitered gray corner */
 .top header .tabs{z-index:7}
 #stage{margin-top:calc(-1 * var(--fh,0px));padding-top:var(--fh,0px)}
 #c3d,#pick{top:var(--fh,0px)}
