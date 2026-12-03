@@ -1766,14 +1766,11 @@ async function dbList(w){const data=await dbJSON(DB+'posts.json?limit=100&random
   const nm=s=>(s||'').split(' ').filter(Boolean).slice(0,2).map(x=>x.replace(/_/g,' ')).join(', ');
   return (Array.isArray(data)?data:[]).filter(p=>p&&p.rating==='g'&&(p.file_url||p.large_file_url)&&/^(jpe?g|png|webp)$/i.test(p.file_ext||'')&&!capBad.test(p.tag_string||''))
     .map(p=>({id:'db'+p.id,url:p.file_url||p.large_file_url,thumb:p.large_file_url||p.file_url,title:[nm(p.tag_string_copyright),nm(p.tag_string_character)].filter(Boolean).join(' · '),link:DB+'posts/'+p.id,src:'DANBOORU'}))}
-// 목록은 받아져도 이미지가 막히는 곳이 있음(핫링크 차단): 첫 장을 실제로 띄워 보고, 직접 안 되면 프록시로 한 번 더 → 둘 다 안 되면 다른 사이트로
-const capImgOK=p=>new Promise(ok=>{const tryU=(u,next)=>{const im=new Image(),t=setTimeout(()=>{im.src='';next()},9000);im.referrerPolicy='no-referrer';im.onload=()=>{clearTimeout(t);ok(true)};im.onerror=()=>{clearTimeout(t);next()};im.src=u};
-  tryU(p.url,()=>S.proxy?tryU(P(p.url),()=>ok(false)):ok(false))});
 async function dbRandom(){const a=S.f.anim,w=(a.works||[]).length?a.works[Math.floor(Math.random()*a.works.length)]:'';
   let list=dbBuf.q===w?dbBuf.list.filter(p=>!S.seen.anim.has(p.id)):[];
   if(!list.length){let e1=null;
-    if(Date.now()-dbDown>10*60e3){try{list=await dbList(w);if(list.length&&!await capImgOK(list[0])){list=[];throw new Error('Danbooru 이미지 차단')}}catch(e){e1=e;dbDown=Date.now()}} // Danbooru 막히면 10분 동안 Safebooru로
-    if(!list.length){try{list=await sfList(w);if(list.length&&!await capImgOK(list[0]))throw new Error('Safebooru 이미지 차단')}catch(e){throw new Error('화면 캡처 불러오기 실패 · '+(e1?e1.message+' · ':'')+e.message)}}
+    if(Date.now()-dbDown>10*60e3){try{list=await dbList(w)}catch(e){e1=e;dbDown=Date.now()}} // Danbooru 막히면 10분 동안 Safebooru로
+    if(!list.length){try{list=await sfList(w)}catch(e){throw new Error('화면 캡처 불러오기 실패 · '+(e1?e1.message+' · ':'')+e.message)}}
     list=list.filter(p=>!S.seen.anim.has(p.id))}
   if(!list.length){dbBuf.q='';throw new Error(w?'이 작품의 화면 캡처가 없음 · 작품 태그 확인':'화면 캡처가 없음 · 잠시 후 다시')}
   const p=list[0];dbBuf.q=w;dbBuf.list=list.slice(1);
