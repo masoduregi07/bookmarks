@@ -1312,6 +1312,12 @@ body.tb1[data-tbc="3"] .top footer{column-gap:4px!important}
 
 body.draw #stage,body.draw #stage *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}
 body.draw #stage{touch-action:none}
+
+/* measure · draw bars: every box one height (28) on every device — seg cells 24 + 2px borders, chips 28, icon chips square */
+:is(#mBar,#dBar) .mseg button{height:24px!important;min-height:0!important}
+:is(#mBar,#dBar) .chip{height:28px!important;min-height:0!important}
+:is(#mBar,#dBar) .chip.ib{width:28px!important;padding:0!important}
+#dBar .dcol button{width:24px!important;padding:0!important;justify-content:center}#dBar .dcol button+button{width:26px!important}
 </style>
 </head>
 <body>
