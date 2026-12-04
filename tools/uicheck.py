@@ -43,9 +43,9 @@ async def main():
   async with async_playwright() as p:
     for bn,br in (('chromium',p.chromium),('webkit',p.webkit)):
       b=await br.launch()
-      for vn,vp in (('desktop',{'width':1440,'height':900}),('ipad',{'width':1194,'height':834})):
-        for sn,s in SCENES:
-          ctx=await b.new_context(viewport=vp,device_scale_factor=2,has_touch=vn=='ipad');pg=await ctx.new_page()
+      for vn,vp in (('desktop',{'width':1440,'height':900}),('ipad',{'width':1194,'height':834}),('ipad-p',{'width':834,'height':1194}),('narrow',{'width':600,'height':900})):
+        for sn,s in (SCENES if vn in ('desktop','ipad') else [x for x in SCENES if x[0] in ('main','draw','filter:pin','grid')]):
+          ctx=await b.new_context(viewport=vp,device_scale_factor=2,has_touch=vn.startswith('ipad'));pg=await ctx.new_page()
           await pg.route(lambda u:not (u.startswith('file:') or 'cdn.jsdelivr.net' in u),lambda r:r.abort())  # 글꼴(Galmuri)은 받아야 실제와 같음
           await pg.goto(URL);await pg.evaluate('document.fonts.ready');await pg.wait_for_timeout(1200);await scene(pg,s)
           shot='/tmp/_uicheck.png';await pg.screenshot(path=shot)

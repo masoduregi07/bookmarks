@@ -1257,6 +1257,46 @@ body.zen #c3d,body.zen #pick{top:0}
 .top header .ibar button.ic::after{opacity:0!important;left:-3px;right:-3px;top:0;bottom:5px;height:auto;background:#d6d3cb;box-shadow:inset 2px 2px 0 rgba(0,0,0,.14);z-index:-1;transition:none}
 .top header .ibar button.ic.on::after{opacity:1!important}
 .top header .ibar button.ic.on svg,.top header .ibar button.ic.on .lb{transform:translateY(-1px)!important}
+
+/* ---------- one-row toolbar (body.tb1): set by script when the full toolbar would wrap. data-tbc = how compact: 0 labels · 1 short labels · 2 icons
+   timer buttons fold into the 05:00 button (opens the same mini window as the minimal toolbar) */
+#tmrBtn,#gBtn .gi{display:none}
+body.tb1 .top footer{flex-wrap:nowrap!important;column-gap:6px!important}
+body.tb1 .rbr{display:none!important}
+body.tb1 .rbr+.dv{display:flex!important}
+body.tb1 .top footer>#tmr,body.tb1 #gMini{display:none!important}
+body.tb1 #tmrBtn{display:inline-flex;align-items:center;gap:5px;margin-left:auto;padding:0 7px;flex:none;order:99!important;font-variant-numeric:tabular-nums}
+body.tb1:not([data-tbc="0"]) #gTone>label{display:none}
+#tmrBtn svg{width:13px;height:13px;fill:currentColor;flex:none}
+body.tb1 #tmrBtn.on{background:var(--ink);color:#fff;box-shadow:none}
+body.tb1 #tmrBtn.run{background:var(--yel)}
+body.tb1 #tbDrawer{display:block!important;position:absolute;left:auto;right:6px;top:calc(100% + 4px);z-index:40;min-width:200px;max-width:calc(100vw - 32px);
+  background:var(--panel);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--shd);animation:tbdIn .12s steps(3,end)}
+body.tb1 #tbDrawer.hidden{display:none!important}
+body.tb1 #tbDrawer .hd{display:flex;align-items:center;height:28px;padding:0 3px 0 10px;border-bottom:2px solid var(--ink);background:var(--yel);font-size:12px}
+body.tb1 #tbDrawer .hd b{margin-right:auto}
+body.tb1 #tbDrawer #tbdX{width:22px;height:20px;min-height:0;padding:0;border:none;box-shadow:none;background:none}
+body.tb1 #tbDrawer #tbdX svg{width:16px;height:16px;fill:var(--ink);shape-rendering:crispEdges}
+body.tb1 #tbDrawer .bd{padding:8px}
+body.tb1 #tbDrawer .bd>.grp{display:flex!important;flex-wrap:wrap;gap:6px;align-items:center;margin:0!important;order:0!important}
+body.tb1 #tbDrawer .bd>.grp>label:first-child{display:none}
+body.tb1 #tbDrawer.out{animation:tbdOut .12s steps(3,end) forwards!important;pointer-events:none}
+body.tb1:not([data-tbc="0"]) .lx{display:none}
+body.tb1:not([data-tbc="0"]) #tone .tt{display:none}body.tb1:not([data-tbc="0"]) #tone button .ti{display:block}
+body.tb1:not([data-tbc="0"]) #flip .ft{display:none}
+/* every box on the row: one height (--tbh = the row's button height, read by the script) · icon-only boxes are square · seg cells inner = icon box inner */
+body.tb1 #tmrBtn{height:var(--tbh,28px);min-height:0}
+body.tb1 #tone{height:var(--tbh,28px)}body.tb1 #tone button{height:calc(var(--tbh,28px) - 4px);min-height:0}
+body.tb1:not([data-tbc="0"]) #tone button{width:calc(var(--tbh,28px) - 4px);padding:0!important;justify-content:center}body.tb1:not([data-tbc="0"]) #tone button+button{width:calc(var(--tbh,28px) - 2px)}
+body.tb1:is([data-tbc="2"],[data-tbc="3"]) :is(#prev .bt,#saveCut span,#mBtn span,#dBtn span,#gBtn b,#gBtn .st){display:none!important}
+body.tb1:is([data-tbc="2"],[data-tbc="3"]) #gBtn .gi{display:block;width:14px;height:14px;fill:currentColor}
+body.tb1:is([data-tbc="2"],[data-tbc="3"]) #gBtn.lit .gi{fill:#2f9e5a}
+body.tb1:is([data-tbc="2"],[data-tbc="3"]) :is(#prev,#saveCut,#mBtn,#dBtn,#gBtn,#flip){width:var(--tbh,28px);min-width:0;height:var(--tbh,28px);min-height:0;padding:0!important;justify-content:center;gap:0}
+body.tb1[data-tbc="3"] .lx3,body.tb1[data-tbc="3"] #tmrBtn svg,body.tb1[data-tbc="3"] .top footer>.dv{display:none!important}
+body.tb1[data-tbc="3"] .top footer{column-gap:4px!important}
+@media (max-width:560px),(pointer:coarse){
+  body.tb1 #tmrBtn{margin-right:24px} /* the corner grip sits at the toolbar's right end */
+}
 </style>
 </head>
 <body>
@@ -1286,9 +1326,9 @@ body.zen #c3d,body.zen #pick{top:0}
 
 <footer>
   <div class="grp">
-    <button id="prev"><svg class="ar" viewBox="0 0 6 11" aria-hidden="true"><path d="M5 0h1v1h-1zM4 1h2v1h-2zM3 2h3v1h-3zM2 3h4v1h-4zM1 4h5v1h-5zM0 5h6v1h-6zM1 6h5v1h-5zM2 7h4v1h-4zM3 8h3v1h-3zM4 9h2v1h-2zM5 10h1v1h-1z"/></svg><span class="bt">이전 컷</span></button>
+    <button id="prev"><svg class="ar" viewBox="0 0 6 11" aria-hidden="true"><path d="M5 0h1v1h-1zM4 1h2v1h-2zM3 2h3v1h-3zM2 3h4v1h-4zM1 4h5v1h-5zM0 5h6v1h-6zM1 6h5v1h-5zM2 7h4v1h-4zM3 8h3v1h-3zM4 9h2v1h-2zM5 10h1v1h-1z"/></svg><span class="bt">이전<span class="lx"> 컷</span></span></button>
     <button id="saveCut" data-tip="오늘 연습에 기록" data-key="S"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M230.14,70.54,185.46,25.85a20,20,0,0,0-28.29,0L33.86,149.17A19.85,19.85,0,0,0,28,163.31V208a20,20,0,0,0,20,20H92.69a19.86,19.86,0,0,0,14.14-5.86L230.14,98.82a20,20,0,0,0,0-28.28ZM91,204H52V165l84-84,39,39ZM192,103,153,64l18.34-18.34,39,39Z"/></svg><span>기록</span></button>
-    <button id="next"><span class="bt">다음 컷</span><svg class="ar" viewBox="0 0 6 11" aria-hidden="true"><path d="M0 0h1v1H0zM0 1h2v1H0zM0 2h3v1H0zM0 3h4v1H0zM0 4h5v1H0zM0 5h6v1H0zM0 6h5v1H0zM0 7h4v1H0zM0 8h3v1H0zM0 9h2v1H0zM0 10h1v1H0z"/></svg></button>
+    <button id="next"><span class="bt">다음<span class="lx3"> 컷</span></span><svg class="ar" viewBox="0 0 6 11" aria-hidden="true"><path d="M0 0h1v1H0zM0 1h2v1H0zM0 2h3v1H0zM0 3h4v1H0zM0 4h5v1H0zM0 5h6v1H0zM0 6h5v1H0zM0 7h4v1H0zM0 8h3v1H0zM0 9h2v1H0zM0 10h1v1H0z"/></svg></button>
   </div>
   <i class="dv"></i>
   <div class="grp d3only" id="gLight"><label>라이팅</label><select id="d3Light" aria-label="라이팅"><option value="rand">랜덤</option><option value="rembr">렘브란트</option><option value="split">스플릿</option><option value="rim">역광 림</option><option value="under">아래 조명</option><option value="top">탑 라이트</option><option value="warmcool">웜 · 쿨 2점</option></select><label class="sw lsw" aria-label="라이팅 켜기 / 끄기"><input type="checkbox" id="d3LightOn"><span class="lb"><i></i><b class="t-on">ON</b><b class="t-off">OFF</b></span></label></div>
@@ -1302,7 +1342,7 @@ body.zen #c3d,body.zen #pick{top:0}
   <i class="rbr"></i>
   <i class="dv"></i>
   <div class="grp d3only" id="gPoly"><label>폴리곤</label><label class="sw lsw" aria-label="폴리곤 켜기 / 끄기"><input type="checkbox" id="d3Poly"><span class="lb"><i></i><b class="t-on">ON</b><b class="t-off">OFF</b></span></label></div>
-  <div class="grp" id="gGrid"><button id="gBtn" aria-haspopup="dialog" aria-expanded="false" aria-label="분할 설정"><i class="st"></i><b id="gName">3분할</b></button><button id="mBtn" aria-pressed="false" aria-label="측정 모드" data-tip="얼굴 비율 측정" data-key="M"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M238.15,70.54,185.46,17.86a20,20,0,0,0-28.29,0L17.85,157.17a20,20,0,0,0,0,28.29l52.69,52.68a20,20,0,0,0,28.29,0L238.15,98.83A20,20,0,0,0,238.15,70.54ZM84.68,218.34l-47-47L64,145l23.52,23.52a12,12,0,0,0,17-17L81,128l15-15,23.51,23.52a12,12,0,0,0,17-17L113,96l15-15,23.52,23.52a12,12,0,0,0,17-17L145,64l26.35-26.34,47,47Z"/></svg><span>측정</span></button><button id="dBtn" aria-pressed="false" aria-label="선 긋기" data-tip="제스처 · 구조선 긋기" data-key="P"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M208.5,192.49a10.6,10.6,0,0,0,0,15,12,12,0,0,1-17,17,34.62,34.62,0,0,1,0-49l9.37-9.37a10.63,10.63,0,0,0-15-15l-66.76,66.75a34.63,34.63,0,0,1-49-49l98.76-98.75a10.63,10.63,0,0,0-15-15L87.11,121.86a34.63,34.63,0,0,1-49-49L79.51,31.51a12,12,0,1,1,17,17L55.1,89.86a10.63,10.63,0,0,0,15,15l66.76-66.75a34.63,34.63,0,1,1,49,49L87.11,185.86a10.63,10.63,0,0,0,15,15l66.75-66.75a34.63,34.63,0,0,1,49,49Z"/></svg><span>선 긋기</span></button></div>
+  <div class="grp" id="gGrid"><button id="gBtn" aria-haspopup="dialog" aria-expanded="false" aria-label="분할 설정"><i class="st"></i><svg class="ph gi" viewBox="0 0 256 256" aria-hidden="true"><path d="M216,44H40A20,20,0,0,0,20,64V192a20,20,0,0,0,20,20H216a20,20,0,0,0,20-20V64A20,20,0,0,0,216,44ZM108,140V116h40v24Zm40,24v24H108V164ZM44,116H84v24H44Zm64-24V68h40V92Zm64,24h40v24H172Zm40-24H172V68h40ZM84,68V92H44V68ZM44,164H84v24H44Zm128,24V164h40v24Z"/></svg><b id="gName">3분할</b></button><button id="mBtn" aria-pressed="false" aria-label="측정 모드" data-tip="얼굴 비율 측정" data-key="M"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M238.15,70.54,185.46,17.86a20,20,0,0,0-28.29,0L17.85,157.17a20,20,0,0,0,0,28.29l52.69,52.68a20,20,0,0,0,28.29,0L238.15,98.83A20,20,0,0,0,238.15,70.54ZM84.68,218.34l-47-47L64,145l23.52,23.52a12,12,0,0,0,17-17L81,128l15-15,23.51,23.52a12,12,0,0,0,17-17L113,96l15-15,23.52,23.52a12,12,0,0,0,17-17L145,64l26.35-26.34,47,47Z"/></svg><span>측정</span></button><button id="dBtn" aria-pressed="false" aria-label="선 긋기" data-tip="제스처 · 구조선 긋기" data-key="P"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M208.5,192.49a10.6,10.6,0,0,0,0,15,12,12,0,0,1-17,17,34.62,34.62,0,0,1,0-49l9.37-9.37a10.63,10.63,0,0,0-15-15l-66.76,66.75a34.63,34.63,0,0,1-49-49l98.76-98.75a10.63,10.63,0,0,0-15-15L87.11,121.86a34.63,34.63,0,0,1-49-49L79.51,31.51a12,12,0,1,1,17,17L55.1,89.86a10.63,10.63,0,0,0,15,15l66.76-66.75a34.63,34.63,0,1,1,49,49L87.11,185.86a10.63,10.63,0,0,0,15,15l66.75-66.75a34.63,34.63,0,0,1,49,49Z"/></svg><span>선<span class="lx"> 긋기</span></span></button></div>
   <i class="dv"></i>
   <div class="grp" id="tmr"><label>타이머</label>
     <input type="text" id="tIn" value="05:00" data-tip="시간 입력 · 예: 5, 1:30, 90s" autocomplete="off">
@@ -1313,6 +1353,7 @@ body.zen #c3d,body.zen #pick{top:0}
       <button id="tReset" data-tip="리셋" aria-label="리셋"><svg viewBox="-0.5 0 10 10"><path d="M1 1h2v1h-2zM8 1h1v1h-1zM1 2h2v1h-2zM7 2h2v1h-2zM1 3h2v1h-2zM6 3h3v1h-3zM1 4h2v1h-2zM5 4h4v1h-4zM1 5h2v1h-2zM5 5h4v1h-4zM1 6h2v1h-2zM6 6h3v1h-3zM1 7h2v1h-2zM7 7h2v1h-2zM1 8h2v1h-2zM8 8h1v1h-1z"/></svg></button>
     </div>
   </div>
+  <button id="tmrBtn" aria-label="타이머" data-tip="타이머 · 시간 바꾸기 · 재생"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M128,44a96,96,0,1,0,96,96A96.11,96.11,0,0,0,128,44Zm0,168a72,72,0,1,1,72-72A72.08,72.08,0,0,1,128,212ZM164.49,99.51a12,12,0,0,1,0,17l-28,28a12,12,0,0,1-17-17l28-28A12,12,0,0,1,164.49,99.51ZM92,16A12,12,0,0,1,104,4h48a12,12,0,0,1,0,24H104A12,12,0,0,1,92,16Z"/></svg><span id="tmrTxt">05:00</span></button>
   <div class="grp" id="gMini"><button id="miniMeas" class="mini" data-tip="측정" aria-label="측정 모드"><span class="ml">측정</span><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M238.15,70.54,185.46,17.86a20,20,0,0,0-28.29,0L17.85,157.17a20,20,0,0,0,0,28.29l52.69,52.68a20,20,0,0,0,28.29,0L238.15,98.83A20,20,0,0,0,238.15,70.54ZM84.68,218.34l-47-47L64,145l23.52,23.52a12,12,0,0,0,17-17L81,128l15-15,23.51,23.52a12,12,0,0,0,17-17L113,96l15-15,23.52,23.52a12,12,0,0,0,17-17L145,64l26.35-26.34,47,47Z"/></svg></button><button id="miniDraw" class="mini" data-tip="선 긋기" aria-label="선 긋기"><span class="ml">선 긋기</span><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M208.5,192.49a10.6,10.6,0,0,0,0,15,12,12,0,0,1-17,17,34.62,34.62,0,0,1,0-49l9.37-9.37a10.63,10.63,0,0,0-15-15l-66.76,66.75a34.63,34.63,0,0,1-49-49l98.76-98.75a10.63,10.63,0,0,0-15-15L87.11,121.86a34.63,34.63,0,0,1-49-49L79.51,31.51a12,12,0,1,1,17,17L55.1,89.86a10.63,10.63,0,0,0,15,15l66.76-66.75a34.63,34.63,0,1,1,49,49L87.11,185.86a10.63,10.63,0,0,0,15,15l66.75-66.75a34.63,34.63,0,0,1,49,49Z"/></svg></button><button id="miniGrid" class="mini" data-tip="분할" aria-label="분할 설정"><span class="ml">분할</span><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 0h10v1h-10zM1 1h12v1h-12zM0 2h3v1h-3zM11 2h3v1h-3zM0 3h2v1h-2zM6 3h4v1h-4zM12 3h2v1h-2zM0 4h2v1h-2zM6 4h4v1h-4zM12 4h2v1h-2zM0 5h2v1h-2zM8 5h2v1h-2zM12 5h2v1h-2zM0 6h2v1h-2zM8 6h2v1h-2zM12 6h2v1h-2zM0 7h2v1h-2zM4 7h2v1h-2zM12 7h2v1h-2zM0 8h2v1h-2zM4 8h2v1h-2zM12 8h2v1h-2zM0 9h2v1h-2zM4 9h4v1h-4zM12 9h2v1h-2zM0 10h2v1h-2zM4 10h4v1h-4zM12 10h2v1h-2zM0 11h3v1h-3zM11 11h3v1h-3zM1 12h12v1h-12zM2 13h10v1h-10z"/></svg></button><button id="miniTmr" class="mini" data-tip="타이머" aria-label="타이머 설정"><span class="ml">타이머</span><svg viewBox="0 0 14 14" aria-hidden="true"><path fill-rule="evenodd" d="M4 0h6v1h2v1h1v2h1v6h-1v2h-1v1h-2v1H4v-1H2v-1H1v-2H0V4h1V2h1V1h2zM5 2v1H3v2H2v4h1v2h2v1h4v-1h2V9h1V5h-1V3H9V2z"/><path d="M6 4h2v3h2v2H6z"/></svg></button></div>
   <div id="tbDrawer" class="tbd hidden" role="dialog"><div class="hd"><b id="tbdT"></b><button class="ic" id="tbdX" aria-label="닫기"><svg viewBox="0 0 16 16"><path d="M3 3h2v1h1v1h1v1h2V5h1V4h1V3h2v2h-1v1h-1v1H10v2h1v1h1v1h1v2h-2v-1h-1v-1H9v-1H7v1H6v1H5v1H3v-2h1v-1h1V9h1V7H5V6H4V5H3z"/></svg></button></div><div class="bd" id="tbdBody"></div></div>
 </footer>
@@ -2163,7 +2204,7 @@ function parseT(v){v=v.trim().toLowerCase();if(!v)return null;let m;
 // remaining time is derived from an end timestamp, so it stays exact when the iPad sleeps or the tab is in the background
 let tLeft=S.tDur,tInt=null,tState='idle',tEnd=0;
 const tCalc=()=>Math.max(0,Math.ceil((tEnd-Date.now())/1000));
-function tRender(){const el=$('#timerBig');$('#tIn').value=fmt(tState==='idle'?S.tDur:tLeft);
+function tRender(){const el=$('#timerBig');$('#tIn').value=fmt(tState==='idle'?S.tDur:tLeft);{const tb=$('#tmrBtn');if(tb){$('#tmrTxt').textContent=$('#tIn').value;tb.classList.toggle('run',tState==='run')}}
   el.textContent=tState==='idle'?'':fmt(tLeft);el.className='mono '+(tState==='run'?'run':tState==='pause'?'pause':'');
   {const st=$('#stTop'),rt=el.textContent?(el.offsetWidth+18)+'px':'';if(st.style.right!==rt){st.style.right=rt;fitChips()}} // chips wrap before the timer box
   $('#tmr').classList.toggle('run',tState==='run');$('#tmr').classList.toggle('pause',tState==='pause');
@@ -2695,8 +2736,24 @@ $('#wzDim').addEventListener('click',closeWiz);
     if(mq.matches){b.classList.add('tbchk');b.dataset.tb='0';ft.style.height='';if(one())b.classList.add('tbwide');b.classList.remove('tbchk');b.dataset.tb=cur}};
   chk();addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(chk,150)});
 })();
+// one-row toolbar: if the full toolbar would wrap, fold the timer into one button and shorten labels step by step until it fits one row
+(()=>{const ft=document.querySelector('.top footer'),b=document.body;let busy=false,t=null,t3=b.classList.contains('t3d');
+  const one=()=>{const fr=ft.getBoundingClientRect(),c=[...ft.querySelectorAll('button,select,input')].filter(e=>e.offsetParent&&!e.closest('#tbDrawer,#tbGrip')).map(e=>e.getBoundingClientRect());
+    if(!c.length)return true;const ys=c.map(r=>r.top+r.height/2);return Math.max(...ys)-Math.min(...ys)<12&&Math.max(...c.map(r=>r.right))<=fr.right-1};
+  const fit=()=>{const tb=b.dataset.tb,g=document.getElementById('tbGrip'),dr=document.getElementById('tbDrawer');if(busy||ft.style.height||(g&&g.classList.contains('drag'))||(dr&&!dr.classList.contains('hidden')))return;busy=true; // the open mini window holds the timer group: measuring now would read a toolbar without it
+    try{const was=b.dataset.tbc;b.classList.remove('tb1');delete b.dataset.tbc;
+      if(!(tb==='0'||tb==='1'||tb===undefined)||b.classList.contains('t3d')||one())return;
+      b.classList.add('tb1');b.dataset.tbc='0';{const n=document.getElementById('next');ft.style.setProperty('--tbh',(n?Math.round(n.getBoundingClientRect().height):28)+'px')}
+      for(const lv of ['0','1','2','3']){b.dataset.tbc=lv;if(one())return}
+      b.classList.remove('tb1');delete b.dataset.tbc}finally{busy=false}};
+  const later=()=>{clearTimeout(t);t=setTimeout(fit,120)};
+  fit();addEventListener('resize',later);if(document.fonts)document.fonts.ready.then(fit);
+  new MutationObserver(()=>{const n=b.classList.contains('t3d');if(n!==t3){t3=n;later()}}).observe(b,{attributes:true,attributeFilter:['class']});
+  new MutationObserver(later).observe(b,{attributes:true,attributeFilter:['data-tb']});
+  new MutationObserver(ms=>{if(ms.some(m=>![...m.addedNodes,...m.removedNodes].some(n=>n.id==='tmr'||n.nodeType===8)&&!(m.target.closest?m.target:m.target.parentElement)?.closest('#tmrBtn,#tmr,#tbDrawer,#tbGrip')))later()}).observe(ft,{subtree:true,childList:true,characterData:true});
+})();
 (()=>{const dr=document.getElementById('tbDrawer'),body=document.getElementById('tbdBody'),T=document.getElementById('tbdT');
-  const G={miniTmr:['tmr','타이머']};let cur=null,mark=null;
+  const G={miniTmr:['tmr','타이머'],tmrBtn:['tmr','타이머']};let cur=null,mark=null;
   let tOut=0;const home=()=>{clearTimeout(tOut);if(!mark)return;const el=body.firstElementChild;mark.parentNode.insertBefore(el,mark);mark.remove();mark=null;dr.classList.remove('out');dr.classList.add('hidden');placeToasts()};
   const close=(quick)=>{if(!cur)return;document.getElementById(cur).classList.remove('on');cur=null;
     if(quick===true){home();return}dr.classList.add('out');tOut=setTimeout(home,130)}; // slides back up, then the controls go home
@@ -2704,9 +2761,9 @@ $('#wzDim').addEventListener('click',closeWiz);
     T.textContent=G[id][1];cur=id;document.getElementById(id).classList.add('on');dr.classList.remove('hidden');dr.style.animation='none';dr.offsetWidth;dr.style.animation='';placeToasts()};
   Object.keys(G).forEach(id=>document.getElementById(id).onclick=e=>{e.stopPropagation();cur===id?close():open(id)});
   document.getElementById('tbdX').onclick=close;
-  document.addEventListener('pointerdown',e=>{if(cur&&!e.target.closest('#tbDrawer,#gMini'))close()},true);
+  document.addEventListener('pointerdown',e=>{if(cur&&!e.target.closest('#tbDrawer,#gMini,#tmrBtn'))close()},true);
   document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
-  new MutationObserver(()=>{if(document.body.dataset.tb!=='3')close(true)}).observe(document.body,{attributes:true,attributeFilter:['data-tb']});
+  new MutationObserver(()=>{const b=document.body;if(!cur)return;const ok=cur==='tmrBtn'?b.classList.contains('tb1'):b.dataset.tb==='3';if(!ok)close(true)}).observe(document.body,{attributes:true,attributeFilter:['data-tb','class']});
 })();
 // ---------- tab drag reorder (mouse drag / touch long-press)
 (()=>{const nav=document.querySelector('header .tabs');let st=null,suppress=false;
