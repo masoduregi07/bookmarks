@@ -10,7 +10,7 @@ HERE=os.path.dirname(os.path.abspath(__file__));URL='file://'+os.path.join(HERE,
 TABS=['film','anim','fig','game','3d','photo','pin']
 SEL='button,a,label,.o,.chip,.fx-l,.fx-tab,.seg>*,.pbbm,.toast'
 TOL={'webkit':2.0,'chromium':2.5}
-SCENES=[('main',None)]+[(f'filter:{t}',('flt',t)) for t in TABS]+[('grid',('click','#gBtn')),('settings',('click','#setBtn')),('links',('click','#lnkBtn')),('log',('click','#calBtn'))]
+SCENES=[('main',None)]+[(f'filter:{t}',('flt',t)) for t in TABS]+[('grid',('click','#gBtn')),('settings',('click','#setBtn')),('links',('click','#lnkBtn')),('log',('click','#calBtn')),('draw',('click','#dBtn')),('measure',('click','#mBtn'))]
 async def scene(pg,s):
   if s is None:return
   k,v=s
