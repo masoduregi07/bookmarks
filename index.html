@@ -3065,7 +3065,7 @@ const PF=(()=>{const{PI:e}=Math,t=e+1e-4,n=.5,r=[1,1];function i(e,t,n,r=e=>e){r
 // ---------- 선 긋기 (gesture / structure lines over the cut)
 // pen & mouse draw · fingers zoom/pan (fingers draw only on devices that never sent a pen event, at 100% zoom)
 // strokes live in picture coords (0..1, unflipped) so they follow zoom · pan · 좌우반전; a new cut clears them
-const DR_KEY='cutref-draw',DR_COL=['#e5484d','#3b82f6','#f5c518'],DR_SM={1:[.35,.45],2:[.6,.6],3:[.82,.72]}; // 보정 약 · 중 · 강 = [streamline, smoothing]
+const DR_KEY='cutref-draw',DR_COL=['#e5484d','#3b82f6','#f5c518'],DR_SM={1:[.5,.6],2:[.7,.72],3:[.85,.82]}; // 보정 약 · 중 · 강 = [streamline, smoothing]
 const DR={on:false,tool:'pen',col:0,size:0,sm:2,pr:true,strokes:[],hist:[],cur:null,pen:false};
 try{Object.assign(DR,JSON.parse(localStorage.getItem(DR_KEY)||'{}'),{on:false,tool:'pen',strokes:[],hist:[],cur:null})}catch(_){}
 const drSave=()=>{try{localStorage.setItem(DR_KEY,JSON.stringify({col:DR.col,size:DR.size,sm:DR.sm,pr:DR.pr,pen:DR.pen}))}catch(_){}};
@@ -3081,6 +3081,9 @@ function drSvg(s,R){const X=u=>(S.flip?1-u:u)*R.w,Y=v=>v*R.h,c=DR_COL[s.c]||DR_C
   if(s.shape==='ell'){const cx=X(s.cx),cy=Y(s.cy),rot=(S.flip?-1:1)*s.rot*180/Math.PI;return `<ellipse cx="${cx}" cy="${cy}" rx="${s.rx*R.w}" ry="${s.ry*R.w}" transform="rotate(${rot.toFixed(2)} ${cx} ${cy})" fill="none" stroke="${c}" stroke-width="${w}"/>`}
   const pts=s.p.map(p=>[X(p[0]),Y(p[1]),p[2]]);if(pts.length===1)return `<circle cx="${pts[0][0]}" cy="${pts[0][1]}" r="${w/2}" fill="${c}"/>`;
   return `<path d="${drPath(PF.getStroke(pts,drOpts(s,R)))}" fill="${c}"/>`}
+// finished stroke: a few passes of a 5-point moving average (ends kept) take out the slow wobble the live streamline lets through · 보정 약 1 · 중 2 · 강 3 passes
+function drSmooth(P,n){if(P.length<5)return P;let a=P;for(let k=0;k<(n||2);k++){const b=a.map(q=>q.slice());for(let i=2;i<a.length-2;i++)for(let j=0;j<3;j++)b[i][j]=(a[i-2][j]+a[i-1][j]*2+a[i][j]*3+a[i+1][j]*2+a[i+2][j])/9;
+    b[1]=a[1].map((v,j)=>(a[0][j]+a[1][j]*2+a[2][j])/4);b[a.length-2]=a[a.length-2].map((v,j)=>(a[a.length-3][j]+v*2+a[a.length-1][j])/4);a=b}return a}
 function dDraw(){dov.classList.toggle('hidden',!DR.on);if(!DR.on)return;const R=mRect();if(!R||!mOK()){dov.innerHTML='';return}
   Object.assign(dov.style,{left:R.l+'px',top:R.t+'px',width:R.w+'px',height:R.h+'px'});dov.setAttribute('viewBox',`0 0 ${R.w} ${R.h}`);
   dov.innerHTML=DR.strokes.concat(DR.cur&&DR.cur.p?[DR.cur]:[]).map(s=>drSvg(s,R)).join('')}
@@ -3138,7 +3141,9 @@ function drShape(s){const R=mRect();if(!R||s.p.length<6)return null;const P=s.p.
   window.addEventListener('pointermove',e=>{const s=DR.cur;if(!DR.on||!s||e.pointerId!==s.id)return;if(s.ptype!=='touch')e.stopPropagation();
     if(s.er){erase(e);return}
     if(s.shape){if(s.shape==='line'){s.b=nrm(e);dDraw()}return} // snapped line: the end follows the pen
-    const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const q of (evs.length?evs:[e])){const [u,v]=nrm(q);s.p.push([u,v,s.real?drP(q.pressure):.5])}
+    const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e],rr=dov.getBoundingClientRect(),gap=2.5; // pencil tremor: ignore samples closer than 2.5px to the last kept one · pressure eased (no bumpy edges)
+    for(const q of (evs.length?evs:[e])){const [u,v]=nrm(q),L=s.p[s.p.length-1],dx=(u-L[0])*rr.width,dy=(v-L[1])*rr.height,pr=s.real?L[2]*.7+drP(q.pressure)*.3:.5;
+      if(dx*dx+dy*dy<gap*gap){L[2]=pr;continue}s.p.push([u,v,pr])}
     clearTimeout(hold);hold=setTimeout(()=>{if(DR.cur!==s||s.shape)return;const sh=drShape(s);if(sh){s.raw=s.p;Object.assign(s,sh);dDraw()}},480);
     dDraw()},true);
   const up=e=>{if(e.pointerType==='touch')touchIds.delete(e.pointerId);const s=DR.cur;if(!DR.on||!s||e.pointerId!==s.id)return;if(s.ptype!=='touch')e.stopPropagation();clearTimeout(hold);DR.cur=null;
@@ -3146,7 +3151,7 @@ function drShape(s){const R=mRect();if(!R||s.p.length<6)return null;const P=s.p.
     if(e.type==='pointercancel'&&!s.shape){dDraw();return}
     drPush();const o={c:s.c,w:s.w,sm:s.sm,pr:s.pr,real:s.real,done:true};
     if(s.shape){DR.strokes.push({...o,p:s.raw});drPush();Object.assign(o,{shape:s.shape,a:s.a,b:s.b,cx:s.cx,cy:s.cy,rx:s.rx,ry:s.ry,rot:s.rot});delete o.done} // undo once = the raw stroke
-    else o.p=s.p;
+    else o.p=drSmooth(s.p,s.sm);
     if(s.shape){DR.strokes.pop()}
     DR.strokes.push(o);dDraw()};
   window.addEventListener('pointerup',up,true);window.addEventListener('pointercancel',up,true);
