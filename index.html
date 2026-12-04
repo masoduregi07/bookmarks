@@ -3067,12 +3067,13 @@ const DR={on:false,tool:'pen',col:0,size:0,sm:2,pr:true,strokes:[],hist:[],cur:n
 try{Object.assign(DR,JSON.parse(localStorage.getItem(DR_KEY)||'{}'),{on:false,tool:'pen',strokes:[],hist:[],cur:null})}catch(_){}
 const drSave=()=>{try{localStorage.setItem(DR_KEY,JSON.stringify({col:DR.col,size:DR.size,sm:DR.sm,pr:DR.pr,pen:DR.pen}))}catch(_){}};
 const dov=$('#dov'),dBar=$('#dBar');
-const drW=()=>DR.size?.011:.006; // line width as a share of the picture width (가늘게 · 굵게)
-function drOpts(s,R){const [sl,sm]=DR_SM[s.sm]||DR_SM[2];return {size:Math.max(1.5,s.w*R.w),thinning:s.pr?(s.real?.6:.35):0,smoothing:sm,streamline:sl,simulatePressure:s.pr&&!s.real,
+const drW=()=>{const R=mRect();return (DR.size?4.5:2.2)/Math.max(1,R?R.w:600)}; // 가늘게 2.2px · 굵게 4.5px as seen when the line is drawn (stored as a share of the picture width, so zoom scales it)
+const drP=v=>.25+.5*Math.max(0,Math.min(1,v||.5)); // pencil pressure → narrow band: a hard press is ~1.25× the base width, a light one ~0.75×
+function drOpts(s,R){const [sl,sm]=DR_SM[s.sm]||DR_SM[2];return {size:Math.max(1,s.w*R.w),thinning:s.pr?(s.real?.5:.35):0,smoothing:sm,streamline:sl,simulatePressure:s.pr&&!s.real,
   start:{taper:s.pr?Math.max(6,s.w*R.w*3):0,cap:true},end:{taper:s.pr?Math.max(6,s.w*R.w*3):0,cap:true},last:!!s.done}}
 function drPath(o){if(!o.length)return '';const a=o.map(p=>[+p[0].toFixed(1),+p[1].toFixed(1)]);let d=`M${a[0][0]},${a[0][1]}Q`;
   for(let i=0;i<a.length;i++){const p=a[i],q=a[(i+1)%a.length];d+=`${p[0]},${p[1]} ${((p[0]+q[0])/2).toFixed(1)},${((p[1]+q[1])/2).toFixed(1)} `}return d+'Z'}
-function drSvg(s,R){const X=u=>(S.flip?1-u:u)*R.w,Y=v=>v*R.h,c=DR_COL[s.c]||DR_COL[0],w=Math.max(1.5,s.w*R.w*(s.pr?.7:1)); // shapes: about the free stroke's average width
+function drSvg(s,R){const X=u=>(S.flip?1-u:u)*R.w,Y=v=>v*R.h,c=DR_COL[s.c]||DR_COL[0],w=Math.max(1,s.w*R.w); // shapes: the free stroke's base width
   if(s.shape==='line')return `<line x1="${X(s.a[0])}" y1="${Y(s.a[1])}" x2="${X(s.b[0])}" y2="${Y(s.b[1])}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
   if(s.shape==='ell'){const cx=X(s.cx),cy=Y(s.cy),rot=(S.flip?-1:1)*s.rot*180/Math.PI;return `<ellipse cx="${cx}" cy="${cy}" rx="${s.rx*R.w}" ry="${s.ry*R.w}" transform="rotate(${rot.toFixed(2)} ${cx} ${cy})" fill="none" stroke="${c}" stroke-width="${w}"/>`}
   const pts=s.p.map(p=>[X(p[0]),Y(p[1]),p[2]]);if(pts.length===1)return `<circle cx="${pts[0][0]}" cy="${pts[0][1]}" r="${w/2}" fill="${c}"/>`;
@@ -3129,12 +3130,12 @@ function drShape(s){const R=mRect();if(!R||s.p.length<6)return null;const P=s.p.
     if(!drawer(e)||!inPic(e)||DR.cur)return;
     if(e.pointerType!=='touch'){e.stopImmediatePropagation();e.preventDefault()}
     erased=false;if(DR.tool==='er'){DR.cur={er:true,id:e.pointerId,ptype:e.pointerType};erase(e)}
-    else{const [u,v]=nrm(e);DR.cur={id:e.pointerId,ptype:e.pointerType,c:DR.col,w:drW(),sm:DR.sm,pr:DR.pr,real:e.pointerType==='pen',p:[[u,v,e.pointerType==='pen'?(e.pressure||.5):.5]]};dDraw()}
+    else{const [u,v]=nrm(e);DR.cur={id:e.pointerId,ptype:e.pointerType,c:DR.col,w:drW(),sm:DR.sm,pr:DR.pr,real:e.pointerType==='pen',p:[[u,v,e.pointerType==='pen'?drP(e.pressure):.5]]};dDraw()}
     try{stage.setPointerCapture(e.pointerId)}catch(_){}},true);
   window.addEventListener('pointermove',e=>{const s=DR.cur;if(!DR.on||!s||e.pointerId!==s.id)return;if(s.ptype!=='touch')e.stopPropagation();
     if(s.er){erase(e);return}
     if(s.shape){if(s.shape==='line'){s.b=nrm(e);dDraw()}return} // snapped line: the end follows the pen
-    const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const q of (evs.length?evs:[e])){const [u,v]=nrm(q);s.p.push([u,v,s.real?(q.pressure||.5):.5])}
+    const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const q of (evs.length?evs:[e])){const [u,v]=nrm(q);s.p.push([u,v,s.real?drP(q.pressure):.5])}
     clearTimeout(hold);hold=setTimeout(()=>{if(DR.cur!==s||s.shape)return;const sh=drShape(s);if(sh){s.raw=s.p;Object.assign(s,sh);dDraw()}},480);
     dDraw()},true);
   const up=e=>{if(e.pointerType==='touch')touchIds.delete(e.pointerId);const s=DR.cur;if(!DR.on||!s||e.pointerId!==s.id)return;if(s.ptype!=='touch')e.stopPropagation();clearTimeout(hold);DR.cur=null;
