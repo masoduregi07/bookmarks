@@ -1286,8 +1286,8 @@ body.tb1:not([data-tbc="0"]) #tone .tt{display:none}body.tb1:not([data-tbc="0"])
 body.tb1:not([data-tbc="0"]) #flip .ft{display:none}
 /* every box on the row: one height (--tbh = the row's button height, read by the script) · icon-only boxes are square · seg cells inner = icon box inner */
 body.tb1 #tmrBtn{height:var(--tbh,28px);min-height:0}
-body.tb1 #tone{height:var(--tbh,28px)}body.tb1 #tone button{height:calc(var(--tbh,28px) - 4px);min-height:0}
-body.tb1:not([data-tbc="0"]) #tone button{width:calc(var(--tbh,28px) - 4px);padding:0!important;justify-content:center}body.tb1:not([data-tbc="0"]) #tone button+button{width:calc(var(--tbh,28px) - 2px)}
+body.tb1 #tone button{height:var(--tbh,28px);min-height:0} /* seg cells carry their own 2px border and overlap by 2px: each cell = a full button box */
+body.tb1:not([data-tbc="0"]) #tone button{width:var(--tbh,28px);min-width:0;padding:0!important;justify-content:center}
 body.tb1:is([data-tbc="2"],[data-tbc="3"]) :is(#prev .bt,#saveCut span,#mBtn span,#dBtn span,#gBtn b,#gBtn .st){display:none!important}
 body.tb1:is([data-tbc="2"],[data-tbc="3"]) #gBtn .gi{display:block;width:14px;height:14px;fill:currentColor}
 body.tb1:is([data-tbc="2"],[data-tbc="3"]) #gBtn.lit .gi{fill:#2f9e5a}
