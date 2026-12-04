@@ -86,9 +86,21 @@ input[type=checkbox]:not(#gridOn):checked{background:var(--ink);box-shadow:inset
 .flip{transform:scaleX(-1)}
 #img.zoomed{cursor:grab}
 #img.zoomed:active{cursor:grabbing}
-#zoomUi{position:absolute;left:10px;bottom:10px;z-index:4;display:flex;align-items:center;gap:4px;font-size:11px}
-#zoomUi span{background:var(--panel);border:2px solid var(--ink);padding:1px 6px;line-height:18px}
-#zoomUi button{padding:0 8px;height:22px;line-height:1;font-size:11px}
+#zoomUi{position:absolute;left:10px;bottom:10px;z-index:4;display:flex;align-items:center;font-size:12px}
+
+/* 확대: one button (배율) → menu above it: 맞춤 · 1:1 · 200% · (지금) · 400% */
+#zoomBtn{display:inline-flex;align-items:center;gap:5px;height:28px;min-height:0;padding:0 7px;font-size:12px;font-variant-numeric:tabular-nums}
+#zoomBtn svg{width:13px;height:13px;fill:currentColor;flex:none}#zoomBtn .zc{width:10px;height:10px;transition:transform .12s steps(2)}
+#zoomBtn.open{background:var(--ink);color:#fff;box-shadow:none}#zoomBtn.open .zc{transform:rotate(180deg)}
+#zoomMenu{position:absolute;left:0;bottom:calc(100% + 6px);display:flex;flex-direction:column;min-width:100%;background:var(--panel);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--shd);animation:tbdIn .12s steps(3,end)}
+#zoomMenu.hidden{display:none}
+#zoomMenu button{display:flex;align-items:center;gap:6px;height:26px;min-height:0;padding:0 10px;border:0;box-shadow:none;background:none;font-size:12px;white-space:nowrap;text-align:left}
+#zoomMenu button+button{border-top:1px dotted var(--tx3)}
+#zoomMenu button svg{width:13px;height:13px;fill:currentColor;flex:none}
+#zoomMenu button.on{background:var(--yel)}#zoomMenu button.cur{color:var(--ink);opacity:1;cursor:default}
+#zoomMenu button:not(#zoomFit){padding-left:29px} /* text column lines up with 맞춤 (after its icon) */
+#zoomMenu button:active{transform:none}
+@media (pointer:coarse){#zoomBtn{height:30px}#zoomMenu button{height:32px}}
 body.zen #zoomUi{display:none}
 #ov{position:absolute;pointer-events:none}
 #hg{position:absolute;left:50%;top:50%;width:30px;height:36px;margin:-18px 0 0 -15px;z-index:3;pointer-events:none;color:var(--ink);animation:hgflip 1.8s infinite}
@@ -1376,7 +1388,7 @@ body.draw #stage{touch-action:none}
   <img id="img" class="hidden" alt="" referrerpolicy="no-referrer" draggable="false">
   <canvas id="c3d" class="hidden"></canvas>
   <button id="favBtn" class="hidden" data-tip="보관함에 담기" data-key="B" aria-label="보관함에 담기" aria-pressed="false"><svg class="ph fvh" viewBox="0 0 256 256" aria-hidden="true"><path class="hb" d="M178,36c-20.09,0-37.92,7.93-50,21.56C115.92,43.93,98.09,36,78,36a66.08,66.08,0,0,0-66,66c0,72.34,105.81,130.14,110.31,132.57a12,12,0,0,0,11.38,0C138.19,232.14,244,174.34,244,102A66.08,66.08,0,0,0,178,36Zm-5.49,142.36A328.69,328.69,0,0,1,128,210.16a328.69,328.69,0,0,1-44.51-31.8C61.82,159.77,36,131.42,36,102A42,42,0,0,1,78,60c17.8,0,32.7,9.4,38.89,24.54a12,12,0,0,0,22.22,0C145.3,69.4,160.2,60,178,60a42,42,0,0,1,42,42C220,131.42,194.18,159.77,172.51,178.36Z"/><path class="hfl" d="M240,102c0,70-103.79,126.66-108.21,129a8,8,0,0,1-7.58,0C119.79,228.66,16,172,16,102A62.07,62.07,0,0,1,78,40c20.65,0,38.73,8.88,50,23.89C139.27,48.88,157.35,40,178,40A62.07,62.07,0,0,1,240,102Z"/></svg></button>
-  <div id="zoomUi" class="hidden"><span id="zoomPct">100%</span><button id="zoom1">1:1</button><button id="zoomFit">맞춤</button></div>
+  <div id="zoomUi" class="hidden"><button id="zoomBtn" aria-haspopup="menu" aria-expanded="false" aria-label="확대 배율"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M156,112a12,12,0,0,1-12,12H124v20a12,12,0,0,1-24,0V124H80a12,12,0,0,1,0-24h20V80a12,12,0,0,1,24,0v20h20A12,12,0,0,1,156,112Zm76.49,120.49a12,12,0,0,1-17,0L168,185a92.12,92.12,0,1,1,17-17l47.54,47.53A12,12,0,0,1,232.49,232.49ZM112,180a68,68,0,1,0-68-68A68.08,68.08,0,0,0,112,180Z"/></svg><span id="zoomPct">100%</span><svg class="ph zc" viewBox="0 0 256 256" aria-hidden="true"><path d="M216.49,168.49a12,12,0,0,1-17,0L128,97,56.49,168.49a12,12,0,0,1-17-17l80-80a12,12,0,0,1,17,0l80,80A12,12,0,0,1,216.49,168.49Z"/></svg></button><div id="zoomMenu" class="hidden" role="menu"><button id="zoomFit" role="menuitem"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M148,96V48a12,12,0,0,1,24,0V84h36a12,12,0,0,1,0,24H160A12,12,0,0,1,148,96ZM96,148H48a12,12,0,0,0,0,24H84v36a12,12,0,0,0,24,0V160A12,12,0,0,0,96,148Zm112,0H160a12,12,0,0,0-12,12v48a12,12,0,0,0,24,0V172h36a12,12,0,0,0,0-24ZM96,36A12,12,0,0,0,84,48V84H48a12,12,0,0,0,0,24H96a12,12,0,0,0,12-12V48A12,12,0,0,0,96,36Z"/></svg>맞춤 (100%)</button><button id="zoom1" role="menuitem">1:1 원본 크기</button><button data-z="2" role="menuitem">200%</button><button data-z="4" role="menuitem">400%</button></div></div>
   <video id="vid" class="hidden" muted playsinline loop preload="auto" referrerpolicy="no-referrer"></video>
   <svg id="ov"></svg>
   <svg id="mov" class="hidden"></svg>
@@ -2823,7 +2835,7 @@ let zWc=0;
 function zoomApply(){requestAnimationFrame(infoTone);const on=ZM.z>1.01;img.classList.toggle('zoomed',on);
   img.style.willChange='transform';clearTimeout(zWc);zWc=setTimeout(()=>{img.style.willChange='auto'},220);
   img.style.transform=on||ZM.tx||ZM.ty?`translate(${ZM.tx}px,${ZM.ty}px) scale(${ZM.z})${S.flip?' scaleX(-1)':''}`:'';
-  $('#zoomUi').classList.toggle('hidden',!on||img.classList.contains('hidden'));$('#zoomPct').textContent=Math.round(ZM.z*100)+'%';infoFit();
+  $('#zoomUi').classList.toggle('hidden',!on||img.classList.contains('hidden'));if(!on){const m=$('#zoomMenu');if(m&&!m.classList.contains('hidden')){m.classList.add('hidden');$('#zoomBtn').classList.remove('open')}}$('#zoomPct').textContent=Math.round(ZM.z*100)+'%';infoFit();
   if(on){const it=curItem();if(it&&it.hd&&img.dataset.hd!==it.hd&&ZM.z>1.4){img.dataset.hd=it.hd;delete img.dataset.px;img.dataset.raw=it.hd;img.src=M(it.hd)}}
   requestAnimationFrame(drawGrid)}
 // title box (bottom-right) shrinks so it ends left of the zoom buttons (bottom-left) instead of covering them
@@ -2863,7 +2875,21 @@ function zoomAt(z,px,py){z=Math.max(1,Math.min(8,z));const [cx,cy]=zoomCenter();
   // iPad Safari ignores maximum-scale: block page pinch-zoom everywhere (the stage has its own zoom)
   document.addEventListener('gesturestart',e=>e.preventDefault());
   $('#zoom1').onclick=()=>{const s=img.naturalWidth/img.offsetWidth||1;const [cx,cy]=zoomCenter();zoomAt(Math.max(1,s),cx,cy)};
-  $('#zoomFit').onclick=zoomReset;
+  $('#zoomFit').onclick=()=>{zoomReset();zmClose()};
+  const zb=$('#zoomBtn'),zm=$('#zoomMenu');
+  const zmClose=()=>{zm.classList.add('hidden');zb.classList.remove('open');zb.setAttribute('aria-expanded','false')};
+  // menu: presets + the current zoom as its own yellow row (in size order) when it is none of them
+  const zmOpen=()=>{zm.querySelectorAll('.cur').forEach(e=>e.remove());const z=ZM.z,one=Math.max(1,img.naturalWidth/img.offsetWidth||1),near=(a,b)=>Math.abs(a-b)<.02;
+    const rows=[[1,$('#zoomFit')],[one,$('#zoom1')],...[...zm.querySelectorAll('[data-z]')].map(b=>[+b.dataset.z,b])];let hit=false;
+    rows.forEach(([v,b])=>{const on=near(v,z);b.classList.toggle('on',on);hit=hit||on});
+    if(!hit){const c=document.createElement('button');c.className='cur on';c.setAttribute('role','menuitem');c.disabled=true;c.textContent=Math.round(z*100)+'% · 지금';rows.push([z,c])}
+    rows.sort((a,b)=>a[0]-b[0]).forEach(([,b])=>zm.appendChild(b)); // 맞춤 on top, then growing (as in the chosen design)
+    zm.classList.remove('hidden');zb.classList.add('open');zb.setAttribute('aria-expanded','true')};
+  zb.onclick=e=>{e.stopPropagation();zm.classList.contains('hidden')?zmOpen():zmClose()};
+  zm.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{const [cx,cy]=zoomCenter();zoomAt(+b.dataset.z,cx,cy);zmClose()});
+  {const o1=$('#zoom1').onclick;$('#zoom1').onclick=()=>{o1();zmClose()}}
+  document.addEventListener('pointerdown',e=>{if(!zm.classList.contains('hidden')&&!e.target.closest('#zoomUi'))zmClose()},true);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')zmClose()});
 })();
 // ---------- 측정 (얼굴 비율): A 박스 · B 자 · C 점 찍기 — points are stored as 0..1 of the shown picture, so zoom / resize keep them in place
 var MS={on:false,mode:'box',box:null,segs:[],pend:null,base:0,ang:false,pts:[],fold:false,cmp:false};
