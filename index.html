@@ -3127,15 +3127,20 @@ function dUI(){dBar.classList.toggle('hidden',!DR.on);document.body.classList.to
     +`<div class="seg mseg"><button data-ds="0" class="${DR.size?'':'on'}">가늘게</button><button data-ds="1" class="${DR.size?'on':''}">굵게</button></div>`
     +`<button class="chip" id="dSm" data-tip="손떨림 보정 · 누를 때마다 약 → 중 → 강">보정 <b>${['','약','중','강'][DR.sm]}</b></button>`
     +`<button class="chip${DR.pr?' y':''}" id="dPr" aria-pressed="${DR.pr}" data-tip="누르는 힘 → 굵기 · 끝은 가늘게">필압</button>`
-    +`<button class="chip ib" id="dUndo" aria-label="되돌리기" data-tip="되돌리기">${mic('arrow-counter-clockwise')}</button><button class="chip ib" id="dClr" aria-label="전체 지우기" data-tip="전체 지우기">${mic('trash')}</button>`}
+    +`<button class="chip ib" id="dUndo" aria-label="되돌리기" data-tip="되돌리기 · Ctrl+Z (다시 : Ctrl+Shift+Z)">${mic('arrow-counter-clockwise')}</button><button class="chip ib" id="dClr" aria-label="전체 지우기" data-tip="전체 지우기">${mic('trash')}</button>`}
 function dRender(){dDraw();dUI()}
 function dToggle(on){on=on===undefined?!DR.on:on;
   if(on&&S.tab==='3d'){toast('3D 모델링 탭에서는 선 긋기 불가');return}
   if(on&&pkUp()){toast('컷을 먼저 고르기');return}
   if(on&&MS.on)mToggle(false);
   DR.on=on;DR.cur=null;if(on&&typeof gClose==='function')gClose(true);dRender();if(typeof placeToasts==='function')placeToasts()}
-const drPush=()=>{DR.hist.push(JSON.stringify(DR.strokes));if(DR.hist.length>60)DR.hist.shift()};
-function dReset(){DR.strokes=[];DR.hist=[];DR.cur=null;if(DR.on)dDraw()}
+const drPush=()=>{DR.hist.push(JSON.stringify(DR.strokes));if(DR.hist.length>60)DR.hist.shift();DR.redo=[]};
+// 되돌리기 · 다시 실행 (Ctrl/⌘+Z · Ctrl/⌘+Shift+Z · Ctrl+Y)
+function drUndo(){if(!DR.hist.length){toast('되돌릴 선 없음');return}(DR.redo=DR.redo||[]).push(JSON.stringify(DR.strokes));DR.strokes=JSON.parse(DR.hist.pop());dDraw()}
+function drRedo(){if(!DR.redo||!DR.redo.length){toast('다시 할 선 없음');return}DR.hist.push(JSON.stringify(DR.strokes));DR.strokes=JSON.parse(DR.redo.pop());dDraw()}
+document.addEventListener('keydown',e=>{if(!DR.on||!(e.ctrlKey||e.metaKey)||e.altKey)return;const t=e.target;if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))return;
+  const k=e.key.toLowerCase();if(k==='z'){e.preventDefault();e.stopImmediatePropagation();e.shiftKey?drRedo():drUndo()}else if(k==='y'){e.preventDefault();e.stopImmediatePropagation();drRedo()}},true);
+function dReset(){DR.strokes=[];DR.hist=[];DR.redo=[];DR.cur=null;if(DR.on)dDraw()}
 // 퀵셰이프: hold the pen still at the end of a stroke → straight line or ellipse (undo once = the hand-drawn stroke back)
 function drShape(s){const R=mRect();if(!R||s.p.length<6)return null;const P=s.p.map(p=>[p[0]*R.w,p[1]*R.h]),n=P.length;
   let L=0;for(let i=1;i<n;i++)L+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);if(L<24)return null;
@@ -3193,7 +3198,7 @@ function drShape(s){const R=mRect();if(!R||s.p.length<6)return null;const P=s.p.
     else if(b.dataset.ds!==undefined)DR.size=+b.dataset.ds;
     else if(b.id==='dSm')DR.sm=DR.sm%3+1;
     else if(b.id==='dPr')DR.pr=!DR.pr;
-    else if(b.id==='dUndo'){if(DR.hist.length){DR.strokes=JSON.parse(DR.hist.pop())}else toast('되돌릴 선 없음')}
+    else if(b.id==='dUndo')drUndo();
     else if(b.id==='dClr'){if(DR.strokes.length){drPush();DR.strokes=[]}}
     drSave();dRender()});
 })();
