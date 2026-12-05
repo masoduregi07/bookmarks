@@ -3183,10 +3183,11 @@ function dDraw(){const show=DR.on&&!pkUp();dov.classList.toggle('hidden',!show);
 const DRI=n=>mic(n);
 function dUI(){const on=DR.on&&!pkUp();[dBar,dSide].forEach(e=>e.classList.toggle('hidden',!on));document.body.classList.toggle('draw',DR.on);
   ['#dBtn','#miniDraw'].forEach(q=>{const b=$(q);if(b){b.classList.toggle('on',DR.on);b.setAttribute('aria-pressed',DR.on)}});
+  dLay.classList.toggle('hidden',!(on&&DR.layOpen));if(on&&DR.layOpen)drLayList();
   if(!on){drPopClose();return}
   const L=DR.layers[DR.li];
   dBar.innerHTML=`<div class="seg mseg"><button data-dt="pen" class="${DR.tool==='pen'?'on':''}">${DRI('pencil-simple')}펜</button><button data-dt="er" class="${DR.tool==='er'?'on':''}">${DRI('eraser')}지우개</button></div>`
-    +`<button class="chip${DR.pop==='lay'?' k':''}" id="dLayBtn" aria-expanded="${DR.pop==='lay'}" data-tip="레이어">${DRI('stack')}<span>${esc(L.n)}</span>${DRI('caret-down')}</button>`
+    +`<button class="chip${DR.layOpen?' k':''}" id="dLayBtn" aria-expanded="${!!DR.layOpen}" data-tip="레이어">${DRI('stack')}<span>${esc(L.n)}</span>${DRI('caret-down')}</button>`
     +`<div class="seg mseg dhist"><button id="dUndo" aria-label="되돌리기" data-tip="되돌리기 · Ctrl+Z">${DRI('arrow-counter-clockwise')}</button><button id="dRedo" aria-label="다시 실행" data-tip="다시 실행 · Ctrl+Shift+Z">${DRI('arrow-clockwise')}</button></div>`
     +`<button class="chip ib dtrash" id="dClr" aria-label="지금 레이어 지우기" data-tip="지금 레이어 지우기 · 길게 누르면 전체">${DRI('trash')}</button>`;
   dSide.innerHTML=`<button id="dColBtn" class="sw${DR.pop==='col'?' open':''}" aria-label="색" style="--c:${DR.color}"></button><span class="t">색</span><hr>`
@@ -3197,11 +3198,11 @@ const PXT=v=>Math.log(v/PXMIN)/Math.log(PXMAX/PXMIN),TPX=t=>PXMIN*Math.pow(PXMAX
 function drSzKnob(){const k=dSide.querySelector('#dSz .kn');if(k)k.style.top=((1-PXT(DR.px))*100)+'%'}
 function dRender(){dDraw();dUI()}
 // popovers: 'col' colour · 'set' 보정/필압 · 'lay' layers
-function drPopClose(){if(!DR.pop)return;DR.pop='';dPop.classList.add('hidden');dLay.classList.add('hidden');dPop.innerHTML='';
-  ['#dColBtn','#dSetBtn','#dLayBtn'].forEach(q=>{const b=$(q);if(b){b.classList.remove('open','k');b.setAttribute('aria-expanded','false')}})}
-function drPopOpen(k){if(DR.pop===k){drPopClose();return}drPopClose();DR.pop=k;dUI()}
+function drPopClose(){if(!DR.pop)return;DR.pop='';dPop.classList.add('hidden');dPop.innerHTML='';
+  ['#dColBtn','#dSetBtn'].forEach(q=>{const b=$(q);if(b){b.classList.remove('open','k');b.setAttribute('aria-expanded','false')}})}
+function drPopOpen(k){if(k==='lay'){DR.layOpen=!DR.layOpen;dUI();return} // the layer window is independent: it stays open beside the colour / settings windows
+  if(DR.pop===k){drPopClose();return}drPopClose();DR.pop=k;dUI()}
 function drPopRender(){const sr=stage.getBoundingClientRect();
-  if(DR.pop==='lay'){dLay.classList.remove('hidden');drLayList();return}
   const btn=$(DR.pop==='col'?'#dColBtn':'#dSetBtn'),br=btn.getBoundingClientRect(),sd=dSide.getBoundingClientRect();
   if(DR.pop==='col'){const sw=c=>`<button class="pc${c.toLowerCase()===DR.color.toLowerCase()?' on':''}" data-c="${c}" style="--c:${c}" aria-label="${c}"></button>`;
     dPop.innerHTML=`<span class="arr"></span><div class="pal">${DR_PAL.map(sw).join('')}</div>`
@@ -3220,10 +3221,15 @@ function drBox(list,T){let x0=1,y0=1,x1=0,y1=0;const add=(u,v)=>{u=S.flip?1-u:u;
   list.forEach(s=>{if(s.shape==='line'){add(s.a[0],s.a[1]);add(s.b[0],s.b[1])}else if(s.shape==='ell'){const r=Math.max(s.rx,s.ry);add(s.cx-r,s.cy-r*T.w/T.h);add(s.cx+r,s.cy+r*T.w/T.h)}else s.p.forEach(p=>add(p[0],p[1]))});
   if(x1<x0)return `0 0 ${T.w} ${T.h}`;let w=(x1-x0)*T.w,h=(y1-y0)*T.h;const m=Math.max(w,h)*.15+8;let x=x0*T.w-m,y=y0*T.h-m;w+=2*m;h+=2*m;
   if(w/h<30/22){const nw=h*30/22;x-=(nw-w)/2;w=nw}else{const nh=w*22/30;y-=(nh-h)/2;h=nh}return `${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`}
+// thumbnail lines: plain 1.5px strokes that stay 1.5px however far the box zooms in
+function drThumb(s,T){const X=u=>((S.flip?1-u:u)*T.w).toFixed(1),Y=v=>(v*T.h).toFixed(1),c=drCol(s),st=`fill="none" stroke="${c}" stroke-width="1.5" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"`;
+  if(s.shape==='line')return `<line x1="${X(s.a[0])}" y1="${Y(s.a[1])}" x2="${X(s.b[0])}" y2="${Y(s.b[1])}" ${st}/>`;
+  if(s.shape==='ell'){const cx=X(s.cx),cy=Y(s.cy);return `<ellipse cx="${cx}" cy="${cy}" rx="${s.rx*T.w}" ry="${s.ry*T.w}" transform="rotate(${((S.flip?-1:1)*s.rot*180/Math.PI).toFixed(1)} ${cx} ${cy})" ${st}/>`}
+  return `<polyline points="${s.p.map(p=>X(p[0])+','+Y(p[1])).join(' ')}" ${st}/>`}
 function drLayList(){const R=mRect(),asp=R&&R.w?R.h/R.w:1.33,T={w:300,h:300*asp};
   dLay.innerHTML=`<div class="hd"><b>레이어</b><button id="dLayX" aria-label="닫기">${DRI('x')}</button></div>`
     +DR.layers.map((L,i)=>({L,i})).reverse().map(({L,i})=>`<div class="row${i===DR.li?' on':''}" data-li="${i}"><button class="eye${L.v?'':' off'}" data-eye="${i}" aria-label="${L.v?'숨기기':'보이기'}">${DRI(L.v?'eye':'eye-slash')}</button>`
-      +`<span class="th"><svg viewBox="${drBox(L.s,T)}" preserveAspectRatio="xMidYMid meet">${L.s.map(s=>drSvg(s,T)).join('')}</svg></span><span class="nm">${esc(L.n)}</span><span class="lcnt">선 ${L.s.length}</span></div>`).join('')
+      +`<span class="th"><svg viewBox="${drBox(L.s,T)}" preserveAspectRatio="xMidYMid meet">${L.s.map(s=>drThumb(s,T)).join('')}</svg></span><span class="nm">${esc(L.n)}</span><span class="lcnt">선 ${L.s.length}</span></div>`).join('')
     +`<div class="ft"><button class="chip" id="dLayAdd"${DR.layers.length>=DR_MAXL?' disabled':''}>${DRI('plus')}새 레이어</button><button class="chip ib" id="dLayDup" aria-label="복제" data-tip="지금 레이어 복제"${DR.layers.length>=DR_MAXL?' disabled':''}>${DRI('copy')}</button><button class="chip ib" id="dLayDel" aria-label="삭제" data-tip="지금 레이어 삭제">${DRI('trash')}</button></div>`}
 function dToggle(on){on=on===undefined?!DR.on:on;
   if(on&&S.tab==='3d'){toast('3D 모델링 탭에서는 선 긋기 불가');return}
@@ -3265,13 +3271,13 @@ const DR_UI='button,a,input,label,.chip,#dBar,#dSide,#dPop,#dLay,#stTop,#info,#z
     const hit=s=>{const tol=Math.max(10,s.w*R.w);if(s.shape==='line'){const a=[s.a[0]*R.w,s.a[1]*R.h],b=[s.b[0]*R.w,s.b[1]*R.h],t=Math.max(0,Math.min(1,proj([x,y],a,b)));return Math.hypot(a[0]+(b[0]-a[0])*t-x,a[1]+(b[1]-a[1])*t-y)<tol}
       if(s.shape==='ell'){const c=Math.cos(s.rot),si=Math.sin(s.rot),dx=x-s.cx*R.w,dy=y-s.cy*R.h,lx=dx*c+dy*si,ly=-dx*si+dy*c,k=Math.hypot(lx/(s.rx*R.w),ly/(s.ry*R.w));return Math.abs(k-1)*Math.min(s.rx,s.ry)*R.w<tol}
       return s.p.some(p=>Math.hypot(p[0]*R.w-x,p[1]*R.h-y)<tol)};
-    const keep=DR.strokes.filter(s=>!hit(s));if(keep.length!==DR.strokes.length){if(!erased){drPush();erased=true}DR.strokes=keep;dDraw();if(DR.pop==='lay')drLayList()}};
+    const keep=DR.strokes.filter(s=>!hit(s));if(keep.length!==DR.strokes.length){if(!erased){drPush();erased=true}DR.strokes=keep;dDraw();if(DR.layOpen)drLayList()}};
   window.addEventListener('pointerdown',e=>{if(!DR.on)return;
     if(e.pointerType==='pen'&&!DR.pen){DR.pen=true;drSave()}
     if(DR.cur&&e.pointerType==='touch'&&DR.cur.ptype==='pen'){e.stopPropagation();return} // palm while the pencil draws
     if(DR.cur&&e.pointerType==='touch'&&DR.cur.ptype==='touch'){DR.cur=null;dDraw()} // a second finger: it was a pinch, not a line
     if(e.pointerType==='touch')touchIds.add(e.pointerId);
-    if(DR.pop&&DR.pop!=='lay'&&!(e.target.closest&&e.target.closest('#dPop,#dLay,#dColBtn,#dSetBtn,#dLayBtn')))drPopClose(); // tap outside closes the colour / settings window (the layer window stays until closed)
+    if(DR.pop&&!(e.target.closest&&e.target.closest('#dPop,#dLay,#dColBtn,#dSetBtn,#dLayBtn')))drPopClose(); // tap outside closes the colour / settings window (the layer window stays until closed)
     if(!stage.contains(e.target)||(e.target.closest&&e.target.closest(DR_UI)))return;
     if(!drawer(e)||!inPic(e)||DR.cur)return;
     if(DR.layers[DR.li]&&!DR.layers[DR.li].v){toast('숨긴 레이어 · 눈을 켜고 그리기');return}
@@ -3294,7 +3300,7 @@ const DR_UI='button,a,input,label,.chip,#dBar,#dSide,#dPop,#dLay,#stTop,#info,#z
     if(s.shape){DR.strokes.push({...o,p:s.raw});drPush();Object.assign(o,{shape:s.shape,a:s.a,b:s.b,cx:s.cx,cy:s.cy,rx:s.rx,ry:s.ry,rot:s.rot});delete o.done} // undo once = the raw stroke
     else o.p=drSmooth(s.p,s.sm);
     if(s.shape){DR.strokes.pop()}
-    DR.strokes.push(o);dDraw();if(DR.pop==='lay')drLayList()};
+    DR.strokes.push(o);dDraw();if(DR.layOpen)drLayList()};
   window.addEventListener('pointerup',up,true);window.addEventListener('pointercancel',up,true);
   // top bar
   let lp=null,lpDone=false;
@@ -3331,14 +3337,14 @@ const DR_UI='button,a,input,label,.chip,#dBar,#dSide,#dPop,#dLay,#stTop,#info,#z
   dPop.addEventListener('keydown',e=>{if(e.target.id==='dHex'&&e.key==='Enter')e.target.blur()});
   // layer window
   dLay.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button'),row=e.target.closest('.row');
-    if(b&&b.id==='dLayX'){drPopClose();return}
+    if(b&&b.id==='dLayX'){DR.layOpen=false;dUI();return}
     if(b&&b.dataset.eye!==undefined){const i=+b.dataset.eye;drPush();DR.layers[i].v=!DR.layers[i].v;dRender();return}
     if(b&&b.id==='dLayAdd'){if(DR.layers.length>=DR_MAXL)return;drPush();const n=Math.max(0,...DR.layers.map(L=>+(L.n.match(/\d+$/)||[0])[0]))+1;DR.layers.splice(DR.li+1,0,drLayer(n));DR.li++;dRender();return}
     if(b&&b.id==='dLayDup'){if(DR.layers.length>=DR_MAXL)return;drPush();const L=JSON.parse(JSON.stringify(DR.layers[DR.li]));L.id=drLayer(0).id;L.n=L.n+' 복사';DR.layers.splice(DR.li+1,0,L);DR.li++;dRender();return}
     if(b&&b.id==='dLayDel'){drPush();if(DR.layers.length===1){DR.layers=[drLayer(1)];DR.li=0}else{DR.layers.splice(DR.li,1);DR.li=Math.max(0,DR.li-1)}dRender();return}
     if(row&&!b){DR.li=+row.dataset.li;dRender()}});
   dLay.addEventListener('dblclick',e=>{const row=e.target.closest('.row');if(!row||e.target.closest('button'))return;const i=+row.dataset.li,n=prompt('레이어 이름',DR.layers[i].n);if(n&&n.trim()){drPush();DR.layers[i].n=n.trim().slice(0,16);dRender()}});
-  addEventListener('resize',()=>{if(DR.pop&&DR.pop!=='lay')drPopRender()});
+  addEventListener('resize',()=>{if(DR.pop)drPopRender()});
 })();
 // iPadOS: a pencil moving on the picture otherwise starts Safari's own image drag (lifted preview), text selection or the callout
 stage.addEventListener('dragstart',e=>{if(DR.on)e.preventDefault()});
