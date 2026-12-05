@@ -1361,7 +1361,7 @@ body.zen #dLay{top:10px}
 #dLay .hd button{width:22px;height:20px;min-height:0;padding:0;border:0;background:none;box-shadow:none;display:flex;align-items:center;justify-content:center}#dLay .hd .ph{width:12px;height:12px}
 #dLay .row{display:flex;align-items:center;gap:8px;height:34px;padding:0 8px;cursor:pointer}
 #dLay .row+.row{border-top:1px dotted var(--tx3)}#dLay .row.on{background:var(--yel)}
-#dLay .eye{width:20px;height:20px;min-height:0;padding:0;border:0;background:none;box-shadow:none;display:flex;align-items:center;justify-content:center}#dLay .eye .ph{width:14px;height:14px}#dLay .eye.off{color:var(--tx3)}#dLay .eye.off .ph{fill:var(--tx3)}
+#dLay .eye{width:20px;height:20px;min-height:0;padding:0;border:0;background:none;box-shadow:none;display:flex;align-items:center;justify-content:center}#dLay .eye .ph{width:14px;height:14px}#dLay .eye.hid{color:var(--tx3)}#dLay .eye.hid .ph{fill:var(--tx3)} /* not .off: that global class kills clicks */
 #dLay .th{display:block;width:30px;height:22px;border:2px solid var(--ink);background:#fff;flex:none;overflow:hidden}#dLay .th svg{display:block;width:100%;height:100%}
 #dLay .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#dLay .lcnt{font:10px/1 Galmuri9,monospace;color:var(--tx2)}
 #dLay .ft{display:flex;gap:6px;padding:8px;border-top:2px solid var(--ink)}#dLay .ft .chip{height:28px!important}#dLay .ft .chip:first-child{flex:1;justify-content:center}
@@ -3177,7 +3177,7 @@ function drSmooth(P,n){if(P.length<5)return P;let a=P;for(let k=0;k<(n||2);k++){
     b[1]=a[1].map((v,j)=>(a[0][j]+a[1][j]*2+a[2][j])/4);b[a.length-2]=a[a.length-2].map((v,j)=>(a[a.length-3][j]+v*2+a[a.length-1][j])/4);a=b}return a}
 function dDraw(){const show=DR.on&&!pkUp();dov.classList.toggle('hidden',!show);if(!show)return;const R=mRect();if(!R||!mOK()){dov.innerHTML='';return}
   Object.assign(dov.style,{left:R.l+'px',top:R.t+'px',width:R.w+'px',height:R.h+'px'});dov.setAttribute('viewBox',`0 0 ${R.w} ${R.h}`);
-  dov.innerHTML=DR.layers.map((L,i)=>L.v||i===DR.li?`<g${L.v?'':' opacity=".25"'}>${L.s.concat(i===DR.li&&DR.cur&&DR.cur.p?[DR.cur]:[]).map(s=>drSvg(s,R)).join('')}</g>`:'').join('');
+  dov.innerHTML=DR.layers.map((L,i)=>L.v?`<g>${L.s.concat(i===DR.li&&DR.cur&&DR.cur.p?[DR.cur]:[]).map(s=>drSvg(s,R)).join('')}</g>`:'').join(''); // a hidden layer draws nothing (no ghost)
 }
 // ---- UI
 const DRI=n=>mic(n);
@@ -3227,7 +3227,7 @@ function drThumb(s,T){const X=u=>((S.flip?1-u:u)*T.w).toFixed(1),Y=v=>(v*T.h).to
   return `<polyline points="${s.p.map(p=>X(p[0])+','+Y(p[1])).join(' ')}" ${st}/>`}
 function drLayList(){const R=mRect(),asp=R&&R.w?R.h/R.w:1.33,T={w:300,h:300*asp};
   dLay.innerHTML=`<div class="hd"><b>레이어</b><button id="dLayX" aria-label="닫기">${DRI('x')}</button></div>`
-    +DR.layers.map((L,i)=>({L,i})).reverse().map(({L,i})=>`<div class="row${i===DR.li?' on':''}" data-li="${i}"><button class="eye${L.v?'':' off'}" data-eye="${i}" aria-label="${L.v?'숨기기':'보이기'}">${DRI(L.v?'eye':'eye-slash')}</button>`
+    +DR.layers.map((L,i)=>({L,i})).reverse().map(({L,i})=>`<div class="row${i===DR.li?' on':''}" data-li="${i}"><button class="eye${L.v?'':' hid'}" data-eye="${i}" aria-label="${L.v?'숨기기':'보이기'}">${DRI(L.v?'eye':'eye-slash')}</button>`
       +`<span class="th"><svg viewBox="${drBox(L.s,T)}" preserveAspectRatio="xMidYMid meet">${L.s.map(s=>drThumb(s,T)).join('')}</svg></span><span class="nm">${esc(L.n)}</span><span class="lcnt">선 ${L.s.length}</span></div>`).join('')
     +`<div class="ft"><button class="chip" id="dLayAdd"${DR.layers.length>=DR_MAXL?' disabled':''}>${DRI('plus')}새 레이어</button><button class="chip ib" id="dLayDup" aria-label="복제" data-tip="지금 레이어 복제"${DR.layers.length>=DR_MAXL?' disabled':''}>${DRI('copy')}</button><button class="chip ib" id="dLayDel" aria-label="삭제" data-tip="지금 레이어 삭제">${DRI('trash')}</button></div>`}
 function dToggle(on){on=on===undefined?!DR.on:on;
