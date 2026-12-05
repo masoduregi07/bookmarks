@@ -3188,8 +3188,7 @@ function dUI(){const on=DR.on&&!pkUp();[dBar,dSide].forEach(e=>e.classList.toggl
   const L=DR.layers[DR.li];
   dBar.innerHTML=`<div class="seg mseg"><button data-dt="pen" class="${DR.tool==='pen'?'on':''}">${DRI('pencil-simple')}펜</button><button data-dt="er" class="${DR.tool==='er'?'on':''}">${DRI('eraser')}지우개</button></div>`
     +`<button class="chip${DR.layOpen?' k':''}" id="dLayBtn" aria-expanded="${!!DR.layOpen}" data-tip="레이어">${DRI('stack')}<span>${esc(L.n)}</span>${DRI('caret-down')}</button>`
-    +`<div class="seg mseg dhist"><button id="dUndo" aria-label="되돌리기" data-tip="되돌리기 · Ctrl+Z">${DRI('arrow-counter-clockwise')}</button><button id="dRedo" aria-label="다시 실행" data-tip="다시 실행 · Ctrl+Shift+Z">${DRI('arrow-clockwise')}</button></div>`
-    +`<button class="chip ib dtrash" id="dClr" aria-label="지금 레이어 지우기" data-tip="지금 레이어 지우기 · 길게 누르면 전체">${DRI('trash')}</button>`;
+    +`<div class="seg mseg dhist"><button id="dUndo" aria-label="되돌리기" data-tip="되돌리기 · Ctrl+Z">${DRI('arrow-counter-clockwise')}</button><button id="dRedo" aria-label="다시 실행" data-tip="다시 실행 · Ctrl+Shift+Z">${DRI('arrow-clockwise')}</button></div>`;
   dSide.innerHTML=`<button id="dColBtn" class="sw${DR.pop==='col'?' open':''}" aria-label="색" style="--c:${DR.color}"></button><span class="t">색</span><hr>`
     +`<div id="dSz" role="slider" aria-label="굵기" aria-valuemin="${PXMIN}" aria-valuemax="${PXMAX}" aria-valuenow="${DR.px}" tabindex="0"><i class="tr"></i><i class="kn"></i></div><span class="t" id="dSzV">${DR.px.toFixed(1)}</span><hr>`
     +`<button id="dSetBtn" class="c28${DR.pop==='set'?' k':''}" aria-label="펜 설정 (보정 · 필압)">${DRI('sliders-horizontal')}</button><span class="t">설정</span>`;
