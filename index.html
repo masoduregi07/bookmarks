@@ -2331,8 +2331,10 @@ $('#gSt').innerHTML=G_ST.map(g=>`<button data-g="${g[0]}" aria-label="${g[1]}">$
 function gLabel(m){return m==='custom'?`${+$('#gc').value||1}×${+$('#gr').value||1}`:G_ST.find(g=>g[0]===m)[1]}
 function gSync(){const t=S.tab,on=!!S.gridOn[t],m=S.grid[t],tg=$('#gTog');
   $('#gBtn').classList.toggle('lit',on);$('#gName').textContent=on?gLabel(m):'분할 OFF';
-  if(typeof MS!=='undefined'&&MS.on&&t==='3d')mToggle(false);
-  if(typeof DR!=='undefined'&&DR.on&&t==='3d')dToggle(false);
+  // 헤더 탭을 바꾸면 선 긋기 · 측정은 꺼짐 (다른 탭에 펜 상태가 남지 않게)
+  const tc=gSync.t!==undefined&&gSync.t!==t;gSync.t=t;
+  if(typeof MS!=='undefined'&&MS.on&&(t==='3d'||tc))mToggle(false);
+  if(typeof DR!=='undefined'&&DR.on&&(t==='3d'||tc))dToggle(false);
   tg.classList.toggle('is-on',on);{const sp=tg.querySelector('span'),t=on?'ON':'OFF';if(sp.textContent!==t){clearTimeout(tg._t);tg._t=setTimeout(()=>sp.textContent=t,90)}} // label flips halfway through the slidetg.setAttribute('aria-checked',on);$('#gPop').classList.toggle('dis',!on);
   document.querySelectorAll('#gSt button').forEach(b=>b.classList.toggle('on',b.dataset.g===m));$('#customBox').classList.toggle('hidden',m!=='custom');
   if(t==='3d'&&gAt)gClose(true)}
