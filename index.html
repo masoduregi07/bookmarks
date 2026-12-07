@@ -1320,11 +1320,15 @@ body.draw #stage{touch-action:none}
 #dBar .dcol button{width:24px!important;padding:0!important;justify-content:center}#dBar .dcol button+button{width:26px!important}
 
 /* ---------- 선 긋기 : left strip (색 · 굵기 · 설정) · pen window · layer window */
-#dBar .dhist{margin-left:8px}#dBar .dhist button{width:24px;padding:0!important;justify-content:center}#dBar .dhist button+button{width:26px}
-#dBar .dtrash{margin-left:8px}
-#dBar #dLayBtn{gap:5px}#dBar #dLayBtn .ph:last-child{width:10px;height:10px}#dBar #dLayBtn.k{background:var(--ink);color:#fff;box-shadow:none}#dBar #dLayBtn.k .ph{fill:#fff}
-#dSide{position:absolute;left:10px;top:calc(var(--fh,0px) + 48px);z-index:5;display:flex;flex-direction:column;align-items:center;gap:6px;width:44px;padding:8px 0;background:var(--panel);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--shd);-webkit-user-select:none;user-select:none;touch-action:none}
-body.zen #dSide{top:48px}
+#dBar .dbox{display:flex;align-items:center;padding:2px;background:var(--panel);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--shd)}
+#dBar .dbox button{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:26px;min-height:0;min-width:0;padding:0 8px;border:0;background:none;box-shadow:none;color:var(--ink)}
+#dBar .dbox button.ic{width:26px;padding:0}
+#dBar .dbox button:is(.on,.k){background:var(--ink);color:#fff}#dBar .dbox button:is(.on,.k) .ph{fill:#fff}
+#dBar .dbox .vd{flex:none;width:0;height:18px;border-left:2px dotted var(--tx3);margin:0 4px}#dBar .dbox .vd.s{height:10px;margin:0 2px}
+#dBar #dLayBtn .ph:last-child{width:10px;height:10px}
+@media (hover:none),(pointer:coarse){#dBar .dbox button{height:30px}#dBar .dbox button.ic{width:30px}#dSide{top:calc(var(--fh,0px) + 54px)!important}body.zen #dSide{top:54px!important}}
+#dSide{position:absolute;left:10px;top:calc(var(--fh,0px) + 50px);z-index:5;display:flex;flex-direction:column;align-items:center;gap:6px;width:44px;padding:8px 0;background:var(--panel);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--shd);-webkit-user-select:none;user-select:none;touch-action:none}
+body.zen #dSide{top:50px}
 #dSide .t{font:9px/1 Galmuri9,monospace;color:var(--tx2);font-variant-numeric:tabular-nums}
 #dSide hr{width:28px;border:0;border-top:2px dotted var(--tx3);margin:2px 0}
 #dSide .sw{width:28px;height:28px;min-height:0;padding:0;border:2px solid var(--ink);background:var(--c);box-shadow:2px 2px 0 var(--shd)}
@@ -3218,9 +3222,10 @@ function dUI(){const on=DR.on&&!pkUp();[dBar,dSide].forEach(e=>e.classList.toggl
   dLay.classList.toggle('hidden',!(on&&DR.layOpen));if(on&&DR.layOpen)drLayList();
   if(!on){drPopClose();return}
   const L=DR.layers[DR.li];
-  dBar.innerHTML=`<div class="seg mseg"><button data-dt="pen" class="${DR.tool==='pen'?'on':''}">${DRI('pencil-simple')}펜</button><button data-dt="er" class="${DR.tool==='er'?'on':''}">${DRI('eraser')}지우개</button></div>`
-    +`<button class="chip${DR.layOpen?' k':''}" id="dLayBtn" aria-expanded="${!!DR.layOpen}" data-tip="레이어">${DRI('stack')}<span>${esc(L.n)}</span>${DRI('caret-down')}</button>`
-    +`<div class="seg mseg dhist"><button id="dUndo" aria-label="되돌리기" data-tip="되돌리기 · Ctrl+Z">${DRI('arrow-counter-clockwise')}</button><button id="dRedo" aria-label="다시 실행" data-tip="다시 실행 · Ctrl+Shift+Z">${DRI('arrow-clockwise')}</button></div>`;
+  // one box: 펜 · 지우개 ┊ 레이어 ┊ 되돌리기 ⁞ 다시 실행 (long dots between groups, short dots inside a group)
+  dBar.innerHTML=`<div class="dbox"><button data-dt="pen" class="${DR.tool==='pen'?'on':''}">${DRI('pencil-simple')}펜</button><button data-dt="er" class="${DR.tool==='er'?'on':''}">${DRI('eraser')}지우개</button><span class="vd"></span>`
+    +`<button class="${DR.layOpen?'k':''}" id="dLayBtn" aria-expanded="${!!DR.layOpen}" data-tip="레이어">${DRI('stack')}<span>${esc(L.n)}</span>${DRI('caret-down')}</button><span class="vd"></span>`
+    +`<button id="dUndo" class="ic" aria-label="되돌리기" data-tip="되돌리기 · Ctrl+Z">${DRI('arrow-counter-clockwise')}</button><span class="vd s"></span><button id="dRedo" class="ic" aria-label="다시 실행" data-tip="다시 실행 · Ctrl+Shift+Z">${DRI('arrow-clockwise')}</button></div>`;
   const KD=DR_KINDS.find(k=>k[0]===DR.kind)||DR_KINDS[0];
   dSide.innerHTML=`<button id="dKindBtn" class="c28${DR.pop==='kind'?' k':''}" aria-label="펜 종류 · ${KD[2]}" data-tip="펜 종류 · ${KD[2]}">${DRI(KD[1])}</button><span class="t">${KD[2]}</span><hr>`
     +`<button id="dColBtn" class="sw${DR.pop==='col'?' open':''}" aria-label="색" style="--c:${DR.color}"></button><span class="t">색</span><hr>`
