@@ -1,4 +1,7 @@
-// cutref-proxy v6 — 컷 레퍼런스 전용 CORS 프록시
+// cutref-proxy v7 — 컷 레퍼런스 전용 CORS 프록시
+//
+// v6에서 바뀐 점
+// - 작업실(studio.html) 분석용: X 그림(pbs.twimg.com/media/)만 허용 추가
 // Cloudflare 대시보드 → Workers & Pages → cutref-proxy → 코드 편집에 이 파일 내용을 그대로 붙여 넣고 배포.
 //
 // v5에서 바뀐 점
@@ -19,6 +22,7 @@ const ALLOW = [
   ['wikia.nocookie.net'],         // fandom 이미지
   ['wiki.gg'],                    // 명일방주 · 엔드필드 위키 API와 이미지
   ['pinimg.com'],                 // 핀터레스트 이미지
+  ['pbs.twimg.com', p => p.startsWith('/media/')],                       // X 그림만 (작업실 분석)
   ['pinterest.com', p => p.endsWith('.rss')],                              // 보드 RSS만
   ['storage.googleapis.com', p => p.startsWith('/gsc-webrevo-sdk-storage-prd/')], // 굿스마일 상품 사진만
 ];
