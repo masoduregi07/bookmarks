@@ -126,7 +126,9 @@ export function snapshot(w = 200) {
 export function resize() {
   if (!renderer) return; const el = renderer.domElement.parentElement, w = el.clientWidth, h = el.clientHeight;
   renderer.setSize(w, h, false); renderer.domElement.style.width = w + 'px'; renderer.domElement.style.height = h + 'px';
-  camera.aspect = w / h; camera.updateProjectionMatrix(); render();
+  camera.aspect = w / h;
+  camera.fov = 2 * Math.atan(Math.tan(Math.PI / 12) * Math.max(1, .9 / camera.aspect)) * 180 / Math.PI; // tall screens (iPad portrait, split view): keep the sides in view
+  camera.updateProjectionMatrix(); render();
 }
 export function init(canvas, bg, cb) {
   onChange = cb;
