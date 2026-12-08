@@ -9,9 +9,9 @@ from playwright.async_api import async_playwright
 from PIL import Image
 HERE=os.path.dirname(os.path.abspath(__file__));URL='file://'+os.path.join(HERE,'..','index.html')
 TABS=['film','anim','fig','game','3d','photo','pin']
-SEL='button,a,label,.o,.chip,.fx-l,.fx-tab,.seg>*,.pbbm,.toast'
+SEL='button:not(.xb),a,label,.o,.chip,.pbbm,.toast,.w>.tt,kbd'
 TOL={'webkit':2.0,'chromium':2.5}
-SCENES=[('main',None)]+[(f'filter:{t}',('flt',t)) for t in TABS]+[('grid',('click','#gBtn')),('settings',('click','#setBtn')),('links',('click','#lnkBtn')),('log',('click','#calBtn')),('draw',('click','#dBtn')),('measure',('click','#mBtn'))]
+SCENES=[('main',None),('menu',('click','#menuBtn'))]+[(f'filter:{t}',('flt',t)) for t in TABS if t!='3d']+[('grid',('click','#toolBtn|#gBtn')),('settings',('click','#setBtn')),('links',('click','#lnkBtn')),('log',('click','#calBtn')),('fav',('click','#favOpenBtn')),('timer',('click','#tmrBtn')),('draw',('click','#toolBtn|#dBtn')),('measure',('click','#toolBtn|#mBtn')),('tool3d',('click','[data-tab="3d"]|#toolBtn'))]
 if '--studio' in sys.argv:
   URL=URL.replace('index.html','studio.html');SEL='.bt,.w .tt,.ln,.w.h .tx,.sc'
   SCENES=[('main',None),('collect',('click','[data-v=col]')),('ana',('click','[data-v=ana]')),('practice',('click','[data-v=pr]')),('settings',('click','#setBtn')),('import',('click','#bImp'))]
@@ -20,8 +20,9 @@ async def scene(pg,s):
   k,v=s
   if k=='flt':
     await pg.evaluate(f"document.querySelector('[data-tab=\"{v}\"]')?.click()");await pg.wait_for_timeout(500)
-    await pg.evaluate("document.getElementById('fltBtn')?.click()")
-  else:await pg.evaluate(f"document.querySelector('{v}')?.click()")
+    await pg.evaluate(f"document.querySelector('[data-tab=\"{v}\"]')?.click()")
+  else:
+    for q in v.split('|'):await pg.evaluate(f"document.querySelector('{q}')?.click()")
   await pg.wait_for_timeout(500)
 async def measure(pg,shot):
   boxes=await pg.evaluate("""(S)=>[...document.querySelectorAll(S)].filter(e=>{const r=e.getBoundingClientRect(),c=getComputedStyle(e);return r.width>8&&r.height>=12&&r.height<=40&&r.bottom>0&&r.top<innerHeight&&c.visibility!=='hidden'&&+c.opacity>.3&&(e.textContent.trim()||e.querySelector('svg'))&&!e.closest('.hidden')&&c.flexDirection.indexOf('column')<0&&!/inset/.test(c.boxShadow)&&!(parseFloat(c.borderBottomWidth)==0&&parseFloat(c.borderTopWidth)>0)&&(()=>{const h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return h&&(h===e||e.contains(h))})()&&(()=>{const bw=parseFloat(c.borderTopWidth)+parseFloat(c.borderBottomWidth),bg=c.backgroundColor,pb=e.parentElement?getComputedStyle(e.parentElement).backgroundColor:'';return bw>0||(bg!=='rgba(0, 0, 0, 0)'&&bg!==pb)})()}).map(e=>{const r=e.getBoundingClientRect(),c=getComputedStyle(e);
@@ -48,11 +49,11 @@ async def main():
     for bn,br in (('chromium',p.chromium),('webkit',p.webkit)):
       b=await br.launch()
       for vn,vp in (('desktop',{'width':1440,'height':900}),('ipad',{'width':1194,'height':834}),('ipad-p',{'width':834,'height':1194}),('narrow',{'width':600,'height':900})):
-        for sn,s in (SCENES if vn in ('desktop','ipad') else [x for x in SCENES if '--studio' in sys.argv or x[0] in ('main','draw','filter:pin','grid')]):
+        for sn,s in (SCENES if vn in ('desktop','ipad') else [x for x in SCENES if '--studio' in sys.argv or x[0] in ('main','menu','draw','filter:pin','grid')]):
           ctx=await b.new_context(viewport=vp,device_scale_factor=2,has_touch=vn.startswith('ipad'));pg=await ctx.new_page()
           await pg.route(lambda u:not (u.startswith('file:') or 'cdn.jsdelivr.net' in u),lambda r:r.abort())  # 글꼴(Galmuri)은 받아야 실제와 같음
           await pg.goto(URL);await pg.evaluate('document.fonts.ready');await pg.wait_for_timeout(1200);await scene(pg,s)
-          if '--studio' in sys.argv:await pg.add_style_tag(content='*{box-shadow:none!important}')  # 입체 그림자가 걸리면 버튼이 측정에서 빠짐
+          await pg.add_style_tag(content='*{box-shadow:none!important}')  # 입체 그림자가 걸리면 버튼이 측정에서 빠짐
           shot='/tmp/_uicheck.png';await pg.screenshot(path=shot)
           for d,t,bt,name in await measure(pg,shot):
             bad=d>TOL[bn];fails+=bad
