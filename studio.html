@@ -526,7 +526,7 @@ function anaOverlay(){const sv=$('#aOv'),b=$('#aBox');if(!ANA.img){sv.innerHTML=
   if(ST.aGrid==='diag')s+=ln(0,0,W,H)+ln(W,0,0,H)+ln(0,0,W*.5,H)+ln(W,0,W*.5,H)+ln(0,H,W*.5,0)+ln(W,H,W*.5,0);
   if(ST.aVp){const[vx,vy]=[ANA.vp[0]*W,ANA.vp[1]*H],R=Math.hypot(W,H)*1.2;s+=ln(0,vy,W,vy);
     for(let k=0;k<24;k++){if(k%12===0)continue;const a=k/24*Math.PI*2;s+=ln(vx,vy,vx+Math.cos(a)*R,vy+Math.sin(a)*R,1)}
-    v=`<circle class="vp" cx="${vx}" cy="${vy}" r="${COARSE?16:11}" fill="rgba(247,227,161,.9)" stroke="#34323a" stroke-width="2"/><circle cx="${vx}" cy="${vy}" r="2.5" fill="#34323a"/>`}
+    v=`<circle cx="${vx}" cy="${vy}" r="4" fill="#f7e3a1" stroke="#34323a" stroke-width="1.5"/><circle class="vp" cx="${vx}" cy="${vy}" r="${COARSE?20:14}" fill="transparent"/>`} // small dot, finger-sized grab area
   sv.innerHTML=`<g stroke="${c}" stroke-width="1" opacity="${G.o}" shape-rendering="crispEdges">${s}</g>`+v}
 {let drag=null;const sv=$('#aOv');
   sv.addEventListener('pointerdown',e=>{if(!e.target.classList.contains('vp'))return;e.preventDefault();drag=e.pointerId;try{sv.setPointerCapture(e.pointerId)}catch(_){}});
