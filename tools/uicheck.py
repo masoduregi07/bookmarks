@@ -1,5 +1,6 @@
 """UI 쏠림 검사 — 버튼·라벨·칩 안의 글자/아이콘이 위아래로 치우쳤는지 픽셀로 잰다.
-사용: python3 tools/uicheck.py [--all]   (chromium + webkit, 데스크톱 · iPad)
+사용: python3 tools/uicheck.py [--all] [--studio]   --studio = 작업실(studio.html)
+        (chromium + webkit, 데스크톱 · iPad)
 기준: 상자 안쪽 여백 위/아래 차이 > 2px(webkit=iPad · 글자 모양 차이 허용) · 2.5px(chromium · 리눅스 글꼴 렌더 차이) 이면 FAIL.
 제외: 아래 테두리 없는 탭(아래 판과 이어짐) · 안쪽 그림자 띠 · 가려진 요소. --all 은 통과 항목도 출력."""
 import asyncio,sys,os
@@ -11,6 +12,9 @@ TABS=['film','anim','fig','game','3d','photo','pin']
 SEL='button,a,label,.o,.chip,.fx-l,.fx-tab,.seg>*,.pbbm,.toast'
 TOL={'webkit':2.0,'chromium':2.5}
 SCENES=[('main',None)]+[(f'filter:{t}',('flt',t)) for t in TABS]+[('grid',('click','#gBtn')),('settings',('click','#setBtn')),('links',('click','#lnkBtn')),('log',('click','#calBtn')),('draw',('click','#dBtn')),('measure',('click','#mBtn'))]
+if '--studio' in sys.argv:
+  URL=URL.replace('index.html','studio.html');SEL='.bt,.w .tt,.ln,.w.h .tx,.sc'
+  SCENES=[('main',None),('ana',('click','[data-v=ana]')),('practice',('click','[data-v=pr]')),('settings',('click','#setBtn')),('import',('click','#impBtn'))]
 async def scene(pg,s):
   if s is None:return
   k,v=s
@@ -44,10 +48,11 @@ async def main():
     for bn,br in (('chromium',p.chromium),('webkit',p.webkit)):
       b=await br.launch()
       for vn,vp in (('desktop',{'width':1440,'height':900}),('ipad',{'width':1194,'height':834}),('ipad-p',{'width':834,'height':1194}),('narrow',{'width':600,'height':900})):
-        for sn,s in (SCENES if vn in ('desktop','ipad') else [x for x in SCENES if x[0] in ('main','draw','filter:pin','grid')]):
+        for sn,s in (SCENES if vn in ('desktop','ipad') else [x for x in SCENES if '--studio' in sys.argv or x[0] in ('main','draw','filter:pin','grid')]):
           ctx=await b.new_context(viewport=vp,device_scale_factor=2,has_touch=vn.startswith('ipad'));pg=await ctx.new_page()
           await pg.route(lambda u:not (u.startswith('file:') or 'cdn.jsdelivr.net' in u),lambda r:r.abort())  # 글꼴(Galmuri)은 받아야 실제와 같음
           await pg.goto(URL);await pg.evaluate('document.fonts.ready');await pg.wait_for_timeout(1200);await scene(pg,s)
+          if '--studio' in sys.argv:await pg.add_style_tag(content='*{box-shadow:none!important}')  # 입체 그림자가 걸리면 버튼이 측정에서 빠짐
           shot='/tmp/_uicheck.png';await pg.screenshot(path=shot)
           for d,t,bt,name in await measure(pg,shot):
             bad=d>TOL[bn];fails+=bad
