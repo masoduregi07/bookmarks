@@ -209,7 +209,7 @@ function imgOf(it,big){
   return it.u||'';
 }
 function linkOf(it){if(it.src==='pin')return it.l?(/^[\w-]+$/.test(it.l)?'https://www.pinterest.com/pin/'+it.l+'/':''):'';if(it.src==='x')return it.by&&it.s?`https://x.com/${it.by}/status/${it.s}`:'';return it.src==='url'?it.u:''}
-function badgeOf(it){if(it.src==='pin')return [I('push-pin',10),it.gn||'보드'];if(it.src==='x')return [I('x-logo',10),it.by?'@'+it.by:'X'];if(it.src==='file')return [I('image',10),'파일'];return [I('link',10),'주소']}
+function badgeOf(it){if(it.src==='pin')return [I('push-pin',10),it.gn||'보드'];if(it.src==='x')return [I('x-logo',10),it.by?'@'+it.by:'트위터'];if(it.src==='file')return [I('image',10),'파일'];return [I('link',10),'주소']}
 async function loadData(){
   let pins={};try{pins=JSON.parse(localStorage.getItem('cutref-pins')||'{}')||{}}catch(e){}
   const out=[];
@@ -280,7 +280,7 @@ function srcRender(){
   const P=grp('pin'),X=grp('x');
   const h=row('all','squares-four','모든 그림',ITEMS.length)+row('star','star','분석함',STAR.size)
     +(P.length>1?row('@pin','push-pin','핀터레스트 전체',sum(P)):'')+P.map(g=>row(g.k,'push-pin',g.n,g.c)).join('')
-    +(X.length>1?row('@x','x-logo','X 전체',sum(X)):'')+X.map(g=>row(g.k,'x-logo',g.n,g.c)).join('')
+    +(X.length>1?row('@x','x-logo','트위터 전체',sum(X)):'')+X.map(g=>row(g.k,'x-logo',g.n,g.c)).join('')
     +grp('url').map(g=>row(g.k,'link','주소',g.c)).join('')+grp('file').map(g=>row(g.k,'image','파일',g.c)).join('');
   const o=$('#wSrc .b'),y=o?o.scrollTop:0;$('#wSrc').innerHTML=wnd('src','폴더','mint',h,1);$('#wSrc .b').scrollTop=y}
 $('#wSrc').addEventListener('click',e=>{const b=e.target.closest('[data-src]');if(!b)return;ST.src=b.dataset.src;save();selMode?selEnd():SEL.clear();colRender()});
@@ -338,14 +338,14 @@ function cutrefX(SITE){
   var btnCss='font:inherit;font-size:11px;height:24px;padding:0 8px;border:2px solid #3d3b37;background:#fff;color:#3d3b37;cursor:pointer;box-shadow:1px 1px 0 #c6c3ba';
   var box=el('div','position:fixed;top:76px;right:16px;z-index:2147483647;width:236px;background:#fbfaf6;border:2px solid #3d3b37;box-shadow:3px 3px 0 #c6c3ba;color:#3d3b37;font:12px/1.5 Galmuri11,ui-monospace,Menlo,monospace;text-align:left');
   var hd=el('div','display:flex;align-items:center;height:24px;padding:0 4px 0 8px;border-bottom:2px solid #3d3b37;background:#cddcf0;font-weight:700;font-size:11px');
-  var x=el('button','border:none;background:none;font:inherit;font-size:14px;cursor:pointer;color:#3d3b37;padding:0 4px','×');hd.append(el('span','margin-right:auto','X 그림 수집'),x);
+  var x=el('button','border:none;background:none;font:inherit;font-size:14px;cursor:pointer;color:#3d3b37;padding:0 4px','×');hd.append(el('span','margin-right:auto','트위터 그림 수집'),x);
   var bd=el('div','padding:8px;display:grid;gap:8px'),st=el('div','font-size:12px'),bar=el('div','height:8px;border:2px solid #3d3b37;background:#fff;position:relative'),fill=el('i','position:absolute;left:0;top:0;bottom:0;width:0;background:#3d3b37;transition:width .3s');
   bar.append(fill);var hint=el('div','font-size:10px;color:#5f5d57'),row=el('div','display:flex;gap:6px;justify-content:flex-end');
   var bStop=el('button',btnCss,'멈춤'),bCopy=el('button',btnCss,'복사'),bSend=el('button',btnCss+';background:#3d3b37;color:#fff','작업실로 보내기');
   row.append(bStop);bd.append(st,bar,hint,row);box.append(hd,bd);d.body.appendChild(box);window.__crx=box;
   x.onclick=function(){stop=true;clearTimeout(timer);d.removeEventListener('visibilitychange',vis);box.remove();window.__crx=null};
   function vis(){if(d.hidden||!hid)return;hid=false;idle=0;if(!stop&&!fin){clearTimeout(timer);timer=setTimeout(tick,600)}show()}d.addEventListener('visibilitychange',vis);
-  if(!okHost){st.textContent='X 화면이 아님';hint.textContent='x.com에서 미디어 탭 · 북마크 · 좋아요 화면을 연 다음 다시 눌러 주세요';row.remove();return}
+  if(!okHost){st.textContent='트위터(X) 화면이 아님';hint.textContent='x.com에서 미디어 탭 · 북마크 · 좋아요 화면을 연 다음 다시 눌러 주세요';row.remove();return}
   function meta(img){var a=img.closest('article'),t=a&&a.querySelector('a[href*="/status/"] time'),ln=t&&t.parentElement.getAttribute('href');
     if(!ln){var l=img.closest('a[href*="/status/"]');ln=l&&l.getAttribute('href')}
     var m=(ln||'').match(/^\/([^/]+)\/status\/(\d+)/);return {u:m?m[1]:'',s:m?m[2]:'',d:t?(t.getAttribute('datetime')||'').slice(0,10):''}}
@@ -370,7 +370,7 @@ function cutrefX(SITE){
 const SITE=location.origin+location.pathname;
 const xBM=()=>'javascript:'+encodeURIComponent('('+cutrefX.toString()+')('+JSON.stringify(SITE)+')');
 async function xImport(o){
-  if(!o||o.cutref!=='x'||!Array.isArray(o.items))throw new Error('X 수집 데이터가 아님');
+  if(!o||o.cutref!=='x'||!Array.isArray(o.items))throw new Error('트위터 수집 데이터가 아님');
   const g='x:'+String(o.g||'tl').slice(0,60),gn=String(o.n||'X').slice(0,60),now=Date.now(),add=[];let dup=0;
   o.items.slice(0,3000).forEach((a,k)=>{if(!Array.isArray(a)||typeof a[0]!=='string'||!/^[\w-]{4,40}$/.test(a[0]))return;const id='x:'+a[0];if(BYID.has(id)||add.some(v=>v.id===id)){dup++;return}
     add.push({id,src:'x',grp:g,gn,m:a[0],f:/^\w{2,5}$/.test(a[1])?a[1]:'jpg',by:/^\w{1,30}$/.test(a[2]||'')?a[2]:'',s:/^\d{1,25}$/.test(a[3]||'')?a[3]:'',d:/^\d{4}-\d\d-\d\d$/.test(a[4]||'')?a[4]:'',t:now-k})});
@@ -385,7 +385,7 @@ async function addFiles(fs){const now=Date.now(),add=[];[...fs].forEach((f,k)=>{
 function impOpen(tab){closePop();
   const w=document.createElement('div');w.className='dim';w.id='impDim';
   w.innerHTML=`<div class="w dlg" role="dialog" aria-label="가져오기" style="--c:var(--mint)"><div class="tt"><span>가져오기</span><i></i><button class="xb" data-x aria-label="닫기">${I('x',8)}</button></div>
-    <div class="wt"><button class="bt" data-t="pin">${I('push-pin',14)}핀터레스트</button><button class="bt" data-t="x">${I('x-logo',14)}X 수집</button><button class="bt" data-t="add">${I('link',14)}주소 · 파일</button></div><div class="wb"></div><div class="wf"></div></div>`;
+    <div class="wt"><button class="bt" data-t="pin">${I('push-pin',14)}핀터레스트</button><button class="bt" data-t="x">${I('x-logo',14)}트위터 수집</button><button class="bt" data-t="add">${I('link',14)}주소 · 파일</button></div><div class="wb"></div><div class="wf"></div></div>`;
   document.body.appendChild(w);
   const body=$('.wb',w),ft=$('.wf',w);
   const show=t=>{$$('.wt button',w).forEach(b=>b.classList.toggle('on',b.dataset.t===t));
@@ -393,12 +393,12 @@ function impOpen(tab){closePop();
       body.innerHTML=`<div class="step"><span class="n">1</span><span>레퍼런스 › 보드 탭에서 수집</span><small>기존 핀터레스트 보드 수집기 그대로 사용</small></div><div class="step"><span class="n">2</span><span>작업실에 자동 표시</span><small>같은 사이트 저장소를 읽음 · 따로 가져올 필요 없음 · 지금 보드 ${n}개</small></div>`;
       ft.innerHTML=`<a class="bt y" href="./">${I('caret-left',12)}레퍼런스로</a>`}
     else if(t==='x'){
-      body.innerHTML=`<div class="step"><span class="n">1</span><span>북마크바에 버튼 추가</span><small>PC: 아래 [X 수집]을 북마크바로 끌기<br>아이패드: [코드 복사] → 아무 페이지나 북마크 추가 → 북마크 편집에서 주소 칸에 붙여넣기</small></div>
-        <div class="step"><span class="n">2</span><span>X에서 페이지 열기</span><small>계정 미디어 탭 · 내 북마크 · 좋아요 · 검색 결과 (로그인 상태)</small></div>
+      body.innerHTML=`<div class="step"><span class="n">1</span><span>북마크바에 버튼 추가</span><small>PC: 아래 [트위터 수집]을 북마크바로 끌기<br>아이패드: [코드 복사] → 아무 페이지나 북마크 추가 → 북마크 편집에서 주소 칸에 붙여넣기</small></div>
+        <div class="step"><span class="n">2</span><span>트위터(X)에서 페이지 열기</span><small>계정 미디어 탭 · 내 북마크 · 좋아요 · 검색 결과 (로그인 상태)</small></div>
         <div class="step"><span class="n">3</span><span>북마크 누르기</span><small>화면을 자동으로 내리며 수집 · 원본 화질 · 영상 · 중복 제외</small></div>
         <div class="step"><span class="n">4</span><span>[작업실로 보내기]</span><small>홈 화면 앱은 사파리와 저장소가 따로임 → 수집기 [복사] 후 아래에 붙여넣기</small></div>
         <div class="wl">수집기에서 복사한 내용 붙여넣기</div><textarea id="xPaste" placeholder='{"cutref":"x", …}'></textarea>`;
-      ft.innerHTML=`<button class="bt" id="xCopy">${I('copy',14)}코드 복사</button><a class="bt" id="xBm" href="#">${I('x-logo',14)}X 수집</a><button class="bt y" id="xGo">가져오기</button>`;
+      ft.innerHTML=`<button class="bt" id="xCopy">${I('copy',14)}코드 복사</button><a class="bt" id="xBm" href="#">${I('x-logo',14)}트위터 수집</a><button class="bt y" id="xGo">가져오기</button>`;
       const a=$('#xBm',w);a.href=xBM();a.onclick=e=>{e.preventDefault();toast('북마크바로 끌어다 놓기')};
       $('#xCopy',w).onclick=()=>{const s=xBM();(navigator.clipboard?navigator.clipboard.writeText(s):Promise.reject()).then(()=>toast('코드 복사됨 · 북마크 주소에 붙여넣기'),()=>{const ta=$('#xPaste',w);ta.value=s;ta.select();toast('코드가 아래 칸에 있음 · 직접 복사')})};
       $('#xGo',w).onclick=async()=>{if(await importText($('#xPaste',w).value))close()}}
@@ -683,7 +683,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&ST.v==='pr
 function closePop(){const p=$('#setPop');if(p)p.remove()}
 $('#setBtn').onclick=e=>{e.stopPropagation();if($('#setPop')){closePop();return}
   const p=document.createElement('section');p.id='setPop';p.className='w';p.style.cssText='--c:var(--lav)';
-  const draw=()=>{p.innerHTML=`<div class="tt"><span>설정</span><i></i><button class="xb" data-x aria-label="닫기">${I('x',8)}</button></div><div class="b"><span>하루 목표</span>${seg([100,160,300,500],ST.day,'day',v=>v)}<span>펜 굵기</span>${seg([1.6,2.4,3.6],ST.pw,'pw',v=>v===1.6?'가늘게':v===2.4?'보통':'굵게')}<span>프록시</span><span>${PROXY?'레퍼런스 설정 사용':'꺼짐 · 레퍼런스 설정에서 켜기'}</span><span>모은 그림</span><button class="bt" id="clrX">${I('trash',14)}X · 주소 · 파일 비우기</button></div>`};draw();
+  const draw=()=>{p.innerHTML=`<div class="tt"><span>설정</span><i></i><button class="xb" data-x aria-label="닫기">${I('x',8)}</button></div><div class="b"><span>하루 목표</span>${seg([100,160,300,500],ST.day,'day',v=>v)}<span>펜 굵기</span>${seg([1.6,2.4,3.6],ST.pw,'pw',v=>v===1.6?'가늘게':v===2.4?'보통':'굵게')}<span>프록시</span><span>${PROXY?'레퍼런스 설정 사용':'꺼짐 · 레퍼런스 설정에서 켜기'}</span><span>모은 그림</span><button class="bt" id="clrX">${I('trash',14)}트위터 · 주소 · 파일 비우기</button></div>`};draw();
   p.onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-x')){closePop();return}if(b.dataset.day){ST.day=+b.dataset.day;save();draw();if(ST.v==='pr')prPanel()}else if(b.dataset.pw){ST.pw=+b.dataset.pw;save();draw()}
     else if(b.id==='clrX'){const n=ITEMS.filter(v=>v.src!=='pin').length;if(!n){toast('지울 그림 없음');return}if(!confirm(`작업실에 모은 그림 ${n}개를 모두 지울까요? (핀터레스트 보드는 그대로)`))return;try{await idbClear()}catch(_){toast('삭제 실패');return}urlCache.forEach(u=>URL.revokeObjectURL(u));urlCache.clear();await loadData();closePop();setView(ST.v);toast(`${n}개 삭제`)}};
   document.body.appendChild(p)};
