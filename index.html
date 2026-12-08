@@ -1169,6 +1169,9 @@ $('#gTog').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.gridOn[
 $('#gSt').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;S.grid[S.tab]=b.dataset.g;S.gridOn[S.tab]=true;save();applyView();gPlace()};
 $('#gc').oninput=$('#gr').oninput=()=>drawGrid();
 addEventListener('resize',()=>requestAnimationFrame(gPlace));
+// 선 색 · 불투명도 can also be changed in 작업실 › 분석 › 구도
+const lineSync=()=>{try{const p=JSON.parse(localStorage.getItem('cutref2')||'{}');if((p.lc||S.lc)===S.lc&&(p.op||S.op)===S.op)return;S.lc=p.lc||S.lc;S.op=p.op||S.op;applyView()}catch(e){}};
+addEventListener('storage',e=>{if(e.key==='cutref2')lineSync()});addEventListener('pageshow',e=>{if(e.persisted)lineSync()});
 function opPaint(){const o=$('#op');o.style.setProperty('--p',(o.value-o.min)/(o.max-o.min));$('#opPct').textContent=o.value+'%'}
 $('#op').oninput=e=>{S.op=+e.target.value;opPaint();save();drawGrid()};
 $('#flip').onclick=()=>{S.flip=!S.flip;applyView()};
