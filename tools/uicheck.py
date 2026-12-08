@@ -14,7 +14,7 @@ TOL={'webkit':2.0,'chromium':2.5}
 SCENES=[('main',None)]+[(f'filter:{t}',('flt',t)) for t in TABS]+[('grid',('click','#gBtn')),('settings',('click','#setBtn')),('links',('click','#lnkBtn')),('log',('click','#calBtn')),('draw',('click','#dBtn')),('measure',('click','#mBtn'))]
 if '--studio' in sys.argv:
   URL=URL.replace('index.html','studio.html');SEL='.bt,.w .tt,.ln,.w.h .tx,.sc'
-  SCENES=[('main',None),('ana',('click','[data-v=ana]')),('practice',('click','[data-v=pr]')),('settings',('click','#setBtn')),('import',('click','#impBtn'))]
+  SCENES=[('main',None),('board',('click','[data-v=bd]')),('ana',('click','[data-v=ana]')),('practice',('click','[data-v=pr]')),('settings',('click','#setBtn')),('import',('click','#impBtn'))]
 async def scene(pg,s):
   if s is None:return
   k,v=s
