@@ -144,7 +144,7 @@ body:is(.draw,.meas,.zen) #stTop,body.pkon #info{display:none}
 #gPop .nm{display:flex;align-items:center;gap:6px}#gPop .nm input{width:36px;text-align:center;padding:0}
 #lc button{width:24px;padding:0}#lc i{display:block;width:12px;height:12px;background:var(--c);box-shadow:0 0 0 1px var(--k)}#opPct{min-width:28px;text-align:right;color:var(--t);font-variant-numeric:tabular-nums}
 /* 필터 · 설정 */
-#fltPop{width:min(330px,calc(100% - 16px));--c:var(--yl2)}#fltPop,#setPop{z-index:7!important}body[data-tab=pin] #fltPop{--c:var(--pink)}
+#fltPop{width:min(344px,calc(100% - 16px));--c:var(--yl2)}#fltPop,#setPop{z-index:7!important}body[data-tab=pin] #fltPop{--c:var(--pink)}
 #setPop{width:min(330px,calc(100% - 16px));--c:var(--sky)}
 #fltSum{font-weight:400;color:var(--t)}
 .fx-tabs{display:flex;flex-wrap:wrap;gap:2px}.fx-tab i{color:var(--t);font-weight:400}
@@ -158,6 +158,19 @@ body:is(.draw,.meas,.zen) #stTop,body.pkon #info{display:none}
 .yr{flex:1;min-width:0}.yr .val{display:flex;justify-content:space-between;line-height:20px}.yr .val span{color:var(--t)}.yr .trk{position:relative;height:20px;margin:0 6px}.yr .trk .ln{position:absolute;left:0;right:0;top:8px;width:auto;height:4px;padding:0;background:#c5c1ba}.yr .rg{position:absolute;top:8px;height:4px;background:var(--blue)}
 .yr input[type=range]{position:absolute;left:-6px;top:0;width:calc(100% + 12px);background:none;pointer-events:none}.yr input::-webkit-slider-thumb{pointer-events:auto}.yr input::-moz-range-thumb{pointer-events:auto}
 .yr .ticks{display:flex;justify-content:space-between;margin:6px 6px 0;color:var(--t);font-size:11px}.yr .ticks span{width:0;display:flex;justify-content:center}
+/* 필터 목록: button tabs · one white list · grey name cell ┊ options · a line between rows */
+#fltPop .b{gap:0}#fltPop .ft{border:0;padding-top:8px}
+#fltPop .fx-tabs{flex:none;padding-bottom:6px}
+#fltPop .fl{flex:none;gap:0;padding:2px;background:#fff;box-shadow:inset 0 0 0 2px var(--lo)}#fltPop .fl>*+*{border-top:1px solid #c5c1ba}
+#fltPop .fl .fx-row{grid-template-columns:50px minmax(0,1fr);gap:0;align-items:stretch}
+#fltPop .fl .fx-l{position:relative;display:flex;align-items:center;justify-content:center;line-height:1;background:#eeebe5;color:var(--k)}#fltPop .fl .fx-l::after{content:"";position:absolute;right:0;top:5px;bottom:5px;border-right:2px dotted var(--lo)}
+#fltPop .fl .fx-row>div,#fltPop .fl .fx-one{padding:6px}
+#fltPop .fl :is(.o:not(.on):not(.more):not(.add):not(.ex),#pbAdd button,#pbPaste,#pbTaGo):not(:active){box-shadow:inset 1px 1px 0 #cfcbc4,inset -2px -2px 0 var(--lo),inset 2px 2px 0 #fff} /* on white the raised edge needs its own line */
+#fltPop .fl :is(input[type=text],textarea):not(:focus){box-shadow:inset 0 0 0 1px var(--lo),inset 2px 2px 0 #c5c1ba}
+#fltPop .fl .o.on{background:var(--blue);box-shadow:inset 2px 2px 0 #2b4468,inset -2px -2px 0 #7f9cc4;color:#fff}#fltPop .fl .o.on i{color:#dbe5f2}
+#fltPop .fl .g4 .gr{display:grid;grid-template-columns:repeat(4,1fr)}#fltPop .fl .g4 .o{padding:0}
+#fltPop .yr .val{line-height:16px;padding-bottom:2px}
+#fltPop .fl .pbl{margin:0;padding:0;box-shadow:none}#fltPop .fl .pbli+.pbli{border-top:1px dotted #98949a}
 .pbl{background:#fff;box-shadow:var(--in);padding:2px}.pbli{position:relative;display:flex;align-items:center;gap:6px;height:24px;padding:0 2px 0 5px;cursor:pointer}.pbli.on{background:#dfe7f1}.pbli .cb{flex:none;width:10px;height:10px;background:#fff;box-shadow:inset 0 0 0 1px #8d8a92}.pbli.on .cb{background:var(--blue)}
 .pbn{min-width:0;line-height:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pbli small{color:var(--t);white-space:nowrap}.pbli small.pbw{color:#a02c4a}.pbt{flex:none;font-size:11px;color:var(--t)}
 .pbi{width:22px;height:20px;padding:0;background:none;box-shadow:none}.pbm{position:absolute;right:0;top:100%;z-index:6;padding:2px;background:var(--face);border:2px solid var(--k)}.pbm button{display:flex;justify-content:flex-start;width:100%;background:none;box-shadow:none}.pbm hr{border:0;border-top:1px dotted #98949a;margin:2px 0}.pbm .dg{color:#a02c4a}
