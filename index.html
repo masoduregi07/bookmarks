@@ -1638,15 +1638,28 @@ function zoomAt(z,px,py){z=Math.max(1,Math.min(8,z));const [cx,cy]=zoomCenter();
     if(now-t.t>250||Math.hypot(e.clientX-t.x,e.clientY-t.y)>12){lastTap=null;return} // not a tap (held or moved)
     if(lastTap&&now-lastTap.t<320&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<40){lastTap=null;ZM.z>1.01?zoomReset():zoomAt(2,e.clientX,e.clientY);ZM.used=true}
     else lastTap={x:e.clientX,y:e.clientY,t:now}});
-  stage.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
-    if(pinch&&pts.size>=2){const [a,b]=[...pts.values()],d=Math.hypot(a.x-b.x,a.y-b.y),mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
+  const pinchTo=(a,b)=>{const d=Math.hypot(a.x-b.x,a.y-b.y),mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
       // two fingers held close together = pan: their gap jitters a few px, which used to swing the scale below 1 and snap the view back.
       // scaling starts only once the gap clearly changes, measured from that moment (no jump)
       if(!pinch.sc&&Math.abs(d-pinch.d)>Math.max(24,pinch.d*.15)){pinch.sc=true;pinch.d=Math.max(d,1);pinch.z=ZM.z}
       ZM.tx+=mx-pinch.mx;ZM.ty+=my-pinch.my;pinch.mx=mx;pinch.my=my;
-      if(pinch.sc)zoomAt(pinch.z*d/pinch.d,mx,my);else{zoomClamp();zoomApply()}}
+      if(pinch.sc)zoomAt(pinch.z*d/pinch.d,mx,my);else{zoomClamp();zoomApply()}};
+  // fingers: two-finger zoom runs on touch events. On iPad the picture can be dragged to other apps, and Safari's own lift / callout
+  // could take the fingers away from the pointer events mid-pinch; claiming the second finger here keeps the gesture ours (one-finger long press still lifts)
+  let tp=false,gz=0;const tPts=e=>{const l=[...e.touches].filter(q=>q.touchType!=='stylus'&&ok(q));return l.length>=2&&!(DR.cur&&DR.cur.ptype==='pen')?l.slice(0,2).map(q=>({x:q.clientX,y:q.clientY})):null};
+  const tStart=e=>{const l=tPts(e);if(!l){tp=false;return}if(e.cancelable)e.preventDefault();const [a,b]=l;
+    tp=true;gz=0;pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:ZM.z,mx:(a.x+b.x)/2,my:(a.y+b.y)/2,sc:false};drag=null;tap=null;lastTap=null;ZM.used=true};
+  stage.addEventListener('touchstart',tStart,{passive:false});
+  stage.addEventListener('touchmove',e=>{if(!tp)return;const l=tPts(e);if(!l)return;if(e.cancelable)e.preventDefault();if(!pinch)tStart(e);pinchTo(...l)},{passive:false});
+  const tEnd=e=>{if(!tp)return;if(tPts(e))tStart(e);else{tp=false;pinch=null}};stage.addEventListener('touchend',tEnd);stage.addEventListener('touchcancel',tEnd);
+  // Safari trackpad pinch (and a finger pinch whose touches never arrived)
+  stage.addEventListener('gesturestart',e=>{gz=!tp&&!pinch&&ok(e)?ZM.z:0});
+  stage.addEventListener('gesturechange',e=>{e.preventDefault();if(gz&&!tp){ZM.used=true;zoomAt(gz*e.scale,e.clientX,e.clientY)}});
+  stage.addEventListener('gestureend',()=>{gz=0});
+  stage.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(tp)return;
+    if(pinch&&pts.size>=2)pinchTo(...pts.values());
     else if(drag){ZM.tx=drag.tx+e.clientX-drag.x;ZM.ty=drag.ty+e.clientY-drag.y;zoomClamp();zoomApply()}});
-  const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(!pts.size){drag=null;return}
+  const up=e=>{pts.delete(e.pointerId);if(tp&&e.type==='pointercancel')return;if(pts.size<2)pinch=null;if(!pts.size){drag=null;return}
     // one finger lifted mid-gesture: the other keeps panning from where it is
     if(pts.size===1&&ZM.z>1.01){const [q]=[...pts.values()];drag={x:q.x,y:q.y,tx:ZM.tx,ty:ZM.ty}}
     else if(pts.size>=2){const [a,b]=[...pts.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:ZM.z,mx:(a.x+b.x)/2,my:(a.y+b.y)/2,sc:false}}};
