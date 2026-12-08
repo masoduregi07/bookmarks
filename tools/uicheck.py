@@ -14,7 +14,7 @@ TOL={'webkit':2.0,'chromium':2.5}
 SCENES=[('main',None),('menu',('click','#menuBtn'))]+[(f'filter:{t}',('flt',t)) for t in TABS if t!='3d']+[('grid',('click','#toolBtn|#gBtn')),('settings',('click','#setBtn')),('links',('click','#lnkBtn')),('log',('click','#calBtn')),('fav',('click','#favOpenBtn')),('timer',('click','#tmrBtn')),('draw',('click','#toolBtn|#dBtn')),('measure',('click','#toolBtn|#mBtn')),('tool3d',('click','[data-tab="3d"]|#toolBtn'))]
 if '--studio' in sys.argv:
   URL=URL.replace('index.html','studio.html');SEL='.bt,.w .tt,.ln,.w.h .tx,.sc'
-  SCENES=[('main',None),('collect',('click','[data-v=col]')),('ana',('click','[data-v=ana]')),('practice',('click','[data-v=pr]')),('settings',('click','#setBtn')),('import',('click','#bImp'))]
+  SCENES=[('main',None),('ana',('click','[data-v=ana]')),('practice',('click','[data-v=pr]')),('settings',('click','#setBtn')),('import',('click','#bImp'))]
 async def scene(pg,s):
   if s is None:return
   k,v=s
