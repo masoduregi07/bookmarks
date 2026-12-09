@@ -279,9 +279,9 @@ kbd{font:inherit}#kcList kbd,.wz kbd{display:inline-flex;align-items:center;just
 .wz .t{font-weight:700}.wz .box{display:flex;flex-direction:column;gap:8px;padding:8px;background:#fff;box-shadow:var(--in)}.wz .s{line-height:22px;color:var(--t);word-break:keep-all}.wz kbd{height:18px;color:var(--k);cursor:default}.wz .act,.wz .key{display:flex;gap:2px}.wz .key input{flex:1;box-shadow:var(--in),inset 0 0 0 1px #c5c1ba}
 #wzRes:empty{display:none}.wz .res{display:flex;align-items:center;gap:6px;padding:4px 7px;line-height:1.5;background:var(--face)}.wz .res.ok{background:var(--mint)}.wz .res.err{background:var(--pink)}.wz .res svg{width:8px;height:8px}.wz .note{color:var(--t);font-size:11px;line-height:1.5}.wz .btns{display:flex;justify-content:space-between}
 /* toast · tooltip */
-#toasts{position:fixed;width:max-content;left:50%;top:calc(60px + env(safe-area-inset-top));transform:translateX(-50%);z-index:90;display:flex;flex-direction:column;align-items:center;gap:4px;max-width:calc(100% - 24px);pointer-events:none}
-.toast{display:flex;align-items:center;min-height:24px;max-width:100%;padding:4px 10px;background:var(--k);color:#fff;line-height:16px;animation:tin .12s steps(3)}.toast.err{background:#8f2f48}.toast.out{animation:tout .12s steps(3) forwards}
-@keyframes tin{from{opacity:0}}@keyframes tout{to{opacity:0}}
+#toasts{position:fixed;width:max-content;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:90;display:flex;flex-direction:column;align-items:center;gap:6px;max-width:calc(100% - 24px);pointer-events:none}
+.toast{display:flex;align-items:center;gap:8px;min-height:30px;max-width:100%;padding:6px 14px 6px 10px;background:var(--pane);color:var(--k);line-height:16px;box-shadow:inset 1px 1px 0 #fff,inset -1px -1px 0 #34323a,inset 2px 2px 0 #fbfaf7,inset -2px -2px 0 #a9a5a0,3px 3px 0 rgba(52,50,58,.16);animation:tin .16s steps(4)}.toast::before{content:"";flex:none;width:4px;align-self:stretch;background:var(--blue)}.toast.err::before{background:#c8466a}.toast.out{animation:tout .12s steps(3) forwards}
+@keyframes tin{from{opacity:0;transform:translateY(-8px)}}@keyframes tout{to{opacity:0;transform:translateY(-8px)}}
 .tipbox{position:fixed;z-index:95;padding:5px 8px;background:var(--k);color:#fff;white-space:nowrap;pointer-events:none}.tipbox small{color:#c5c1ba}
 @media (hover:none),(pointer:coarse){.tipbox{display:none}}
 /* UI 숨김 */
