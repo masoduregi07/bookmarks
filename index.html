@@ -242,7 +242,9 @@ kbd{font:inherit}#kcList kbd,.wz kbd{display:inline-flex;align-items:center;just
 @media (hover:hover){.fv-menu :is(label:not(.off),.nf):hover{background:var(--blue);color:#fff}}
 .fv-ask{display:flex;align-items:center;gap:2px;padding:4px;max-width:calc(100vw - 16px)}.fv-ask input{width:150px}.fv-cf span{padding:2px 8px 2px 6px;line-height:1.5}.fv-cf span small{margin-left:6px;color:var(--t)}.fv-cf .dg{display:inline-flex;background:var(--pink);box-shadow:inset 2px 2px 0 #fff0f3,inset -2px -2px 0 #d1909f;font-weight:700}.fv-cf .go,#favAskOk{background:var(--yel);box-shadow:inset 2px 2px 0 #fff6d8,inset -2px -2px 0 #cfb05a;font-weight:700}
 .lgghost{position:fixed;z-index:80;width:72px;aspect-ratio:1;box-shadow:0 0 0 2px var(--blue);opacity:.9;pointer-events:none;background:#d3cfc8 center/cover;transform:translate(-50%,-60%)}
-.lktop{display:flex;align-items:center;justify-content:space-between}.lktop label{display:flex;align-items:center;gap:6px;cursor:pointer}
+/* only the list scrolls; 내 링크 추가 stays at the bottom */
+#lnkP>.b{overflow:hidden}#lnkBody{flex:1 1 auto;min-height:0}.lk-scroll{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:6px;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.lk-scroll .lk-sec{position:sticky;top:0;z-index:1;background:var(--face)}
 #lnkBody{display:flex;flex-direction:column;gap:6px}.lk-sec{display:flex;justify-content:space-between;color:var(--t)}.lk-list{padding:2px;background:#fff;box-shadow:var(--in)}.lk-list .r{display:flex;align-items:center}.lk-list .r+.r{border-top:1px dotted #98949a}
 .lk{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:6px;text-decoration:none}.lk .fav{flex:none;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:11px}.lk .tx{min-width:0;display:flex;flex-direction:column;gap:3px}.lk .nm,.lk .ds{line-height:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lk .ds{color:var(--t);font-size:11px}.lk .me{background:var(--yel);padding:0 3px;margin-right:4px}
 .lk-list :is(.st,.del){width:26px;height:36px;padding:0;background:none;box-shadow:none;color:#8d8a92}.lk-list .st.on{color:#c28a00}.lk-list :is(.st,.del) svg{width:14px;height:14px}@media (hover:hover){.lk-list .r:hover{background:#eeebe5}}
@@ -287,7 +289,7 @@ body.zen #tk,body.zen #main>.w{display:none!important}
 #peek{position:absolute;right:0;bottom:0;z-index:9;display:none;padding:40px 10px 10px 40px}body.zen #peek{display:block}#uiShow{opacity:.55}
 @media (hover:hover){#uiShow{opacity:.35}#peek:hover #uiShow,#uiShow:focus-visible{opacity:1}}
 /* fingers: taller rows and choices */
-@media (pointer:coarse){.ln{height:28px}.o{height:26px;padding:0 8px}.gr,.src,.wk-list{gap:3px}.fx-l{line-height:26px}.pbli{height:30px}.pbi{width:28px;height:28px}.cgrid .d{height:28px}.chk,.lktop label,.ft label{height:28px}.adv2{height:28px}.al .e button{height:24px}
+@media (pointer:coarse){.ln{height:28px}.o{height:26px;padding:0 8px}.gr,.src,.wk-list{gap:3px}.fx-l{line-height:26px}.pbli{height:30px}.pbi{width:28px;height:28px}.cgrid .d{height:28px}.chk,.ft label{height:28px}.adv2{height:28px}.al .e button{height:24px}
   .fv-gr .x,.fv-gr .f{width:22px;height:22px}.fv-gr .f{right:26px}#dLay{width:218px}#dLay .eye{width:26px;height:26px}#dLay .row,#dLay .org{height:34px}#dPop .pc{height:26px}#zoomMenu button{height:28px}.fv-menu label,.fv-menu .nf,.fv-menu small{height:30px}.xb::after{inset:-11px -5px}.xb:last-child::after{right:-12px}.mdd .it{height:28px}#kcList kbd{height:24px;min-width:24px}}
 /* 화면 분할 · 세로 · 폰 */
 @media (max-width:859px){
@@ -351,7 +353,7 @@ body.zen #tk,body.zen #main>.w{display:none!important}
 </section>
 <section id="lnkP" class="w hidden" aria-label="크로키 링크">
   <div class="tt" data-mv><span>크로키 링크</span><i></i><button class="xb" id="lnkFull" aria-label="전체 화면"><svg class="ph" width="8" height="8" viewBox="0 0 256 256" aria-hidden="true"><path d="M220,48V88a12,12,0,0,1-24,0V60H168a12,12,0,0,1,0-24h40A12,12,0,0,1,220,48ZM88,196H60V168a12,12,0,0,0-24,0v40a12,12,0,0,0,12,12H88a12,12,0,0,0,0-24Zm120-40a12,12,0,0,0-12,12v28H168a12,12,0,0,0,0,24h40a12,12,0,0,0,12-12V168A12,12,0,0,0,208,156ZM88,36H48A12,12,0,0,0,36,48V88a12,12,0,0,0,24,0V60H88a12,12,0,0,0,0-24Z"/></svg></button><button class="xb" id="lnkX" aria-label="닫기"><svg class="ph" width="8" height="8" viewBox="0 0 256 256" aria-hidden="true"><path d="M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z"/></svg></button></div>
-  <div class="b"><div class="lktop"><label data-tip="누드 포함 사이트 보기"><input type="checkbox" id="lnkNude">누드 포함</label><button id="lnkRnd"><svg class="ph" width="14" height="14" viewBox="0 0 256 256" aria-hidden="true"><path d="M240.49,175.51a12,12,0,0,1,0,17l-24,24a12,12,0,0,1-17-17L203,196h-2.09a76.17,76.17,0,0,1-61.85-31.83L97.38,105.78A52.1,52.1,0,0,0,55.06,84H32a12,12,0,0,1,0-24H55.06a76.17,76.17,0,0,1,61.85,31.83l41.71,58.39A52.1,52.1,0,0,0,200.94,172H203l-3.52-3.51a12,12,0,0,1,17-17Zm-95.62-72.62a12,12,0,0,0,16.93-1.13A52,52,0,0,1,200.94,84H203l-3.52,3.51a12,12,0,0,0,17,17l24-24a12,12,0,0,0,0-17l-24-24a12,12,0,0,0-17,17L203,60h-2.09a76,76,0,0,0-57.2,26A12,12,0,0,0,144.87,102.89Zm-33.74,50.22a12,12,0,0,0-16.93,1.13A52,52,0,0,1,55.06,172H32a12,12,0,0,0,0,24H55.06a76,76,0,0,0,57.2-26A12,12,0,0,0,111.13,153.11Z"/></svg>아무 곳이나</button></div><div id="lnkBody"></div></div>
+  <div class="b"><div id="lnkBody"></div></div>
 </section>
 
 <section id="gPop" class="w hidden" role="dialog" aria-label="분할">
@@ -2233,7 +2235,7 @@ async function favSrc(x){if(!x.blob)return M(thumbOf(x));if(FAV.urls[x.id])retur
   return x.rid&&SYNC.url&&(x.rsig||SP&&SP.tok)?`${SYNC.url.replace(/\/+$/,'')}/img/${x.rid}?`+(x.rsig?'s='+x.rsig:'t='+encodeURIComponent(SP.tok)):''} // uploaded on another device: from the R2 store
 function favSync(){const b=$('#favBtn'),it=curItem(),on=!!favFind(it);b.disabled=!!(!it||pkUp()||!msg.classList.contains('hidden')||(it.favId&&!on)); // a removed upload can't be re-added from the stage
   b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.dataset.tip=on?'보관함에서 빼기':'보관함에 담기'}
-function favCount(){$('#favTabN').textContent=FAV.items.length||'';$('#calTabN').textContent=(()=>{const n=LOG.filter(r=>r.date===dkey(new Date())).length;return n||''})();$('#lnkN').textContent=lnkAll().filter(x=>LK.nude||!x.nude).length}
+function favCount(){$('#favTabN').textContent=FAV.items.length||'';$('#calTabN').textContent=(()=>{const n=LOG.filter(r=>r.date===dkey(new Date())).length;return n||''})();$('#lnkN').textContent=lnkAll().length}
 async function favToggle(){if(pkUp())return toast('목록에서 컷을 먼저 고르기');let it=curItem();if(!it||!msg.classList.contains('hidden'))return;
   if(it.kind==='3d'&&!it.url){if(!M3||c3d.classList.contains('hidden'))return;const m=await M3;it.url=m.snapshot(320)}
   const ex=favFind(it),b=$('#favBtn');
@@ -2424,27 +2426,23 @@ function lnkCard(x,i){const fav=LK.fav.includes(x.id);
   return `<div class="r"><a class="lk" href="${esc(x.u)}" target="_blank" rel="noopener noreferrer" title="${esc(x.u)}"><span class="fav" style="background:${LCOL[i%LCOL.length]}">${esc(x.ab||lnkAb(x.n))}</span>
   <span class="tx"><span class="nm">${esc(x.n)}</span><span class="ds">${x.mine?'<span class="me">내 링크</span>':''}${esc(x.d||x.u.replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,''))}</span></span></a>
   <button class="st${fav?' on':''}" data-lstar="${esc(x.id)}" aria-label="즐겨찾기">${fav?L_IC.on:L_IC.off}</button>${x.mine?`<button class="del" data-ldel="${esc(x.id)}" aria-label="링크 지우기">${L_IC.x}</button>`:''}</div>`}
-function renderLnk(){const all=lnkAll(),idx=new Map(all.map((x,i)=>[x.id,i])),vis=all.filter(x=>LK.nude||!x.nude);
+function renderLnk(){const all=lnkAll(),idx=new Map(all.map((x,i)=>[x.id,i])),vis=all;
   const fav=vis.filter(x=>LK.fav.includes(x.id)),rest=vis.filter(x=>!LK.fav.includes(x.id));
   const sec=(t,l)=>l.length?`<div class="lk-sec"><span>${t}</span><span>${l.length}</span></div><div class="lk-list">${l.map(x=>lnkCard(x,idx.get(x.id))).join('')}</div>`:'';
   const form=lnkForm?`<form class="lk-form" id="lnkF"><div class="fx-row"><span class="fx-l">이름</span><input type="text" name="n" required placeholder="예: 내 포즈 모음" autocomplete="off"></div>
     <div class="fx-row"><span class="fx-l">주소</span><input type="text" name="u" required placeholder="https://" autocomplete="off" inputmode="url"></div>
     <div class="fx-row"><span class="fx-l">설명</span><input type="text" name="d" placeholder="선택" autocomplete="off"></div>
     <div class="btns"><button type="button" id="lnkFx">취소</button><button type="submit" class="pri">추가</button></div></form>`:'<button id="lnkAdd"><svg class="ph" width="14" height="14" viewBox="0 0 256 256" aria-hidden="true"><path d="M228,128a12,12,0,0,1-12,12H140v76a12,12,0,0,1-24,0V140H40a12,12,0,0,1,0-24h76V40a12,12,0,0,1,24,0v76h76A12,12,0,0,1,228,128Z"/></svg>내 링크 추가</button>';
-  $('#lnkNude').checked=LK.nude;
-  $('#lnkBody').innerHTML=`
-  ${sec('즐겨찾기',fav)}${sec('전체',rest)}${form}`;
+    $('#lnkBody').innerHTML=`
+  <div class="lk-scroll">${sec('즐겨찾기',fav)}${sec('전체',rest)}</div>${form}`;
   if(lnkForm){const f=$('#lnkF');f.n.value=f.dataset.n||'';f.n.focus()}}
 $('#lnkBtn').onclick=()=>winShow('lnk',!lnkOpen);$('#lnkX').onclick=()=>winShow('lnk',false);
 $('#lnkFull').onclick=()=>{lnkFull=!lnkFull;$('#lnkP').classList.toggle('full',lnkFull);$('#lnkFull').setAttribute('aria-label',lnkFull?'창으로 줄이기':'전체 화면');fullIcon($('#lnkFull'),lnkFull);dock()};
 $('#lnkP').addEventListener('click',e=>{const t=e.target;
   const s=t.closest('[data-lstar]');if(s){const id=s.dataset.lstar;LK.fav=LK.fav.includes(id)?LK.fav.filter(x=>x!==id):[...LK.fav,id];saveLk();renderLnk();return}
   const d=t.closest('[data-ldel]');if(d){const x=LK.mine.find(m=>m.id===d.dataset.ldel);LK.mine=LK.mine.filter(m=>m!==x);LK.fav=LK.fav.filter(f=>f!==d.dataset.ldel);saveLk();renderLnk();if(x)toast(`"${x.n}" 지움`);return}
-  if(t.closest('#lnkRnd')){const l=lnkAll().filter(x=>LK.nude||!x.nude);if(!l.length)return;const x=l[rnd(l.length)];
-    window.open(x.u,'_blank','noopener');toast('오늘의 사이트 · '+x.n,'ok');return}
   if(t.closest('#lnkAdd')){lnkForm=true;renderLnk();return}
   if(t.closest('#lnkFx')){lnkForm=false;renderLnk();return}});
-$('#lnkP').addEventListener('change',e=>{if(e.target.id==='lnkNude'){LK.nude=e.target.checked;saveLk();renderLnk()}});
 $('#lnkP').addEventListener('submit',e=>{e.preventDefault();const f=e.target,n=f.n.value.trim();let u=f.u.value.trim();if(!n||!u)return;
   if(!/^https?:\/\//i.test(u))u='https://'+u;try{u=new URL(u).href}catch(_){toast('주소 형식 오류','err');return}
   if(lnkAll().some(x=>x.u===u)){toast('이미 있는 링크','err');return}
