@@ -122,9 +122,9 @@ body:is(.draw,.meas,.zen) #stTop,body.pkon #info{display:none}
 .cn .sl{align-self:stretch;padding:2px;background:#fff;box-shadow:var(--in);text-align:left}.cn .sl .r{display:flex;align-items:center;gap:8px;padding:6px}.cn .sl .r+.r{border-top:1px dotted #98949a}.cn .sl .r>span{flex:1;display:flex;flex-direction:column}.cn .sl .ds{color:var(--t);font-size:11px}.cn .sl .r button{margin:0}
 .svi{width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;background:var(--sky);flex:none}.svi.px{background:var(--mint)}
 /* 여러 장 보기: rows that fill the screen */
-#pick{position:absolute;inset:0;z-index:3;background:var(--bg)}
-#pick .pkg{position:absolute;inset:0;display:flex;flex-direction:column;gap:2px}#pick .pr{flex:1 1 0;min-height:0;display:flex;gap:2px}
-#pick .t{position:relative;flex:var(--ar) 1 0;min-width:0;cursor:pointer}#pick .t>span{position:absolute;inset:0;display:block;background:#d3cfc8;overflow:hidden}
+#pick{position:absolute;inset:0;z-index:3;background:var(--bg) radial-gradient(#c9c5be 1px,transparent 1.4px) 0 0/8px 8px;--o:24px;--g:12px}@media (max-width:599px){#pick{--o:12px;--g:8px}}
+#pick .pkg{position:absolute;inset:var(--o);display:flex;flex-direction:column;gap:var(--g)}#pick .pr{flex:1 1 0;min-height:0;display:flex;gap:var(--g)}
+#pick .t{position:relative;flex:var(--ar) 1 0;min-width:0;cursor:pointer}#pick .t>span{position:absolute;inset:0;display:block;background:#d3cfc8;overflow:hidden;box-shadow:0 0 0 2px var(--k)}
 #pick .t img{width:100%;height:100%;display:block;object-fit:cover;-webkit-user-drag:none;user-select:none;-webkit-touch-callout:none}
 #pick .t u{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-decoration:none;color:var(--t)}
 #pick .t.ld>span{animation:pkld 1.2s steps(2) infinite}@keyframes pkld{50%{opacity:.55}}
@@ -1611,7 +1611,7 @@ $('#wzDim').addEventListener('click',closeWiz);
   nav.addEventListener('click',e=>{if(sup){e.stopPropagation();e.preventDefault()}},true);nav.addEventListener('contextmenu',e=>e.preventDefault());
   nav.addEventListener('touchmove',e=>{if(st&&st.on)e.preventDefault()},{passive:false})})();
 // ---------- zoom (pinch / wheel / drag / double-tap) for still images
-const ZM={z:1,tx:0,ty:0,used:false};
+const ZM={z:1,tx:0,ty:0};
 // will-change only while the picture is moving: a layer that keeps it is drawn once and then stretched (soft image at high zoom);
 // dropping it after the gesture makes the browser redraw the picture sharp at the new size
 let zWc=0;
@@ -1632,12 +1632,12 @@ function zoomAt(z,px,py){z=Math.max(1,Math.min(8,z));const [cx,cy]=zoomCenter();
   stage.addEventListener('wheel',e=>{if(!ok(e))return;e.preventDefault();zoomAt(ZM.z*Math.exp(-e.deltaY*(e.ctrlKey?.01:.0018)),e.clientX,e.clientY)},{passive:false});
   stage.addEventListener('dblclick',e=>{if(MS.on||!ok(e)||Date.now()-touchAt<800)return;ZM.z>1.01?zoomReset():zoomAt(2,e.clientX,e.clientY)}); // touch handles its own double-tap
   stage.addEventListener('pointerdown',e=>{if(!ok(e))return;if(e.isPrimary){pts.clear();pinch=null;drag=null}pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(e.pointerType!=='mouse')touchAt=Date.now();
-    if(pts.size===2){const [a,b]=[...pts.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:ZM.z,mx:(a.x+b.x)/2,my:(a.y+b.y)/2,sc:false};drag=null;tap=null;lastTap=null;ZM.used=true}
+    if(pts.size===2){const [a,b]=[...pts.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:ZM.z,mx:(a.x+b.x)/2,my:(a.y+b.y)/2,sc:false};drag=null;tap=null;lastTap=null}
     else if(pts.size===1){if(MS.on){tap=null;return}tap=e.pointerType!=='mouse'?{id:e.pointerId,x:e.clientX,y:e.clientY,t:Date.now()}:null;
       if(ZM.z>1.01){drag={x:e.clientX,y:e.clientY,tx:ZM.tx,ty:ZM.ty};try{stage.setPointerCapture(e.pointerId)}catch(_){}}}});
   stage.addEventListener('pointerup',e=>{const t=tap;tap=null;if(!t||t.id!==e.pointerId)return;const now=Date.now();
     if(now-t.t>250||Math.hypot(e.clientX-t.x,e.clientY-t.y)>12){lastTap=null;return} // not a tap (held or moved)
-    if(lastTap&&now-lastTap.t<320&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<40){lastTap=null;ZM.z>1.01?zoomReset():zoomAt(2,e.clientX,e.clientY);ZM.used=true}
+    if(lastTap&&now-lastTap.t<320&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<40){lastTap=null;ZM.z>1.01?zoomReset():zoomAt(2,e.clientX,e.clientY)}
     else lastTap={x:e.clientX,y:e.clientY,t:now}});
   const pinchTo=(a,b)=>{const d=Math.hypot(a.x-b.x,a.y-b.y),mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
       // two fingers held close together = pan: their gap jitters a few px, which used to swing the scale below 1 and snap the view back.
@@ -1649,13 +1649,13 @@ function zoomAt(z,px,py){z=Math.max(1,Math.min(8,z));const [cx,cy]=zoomCenter();
   // could take the fingers away from the pointer events mid-pinch; claiming the second finger here keeps the gesture ours (one-finger long press still lifts)
   let tp=false,gz=0;const tPts=e=>{const l=[...e.touches].filter(q=>q.touchType!=='stylus'&&ok(q));return l.length>=2&&!(DR.cur&&DR.cur.ptype==='pen')?l.slice(0,2).map(q=>({x:q.clientX,y:q.clientY})):null};
   const tStart=e=>{const l=tPts(e);if(!l){tp=false;return}if(e.cancelable)e.preventDefault();const [a,b]=l;
-    tp=true;gz=0;pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:ZM.z,mx:(a.x+b.x)/2,my:(a.y+b.y)/2,sc:false};drag=null;tap=null;lastTap=null;ZM.used=true};
+    tp=true;gz=0;pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:ZM.z,mx:(a.x+b.x)/2,my:(a.y+b.y)/2,sc:false};drag=null;tap=null;lastTap=null};
   stage.addEventListener('touchstart',tStart,{passive:false});
   stage.addEventListener('touchmove',e=>{if(!tp)return;const l=tPts(e);if(!l)return;if(e.cancelable)e.preventDefault();if(!pinch)tStart(e);pinchTo(...l)},{passive:false});
   const tEnd=e=>{if(!tp)return;if(tPts(e))tStart(e);else{tp=false;pinch=null}};stage.addEventListener('touchend',tEnd);stage.addEventListener('touchcancel',tEnd);
   // Safari trackpad pinch (and a finger pinch whose touches never arrived)
   stage.addEventListener('gesturestart',e=>{gz=!tp&&!pinch&&ok(e)?ZM.z:0});
-  stage.addEventListener('gesturechange',e=>{e.preventDefault();if(gz&&!tp){ZM.used=true;zoomAt(gz*e.scale,e.clientX,e.clientY)}});
+  stage.addEventListener('gesturechange',e=>{e.preventDefault();if(gz&&!tp){zoomAt(gz*e.scale,e.clientX,e.clientY)}});
   stage.addEventListener('gestureend',()=>{gz=0});
   stage.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(tp)return;
     if(pinch&&pts.size>=2)pinchTo(...pts.values());
@@ -2110,13 +2110,19 @@ stage.addEventListener('touchstart',e=>{if(!DR.on)return;const t=e.touches[0];if
 stage.addEventListener('touchmove',e=>{if(DR.on&&DR.cur&&DR.cur.ptype==='pen')e.preventDefault()},{passive:false});
 $('#dBtn').onclick=()=>dToggle();
 addEventListener('resize',()=>requestAnimationFrame(mDraw));
-// ---------- swipe on image (touch): left = next, right = previous
-(()=>{let sw=null;
-  stage.addEventListener('pointerdown',e=>{if(MS.on||(typeof DR!=='undefined'&&DR.on)||e.pointerType==='mouse'||S.tab==='3d'||ZM.z>1.01||e.target.closest('button,a,.chip,#stTop,#info,#zoomUi,#msg,#pick'))return;sw={x:e.clientX,y:e.clientY,t:Date.now(),id:e.pointerId}});
-  stage.addEventListener('pointerup',e=>{if(!sw||e.pointerId!==sw.id)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y,dt=Date.now()-sw.t;sw=null;
-    if(ZM.used||ZM.z>1.01){ZM.used=false;return}
-    if(dt<700&&Math.abs(dx)>60&&Math.abs(dy)<Math.abs(dx)*.6){dx<0?next():prev()}});
-  stage.addEventListener('pointercancel',()=>sw=null);
+// ---------- swipe (finger / pencil): left = next, right = previous. touch events: Safari may cancel the pointer ones on a draggable picture
+// one cut → the next cut · a cut opened from 여러 장 → its neighbour in that set · the grid itself → the next / previous set
+function swipeGo(d){const t=S.tab,P=PK[t];
+  if(pkOK(t)&&P&&!P.open){const k=P.items.indexOf(curItem())+d;
+    if(k<0||k>=P.items.length)return toast(d>0?'마지막 컷 · 다음 컷 버튼은 새 묶음':'첫 컷');return pkPick(t,k)}
+  if(d<0)return prev();if(!(pkUp()&&P&&P.loading))next()}
+(()=>{let sw=null,at=0;
+  stage.addEventListener('touchstart',e=>{const q=e.touches[0];
+    sw=e.touches.length>1||MS.on||DR.on||S.tab==='3d'||ZM.z>1.01||e.target.closest('button,a,.chip,#stTop,#info,#zoomUi,#msg')?null:{x:q.clientX,y:q.clientY,t:Date.now()}},{passive:true});
+  stage.addEventListener('touchend',e=>{const s=sw;sw=null;if(!s||e.touches.length||ZM.z>1.01)return;const q=e.changedTouches[0],dx=q.clientX-s.x,dy=q.clientY-s.y;
+    if(Date.now()-s.t<1000&&Math.abs(dx)>50&&Math.abs(dy)<Math.abs(dx)*.6){at=Date.now();swipeGo(dx<0?1:-1)}});
+  stage.addEventListener('touchcancel',()=>{sw=null});
+  stage.addEventListener('click',e=>{if(Date.now()-at<350&&!e.target.closest('button,a')){e.stopPropagation();e.preventDefault()}},true); // a swipe never also opens the tile under it
 })();
 // ---------- tooltip (header icon buttons)
 let tipEl=null;
