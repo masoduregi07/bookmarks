@@ -151,7 +151,7 @@ body.zen #stTop,body:is(.draw,.meas) #frow,body:is(.draw,.meas,.zen,.pkon) #info
 #pick .t.bad img{visibility:hidden}#pick .t.bad>span::after{content:"불러오기 실패";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--t)}
 #pick .t:is(.cur,:active)>span::before{content:"";position:absolute;z-index:1;inset:0;border:4px solid var(--yel);box-shadow:inset 0 0 0 1px var(--k);pointer-events:none}
 @media (hover:hover){#pick .t:hover>span::before{content:"";position:absolute;z-index:1;inset:0;border:4px solid var(--yel);box-shadow:inset 0 0 0 1px var(--k);pointer-events:none}}
-#pkPeek{position:absolute;z-index:5;pointer-events:none;background:#d3cfc8;box-shadow:0 0 0 1px #8f8a84;transform-origin:0 0;will-change:transform}#pkPeek img{width:100%;height:100%;display:block;object-fit:cover}
+#pkPeek{position:absolute;z-index:5;pointer-events:none;background:#d3cfc8;box-shadow:0 0 0 1px #8f8a84;transform-origin:0 0;will-change:transform}#pkPeek img{width:100%;height:100%;display:block;object-fit:cover}#pkPeek .hz{pointer-events:auto} /* the big look carries the tile heart along */
 /* 시작 · 도구 · 타이머 · 분할 */
 #menu{left:10px;bottom:8px;width:184px;max-height:calc(100% - 16px);overflow:auto;scrollbar-width:none;--c:var(--mint)}
 .tabs .ln{-webkit-touch-callout:none;touch-action:pan-y}.tabs .ln.lift{z-index:2;background:var(--yel);color:var(--k);box-shadow:0 0 0 1px var(--k)}.tabs .ln.lift .c{color:var(--t)}
@@ -975,7 +975,7 @@ function pkWire(root){root.querySelectorAll('.t img,span>img').forEach(im=>{im.o
 function pkRender(){const t=S.tab,P=PK[t];if(!P)return;const f=pkFit(t),c=Math.max(1,Math.round(P.n/Math.min(P.n,Math.max(1,Math.round(P.n/f.c))))),rs=Math.ceil(P.n/c);P.tw=Math.ceil(stage.clientWidth/c);
   // tiles split over the rows as evenly as possible (a short set never leaves one lone giant tile)
   let h='',i=0;for(let k=0;k<rs;k++){const m=Math.floor(P.n/rs)+(k<P.n%rs?1:0);h+='<div class="pr">';for(let q=0;q<m;q++)h+=pkCell(t,i++);h+='</div>'}
-  pkEl.innerHTML=`<div class="pkg">${h}</div><div id="pkPeek" class="hidden" aria-hidden="true"><img alt="" referrerpolicy="no-referrer"></div>`;pkWire(pkEl)}
+  pkEl.innerHTML=`<div class="pkg">${h}</div><div id="pkPeek" class="hidden"><img alt="" referrerpolicy="no-referrer"><button class="hz" aria-label="보관함에 담기"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M128 216S28 160 28 96a52 52 0 0 1 100-20 52 52 0 0 1 100 20c0 64-100 120-100 120z"/></svg></button></div>`;pkWire(pkEl)}
 function pkTile(t,i){if(S.tab!==t||!PK[t].open)return;const c=pkEl.querySelectorAll('.pkg .t')[i];if(!c)return pkRender();
   const d=document.createElement('div');d.innerHTML=pkCell(t,i);const n=d.firstChild;c.replaceWith(n);pkWire(n)}
 function pkSync(){const t=S.tab,P=PK[t],on=!!(pkOK(t)&&P&&P.open);
@@ -1024,16 +1024,16 @@ function pkPick(t,i){const P=PK[t],it=P&&P.items[i];if(!it)return;P.seen.add(i);
       // tiles are cropped to fill the rows, so the whole picture can come out narrower or shorter than its tile: grow it until it covers the tile with room to spare, skip it when that no longer fits
       {const k=Math.max(1,cr.width*1.2/w,cr.height*1.2/h);w*=k;h*=k;if(w>sr.width-16||h>sr.height-16)return}
       const x=Math.max(8,Math.min(sr.width-w-8,cr.left-sr.left+cr.width/2-w/2)),y=Math.max(8,Math.min(sr.height-h-8,cr.top-sr.top+cr.height/2-h/2));
-      const im=pv.firstChild;im.src=ti.src; // the tile picture right away, the sharper one when it lands
+      const im=pv.firstChild,hz=pv.querySelector('.hz');im.src=ti.src;hz.dataset.i=c.dataset.i;hz.classList.toggle('on',!!favFind(it));hz.classList.remove('pop'); // the tile picture right away, the sharper one when it lands
       const big=sizedUrl(it,w);if(big&&big!==ti.dataset.raw){const pre=new Image();pre.referrerPolicy='no-referrer';pre.onload=()=>{if(pc===c)im.src=pre.src};pre.src=M(big)}
       // open: start exactly over the tile and grow out of it
       back=`translate(${cr.left-sr.left-x}px,${cr.top-sr.top-y}px) scale(${cr.width/w},${cr.height/h})`;clearTimeout(ht);
       ease(false);Object.assign(pv.style,{left:x+'px',top:y+'px',width:Math.round(w)+'px',height:Math.round(h)+'px',transform:back});
       pv.classList.remove('hidden');pv.offsetWidth;ease(true);pv.style.transform='none'},180)});
-  pkEl.addEventListener('pointerout',e=>{if(e.pointerType==='touch')return;const c=e.target.closest('.t[data-i]');if(c&&!c.contains(e.relatedTarget))hide()});
-  pkEl.addEventListener('pointerdown',()=>{clearTimeout(pt);pc=null;const pv=pvEl();if(pv)pv.classList.add('hidden')});pkEl.addEventListener('pointerleave',hide)}
+  pkEl.addEventListener('pointerout',e=>{if(e.pointerType==='touch')return;const pv=pvEl(),to=e.relatedTarget;if(pv&&to&&pv.contains(to)&&!pv.classList.contains('hidden'))return;const c=e.target.closest('.t[data-i]');if(c&&!c.contains(to))hide();else if(pv&&pv.contains(e.target)&&!(pc&&pc.contains(to)))hide()});
+  pkEl.addEventListener('pointerdown',e=>{if(e.target.closest('#pkPeek'))return;clearTimeout(pt);pc=null;const pv=pvEl();if(pv)pv.classList.add('hidden')});pkEl.addEventListener('pointerleave',hide)}
 pkEl.addEventListener('click',e=>{const t=S.tab;if(!PK[t])return;
-  const hz=e.target.closest('.hz');if(hz){e.stopPropagation();const k=+hz.closest('.t').dataset.i;if(PK[t].items[k])favToggle(PK[t].items[k],hz);return} // the heart files the cut without opening it
+  const hz=e.target.closest('.hz');if(hz){e.stopPropagation();const k=+(hz.dataset.i??hz.closest('.t').dataset.i);if(PK[t].items[k])favToggle(PK[t].items[k],hz);return} // the heart files the cut without opening it
   const c=e.target.closest('.t[data-i]');if(c)pkPick(t,+c.dataset.i)});
 $('#pkBack').onclick=e=>{e.stopPropagation();const P=PK[S.tab];if(!P)return;P.open=true;vid.pause();pkSync()};
 function syncViewBtn(){const b=$('#viewBtn'),g=S.view==='grid';b.setAttribute('aria-pressed',g);b.dataset.tip=g?'여러 장씩 보는 중 · 눌러서 한 장 보기':'한 장씩 보는 중 · 눌러서 여러 장 보기';b.classList.toggle('hidden',S.tab==='3d')}
@@ -2274,7 +2274,7 @@ async function favSrc(x){if(!x.blob)return M(thumbOf(x));if(FAV.urls[x.id])retur
   return x.rid&&SYNC.url&&(x.rsig||SP&&SP.tok)?`${SYNC.url.replace(/\/+$/,'')}/img/${x.rid}?`+(x.rsig?'s='+x.rsig:'t='+encodeURIComponent(SP.tok)):''} // uploaded on another device: from the R2 store
 function favSync(){const b=$('#stH'),it=curItem(),on=!!favFind(it),off=!it||pkUp()||!msg.classList.contains('hidden')||(it.favId&&!on); // a removed upload can't be re-added from the stage
   b.classList.toggle('hidden',!!off);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.dataset.tip=b.ariaLabel=on?'보관함에서 빼기':'보관함에 담기';if(!off)stHPlace();
-  const P=PK[S.tab];if(P&&P.open)pkEl.querySelectorAll('.t[data-i] .hz').forEach(h=>{const x=P.items[+h.closest('.t').dataset.i];h.classList.toggle('on',!!(x&&favFind(x)))})}
+  const P=PK[S.tab];if(P&&P.open)pkEl.querySelectorAll('.t[data-i] .hz,#pkPeek .hz').forEach(h=>{const i=h.dataset.i??h.closest('.t')?.dataset.i;if(i==null)return;const x=P.items[+i];h.classList.toggle('on',!!(x&&favFind(x)))})}
 // keep the stage heart on the picture's bottom-left corner (inside the stage when the picture spills out)
 function stHPlace(){const b=$('#stH');if(b.classList.contains('hidden'))return;const m=[img,vid,c3d].find(e=>!e.classList.contains('hidden')&&e.offsetWidth);
   const M=$('#main').getBoundingClientRect(),S0=stage.getBoundingClientRect(),r=m?m.getBoundingClientRect():S0;
@@ -2283,7 +2283,7 @@ function stHPlace(){const b=$('#stH');if(b.classList.contains('hidden'))return;c
 // 담기 연출: the heart pops and a little copy of the cut flies into 보관함 on the taskbar
 function favFly(from){if(!from)return;from.classList.remove('pop');from.offsetWidth;from.classList.add('pop');
   const to=[$('#favOpenBtn'),$('#trayBtn')].find(e=>e&&e.offsetParent);if(!to||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  const t=from.closest('.t'),src=(t?t.querySelector('img'):(!img.classList.contains('hidden')&&img))?.currentSrc||'',a=from.getBoundingClientRect(),z=to.getBoundingClientRect();
+  const t=from.closest('.t,#pkPeek'),src=(t?t.querySelector('img'):(!img.classList.contains('hidden')&&img))?.currentSrc||'',a=from.getBoundingClientRect(),z=to.getBoundingClientRect();
   const f=document.createElement('div');f.className='favFly';if(src)f.style.backgroundImage=`url("${src.replace(/"/g,'%22')}")`;f.style.left=a.left+'px';f.style.top=(a.top-30)+'px';document.body.append(f);
   const dx=z.left+z.width/2-a.left-24,dy=z.top+z.height/2-a.top+12;
   const an=f.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${dx*.5}px,${Math.min(dy*.5,0)-90}px) scale(.7)`,opacity:1,offset:.45},{transform:`translate(${dx}px,${dy}px) scale(.15)`,opacity:.6}],{duration:620,easing:'cubic-bezier(.45,0,.55,1)'});
