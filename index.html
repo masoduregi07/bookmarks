@@ -103,7 +103,7 @@ body.draw #stage #img{opacity:var(--dorg,1);transition:opacity .12s}
 .hz:hover svg,.hz:focus-visible svg{fill:#ec6a92;stroke:#34323a}.hz.on svg{fill:#d8476b;stroke:#34323a}.hz.pop svg{animation:hzPop .38s ease-out}
 @keyframes hzPop{30%{transform:scale(1.6)}60%{transform:scale(.9)}}
 #stH{position:absolute;z-index:4;left:auto;bottom:auto}body:is(.pkon,.zen,.draw,.meas) #stH{display:none}
-.favFly{position:fixed;z-index:95;width:48px;height:36px;background:#d3cfc8 center/cover;box-shadow:0 0 0 1px var(--k),2px 2px 0 rgba(52,50,58,.25);pointer-events:none}
+.favFly{position:fixed;z-index:95;width:20px;height:20px;pointer-events:none}.favFly svg{width:20px;height:20px;fill:#ec6a92;stroke:#34323a;stroke-width:14;filter:drop-shadow(1px 1px 0 rgba(52,50,58,.25))}
 #favOpenBtn.bump,#trayBtn.bump{animation:trBump .32s ease-out}@keyframes trBump{40%{transform:scale(1.25);background:#f6c9d6}}
 .ct{display:inline-flex;align-items:center;justify-content:center;height:14px;min-width:14px;padding:0 3px;background:var(--yel);font-size:11px;font-weight:400}.ct:empty{display:none}
 #menuBtn.on{font-weight:700}
@@ -1033,7 +1033,7 @@ function pkPick(t,i){const P=PK[t],it=P&&P.items[i];if(!it)return;P.seen.add(i);
   pkEl.addEventListener('pointerout',e=>{if(e.pointerType==='touch')return;const pv=pvEl(),to=e.relatedTarget;if(pv&&to&&pv.contains(to)&&!pv.classList.contains('hidden'))return;const c=e.target.closest('.t[data-i]');if(c&&!c.contains(to))hide();else if(pv&&pv.contains(e.target)&&!(pc&&pc.contains(to)))hide()});
   pkEl.addEventListener('pointerdown',e=>{if(e.target.closest('#pkPeek'))return;clearTimeout(pt);pc=null;const pv=pvEl();if(pv)pv.classList.add('hidden')});pkEl.addEventListener('pointerleave',hide)}
 pkEl.addEventListener('click',e=>{const t=S.tab;if(!PK[t])return;
-  const hz=e.target.closest('.hz');if(hz){e.stopPropagation();const k=+(hz.dataset.i??hz.closest('.t').dataset.i);if(PK[t].items[k])favToggle(PK[t].items[k],hz);return} // the heart files the cut without opening it
+  const hz=e.target.closest('.hz');if(hz){e.stopPropagation();const i=hz.dataset.i??hz.closest('.t')?.dataset.i,k=+i;if(i!=null&&PK[t].items[k])favToggle(PK[t].items[k],hz);return} // the heart files the cut without opening it
   const pv=e.target.closest('#pkPeek');if(pv){const k=pv.querySelector('.hz').dataset.i;if(k!=null)pkPick(t,+k);return} // a click on the big look opens that cut
   const c=e.target.closest('.t[data-i]');if(c)pkPick(t,+c.dataset.i)});
 $('#pkBack').onclick=e=>{e.stopPropagation();const P=PK[S.tab];if(!P)return;P.open=true;vid.pause();pkSync()};
@@ -2281,13 +2281,13 @@ function stHPlace(){const b=$('#stH');if(b.classList.contains('hidden'))return;c
   const M=$('#main').getBoundingClientRect(),S0=stage.getBoundingClientRect(),r=m?m.getBoundingClientRect():S0;
   const l=Math.max(r.left,S0.left),bt=Math.min(r.bottom,S0.bottom);b.style.left=(l-M.left+5)+'px';b.style.top=(bt-M.top-24)+'px'}
 {let q=0;const go=()=>{if(!q)q=requestAnimationFrame(()=>{q=0;stHPlace()})};const mo=new MutationObserver(go);[img,vid,c3d].forEach(e=>{mo.observe(e,{attributes:true,attributeFilter:['style','class']});e.addEventListener('load',go);e.addEventListener('loadedmetadata',go)});addEventListener('resize',go)}
-// 담기 연출: the heart pops and a little copy of the cut flies into 보관함 on the taskbar
+// 담기 연출: the heart pops and a pink copy of it flies into 보관함 on the taskbar
 function favFly(from){if(!from)return;from.classList.remove('pop');from.offsetWidth;from.classList.add('pop');
   const to=[$('#favOpenBtn'),$('#trayBtn')].find(e=>e&&e.offsetParent);if(!to||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  const t=from.closest('.t,#pkPeek'),src=(t?t.querySelector('img'):(!img.classList.contains('hidden')&&img))?.currentSrc||'',a=from.getBoundingClientRect(),z=to.getBoundingClientRect();
-  const f=document.createElement('div');f.className='favFly';if(src)f.style.backgroundImage=`url("${src.replace(/"/g,'%22')}")`;f.style.left=a.left+'px';f.style.top=(a.top-30)+'px';document.body.append(f);
-  const dx=z.left+z.width/2-a.left-24,dy=z.top+z.height/2-a.top+12;
-  const an=f.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${dx*.5}px,${Math.min(dy*.5,0)-90}px) scale(.7)`,opacity:1,offset:.45},{transform:`translate(${dx}px,${dy}px) scale(.15)`,opacity:.6}],{duration:620,easing:'cubic-bezier(.45,0,.55,1)'});
+  const a=from.getBoundingClientRect(),z=to.getBoundingClientRect(),f=document.createElement('div');f.className='favFly';f.innerHTML=from.querySelector('svg').outerHTML;
+  f.style.left=a.left+'px';f.style.top=a.top+'px';document.body.append(f);
+  const dx=z.left+z.width/2-a.left-10,dy=z.top+z.height/2-a.top-10;
+  const an=f.animate([{transform:'translate(0,0) scale(1)'},{transform:`translate(${dx*.5}px,${Math.min(dy*.5,0)-80}px) scale(1.5)`,offset:.45},{transform:`translate(${dx}px,${dy}px) scale(.6)`,opacity:.8}],{duration:620,easing:'cubic-bezier(.45,0,.55,1)'});
   an.onfinish=()=>{f.remove();to.classList.remove('bump');to.offsetWidth;to.classList.add('bump')}}
 function favCount(){$('#calTabN').textContent=(()=>{const n=LOG.filter(r=>r.date===dkey(new Date())).length;return n||''})()}
 async function favToggle(cut,el){const st=!cut;if(st&&pkUp())return toast('목록에서 컷을 먼저 고르기');let it=cut||curItem();if(!it||(st&&!msg.classList.contains('hidden')))return; // cut: a tile's own heart in 여러 장 보기
