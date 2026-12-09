@@ -1001,7 +1001,9 @@ function pkPick(t,i){const P=PK[t],it=P&&P.items[i];if(!it)return;P.seen.add(i);
   // close: shrink back onto its tile, then hide
   const hide=()=>{clearTimeout(pt);pc=null;const pv=pvEl();if(!pv||pv.classList.contains('hidden'))return;
     ease(true);pv.style.transform=back;clearTimeout(ht);ht=setTimeout(()=>{if(!pc)pv.classList.add('hidden')},200)};
-  pkEl.addEventListener('pointerover',e=>{if(e.pointerType==='touch')return;const c=e.target.closest('.t[data-i]');if(!c||c===pc)return;clearTimeout(pt);pc=c;
+  // only when the window is shrunk (split screen, small window): below 70% of the screen in width or height the tiles get small enough to need it
+  const small=()=>innerWidth<screen.availWidth*.7||innerHeight<screen.availHeight*.7;
+  pkEl.addEventListener('pointerover',e=>{if(e.pointerType==='touch'||!small())return;const c=e.target.closest('.t[data-i]');if(!c||c===pc)return;clearTimeout(pt);pc=c;
     pt=setTimeout(()=>{const P=PK[S.tab],it=P&&P.items[+c.dataset.i],pv=pvEl(),ti=c.querySelector('img');if(!it||!pv||!ti||!ti.naturalWidth||pc!==c)return;
       const ar=ti.naturalWidth/ti.naturalHeight,sr=pkEl.getBoundingClientRect(),cr=c.querySelector('span').getBoundingClientRect();
       let w=Math.min(cr.width*2.2,sr.width*.55),h=w/ar;if(h>sr.height*.7){h=sr.height*.7;w=h*ar}
