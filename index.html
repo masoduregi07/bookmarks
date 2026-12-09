@@ -99,7 +99,7 @@ body.draw #stage #img{opacity:var(--dorg,1);transition:opacity .12s}
 #saveCut.done{background:var(--mint);box-shadow:inset 2px 2px 0 #8fbf9f,inset -2px -2px 0 #f0fbf4;font-weight:700}
 /* heart on each cut (bottom left): 담기 / 빼기 */
 .hz{all:unset;position:absolute;left:5px;bottom:4px;z-index:2;width:20px;height:20px;display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.hz svg{width:14px;height:14px;fill:rgba(255,255,255,.55);stroke:rgba(52,50,58,.55);stroke-width:14;transition:fill .1s}
+.hz svg{width:14px;height:14px;fill:rgba(255,255,255,.3);stroke:rgba(52,50,58,.35);stroke-width:14;transition:fill .1s}
 .hz:hover svg,.hz:focus-visible svg{fill:#ec6a92;stroke:#34323a}.hz.on svg{fill:#d8476b;stroke:#34323a}.hz.pop svg{animation:hzPop .38s ease-out}
 @keyframes hzPop{30%{transform:scale(1.6)}60%{transform:scale(.9)}}
 #stH{position:absolute;z-index:4;left:auto;bottom:auto}body:is(.pkon,.zen,.draw,.meas) #stH{display:none}
