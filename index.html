@@ -121,7 +121,7 @@ body.draw #stage #img{opacity:var(--dorg,1);transition:opacity .12s}
 #info .ic{width:18px;height:18px;background:none;box-shadow:none}#info .ic svg{width:10px;height:10px}#info .ic::after{content:"";position:absolute;inset:-8px -4px}
 #frow{flex-wrap:wrap;max-width:100%}
 #frow .set b{font-weight:400;color:var(--t)}.ex{background:var(--pink)!important;text-decoration:line-through;text-decoration-thickness:1px}
-body:is(.draw,.meas,.zen) #stTop,body:is(.draw,.meas,.zen,.pkon) #info,body.pkon #tools{display:none}
+body.zen #stTop,body:is(.draw,.meas) #frow,body:is(.draw,.meas,.zen,.pkon) #info,body.pkon #tools{display:none} /* 도구 stays while measuring or drawing: its button turns the mode off */
 #pkCnt{color:var(--t);font-variant-numeric:tabular-nums}
 #zoomUi{position:absolute;left:12px;bottom:12px;z-index:4}#zoomBtn{font-variant-numeric:tabular-nums}#zoomBtn .zc{width:10px;height:10px}
 #zoomMenu{position:absolute;left:-2px;bottom:calc(100% + 6px);padding:2px;min-width:calc(100% + 4px)}#zoomMenu button{width:100%;height:23px;padding:0 10px 0 27px;justify-content:flex-start;background:none;box-shadow:none}#zoomMenu #zoomFit{padding-left:6px;gap:7px}
@@ -251,7 +251,7 @@ kbd{font:inherit}#kcList kbd,.wz kbd{display:inline-flex;align-items:center;just
 .lk-form{display:flex;flex-direction:column;gap:4px}.lk-form .fx-row{grid-template-columns:28px 1fr;align-items:center}.lk-form .btns{display:flex;justify-content:flex-end;gap:2px}#lnkAdd{align-self:flex-start}
 #lnkP.full #lnkBody{width:100%;max-width:640px;margin:0 auto}
 /* 측정 */
-#mBar{position:absolute;left:12px;top:12px;z-index:5;max-width:calc(100% - 24px);flex-wrap:wrap}#mBar .seg{margin-right:4px}#mBar b{font-weight:400;color:var(--t)}#mBar .chip.ib{width:24px;padding:0}#mBar .nxt{display:flex;align-items:center;gap:6px;height:24px;padding:0 8px;background:#fff;box-shadow:var(--in)}#mBar .nxt i{width:8px;height:8px;background:#d8476b}
+#mBar{position:absolute;left:12px;top:56px;z-index:5;max-width:calc(100% - 24px);flex-wrap:wrap}#mBar .seg{margin-right:4px}#mBar b{font-weight:400;color:var(--t)}#mBar .chip.ib{width:24px;padding:0}#mBar .nxt{display:flex;align-items:center;gap:6px;height:24px;padding:0 8px;background:#fff;box-shadow:var(--in)}#mBar .nxt i{width:8px;height:8px;background:#d8476b}
 #mBar,#mRes,#gPop,#mov{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #mRes{min-width:150px;max-width:calc(100% - 16px);--c:var(--yl2)}#mRes table{border-collapse:collapse;width:100%}#mRes :is(td,th){height:22px;padding:0 4px;text-align:left;white-space:nowrap;font-weight:400}#mRes tr+tr td{border-top:1px dotted #98949a}#mRes :is(th,td:first-child){color:var(--t)}#mRes td.v{text-align:right;font-variant-numeric:tabular-nums}#mRes td>i{display:inline-block;width:8px;height:8px;margin-right:6px}
 #mRes .b{padding:6px 4px 4px;gap:6px}#mRes .mft{display:flex;gap:2px}#mRes .mcw{max-height:min(260px,50vh);overflow:auto;max-width:min(560px,calc(100vw - 40px))}#mRes .mdel{width:20px;height:18px;padding:0;background:none;box-shadow:none}#mRes .mempty{padding:6px 4px;color:var(--t)}
@@ -260,7 +260,7 @@ kbd{font:inherit}#kcList kbd,.wz kbd{display:inline-flex;align-items:center;just
 .mdd{padding:2px;background:#fff;box-shadow:var(--in)}.mdd .it{display:flex;align-items:center;height:23px}.mdd .it.on{background:#dfe7f1}.mdd .nm{flex:1;justify-content:flex-start;background:none;box-shadow:none}.mdd .nm small{margin-left:auto;color:var(--t)}.mdd .ib{width:24px;padding:0;background:none;box-shadow:none}.mdd input,.mname input{flex:1;min-width:0}.mname{display:flex;gap:2px}
 .mrul{padding:0 2px}.mrul svg{display:block}.mb{color:var(--t);font-size:11px}.mtag{display:inline-block;padding:2px 4px;background:#d9d5cd;font-size:11px}.mtag.up{background:var(--pink)}.mtag.dn{background:var(--sky)}
 /* 선 긋기 */
-#dSide{position:absolute;left:12px;top:12px;z-index:5;align-items:center;gap:2px;padding:4px;max-height:calc(100% - 24px)}#dSide :is(button){width:24px;padding:0}#dSide hr{width:100%;height:4px;margin:2px 0;border:0;background:linear-gradient(#b8b4ad 50%,#fff 50%)}
+#dSide{position:absolute;left:12px;top:56px;z-index:5;align-items:center;gap:2px;padding:4px;max-height:calc(100% - 68px)}#dSide :is(button){width:24px;padding:0}#dSide hr{width:100%;height:4px;margin:2px 0;border:0;background:linear-gradient(#b8b4ad 50%,#fff 50%)}
 #dColBtn i{width:12px;height:12px;background:var(--c);box-shadow:0 0 0 1px var(--k)}#dSide .t{line-height:16px;font-size:11px;font-variant-numeric:tabular-nums}
 #dSz{position:relative;width:24px;height:92px;margin:8px 0 6px;cursor:ns-resize;touch-action:none}#dSz .tr{position:absolute;left:10px;top:0;bottom:0;width:4px;background:linear-gradient(90deg,#98949a 50%,#fff 50%)}#dSz .kn{position:absolute;left:3px;width:18px;height:12px;margin-top:-6px;background:var(--face);box-shadow:var(--up),0 0 0 1px var(--k)}
 #main>#dPop{z-index:7;-webkit-user-select:none;user-select:none;padding:6px}
@@ -294,7 +294,7 @@ body.zen #tk,body.zen #main>.w{display:none!important}
 /* 화면 분할 · 세로 · 폰 */
 @media (max-width:859px){
   #tk{padding-left:8px;padding-right:8px;gap:6px}#tk .lb{display:none}#prev,#saveCut{width:24px;padding:0}#stuBtn,#zen{display:none}.s2{display:inline-flex}
-  #stTop,#mBar,#dSide{left:8px;top:8px}#stTop{right:8px}#zoomUi{left:8px;bottom:8px}#info .tx{max-width:min(240px,60vw)}
+  #stTop{left:8px;top:8px}#mBar,#dSide{left:8px;top:52px}#dSide{max-height:calc(100% - 60px)}#stTop{right:8px}#zoomUi{left:8px;bottom:8px}#info .tx{max-width:min(240px,60vw)}
   #menu{left:8px}
   #calP.full>.b{display:flex}#calP.full .cgrid .d{height:40px}#calP.full .d .tt{display:none!important}
 }
@@ -1212,7 +1212,9 @@ $('#menuBtn').onclick=()=>{const on=!winOn('#menu');if(!on&&curPop)closeP();menu
 function trayShow(on){$('#tray').classList.toggle('open',on);$('#trayBtn').classList.toggle('on',on);$('#trayBtn').setAttribute('aria-expanded',on)}
 $('#trayBtn').onclick=()=>trayShow(!$('#tray').classList.contains('open'));$('#tray').addEventListener('click',e=>{if(e.target.closest('button'))trayShow(false)},true);
 $('#tmrBtn').onclick=()=>tmrShow(!winOn('#tmr'));$('#tX').onclick=()=>tmrShow(false);addEventListener('resize',()=>winOn('#tmr')&&tmrPlace());
-document.addEventListener('pointerdown',e=>{const t=e.target;if(winOn('#menu')&&!t.closest('#menu,#menuBtn,#fltPop,#favCf,#favAsk'))menuShow(false);if(winOn('#tmr')&&!t.closest('#tmr,#tmrBtn,#tGo'))tmrShow(false);if($('#tray').classList.contains('open')&&!t.closest('#tray,#trayBtn'))trayShow(false)},true);
+document.addEventListener('pointerdown',e=>{const t=e.target;if(winOn('#menu')&&!t.closest('#menu,#menuBtn,#fltPop,#favCf,#favAsk'))menuShow(false);if(winOn('#tmr')&&!t.closest('#tmr,#tmrBtn,#tGo'))tmrShow(false);if($('#tray').classList.contains('open')&&!t.closest('#tray,#trayBtn'))trayShow(false);
+  if(winOn('#gPop')&&!t.closest('#gPop,#gBtn'))gClose(); // mini windows: X or a press anywhere else closes them
+  for(const [k,q] of[['cal','#calP'],['fav','#favP'],['lnk','#lnkP']])if(winOn(q)&&!t.closest(q+',#tray,#trayBtn,#favMenu,#favCf,#favAsk,#toasts'))winShow(k,false)},true);
 // windows on the right (측정 결과 · 레이어 · 연습 기록 · 보관함 · 링크): stacked from the top right, next column when a column is full; dragged by the title they stay where they were put
 const DOCK=['#mRes','#dLay','#calP','#favP','#lnkP'],WPOS={};
 function dock(){const M=$('#main'),W=M.clientWidth,H=M.clientHeight,g=W<760?8:12;let x=g,y=g,cw=0;if(W<860&&winOn('#mRes')&&winOn('#mBar'))y=$('#mBar').offsetTop+$('#mBar').offsetHeight+8;
