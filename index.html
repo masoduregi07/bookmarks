@@ -216,7 +216,7 @@ kbd{font:inherit}#kcList kbd,.wz kbd{display:inline-flex;align-items:center;just
 #calP,#favP,#lnkP,#mRes,#dLay{right:12px;top:12px;max-height:calc(100% - 24px)}
 #calP{width:234px;--c:var(--mint)}#favP{width:234px;--c:var(--pink)}#lnkP{width:270px;--c:var(--sky)}
 .tt[data-mv]{touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.w.drag{opacity:.92}.w.drag .tt{cursor:grabbing}
-#main>.w.full{left:0!important;right:0!important;top:0!important;bottom:0!important;width:auto;max-height:none;z-index:8}
+#main>.w.full{left:0!important;right:0!important;top:0!important;bottom:0!important;width:auto!important;height:auto!important;max-height:none;z-index:8}
 .cmon{display:flex;align-items:center;gap:2px}.cmon #calToday{font-weight:700;background:none;box-shadow:none;padding:0 5px}.cmon #calStats{margin-left:auto;white-space:nowrap}
 .cgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}.cgrid .dw{height:14px;text-align:center;color:var(--t)}.cgrid .d{position:relative;height:24px;display:flex;align-items:center;justify-content:center;background:#f6f4ef;cursor:pointer}.cgrid .d .n{display:none}
 .l1{background:#c8d7ea!important}.l2{background:#a9c0de!important}.l3{background:#7b9cc7!important}.l4{background:var(--blue)!important;color:#fff}
@@ -230,7 +230,7 @@ kbd{font:inherit}#kcList kbd,.wz kbd{display:inline-flex;align-items:center;just
 #calP.full .cyw{display:block;grid-column:1;overflow:auto}#calP.full .cday{grid-column:2;grid-row:1/span 3;border:0;padding:0}#calP.full .cio{grid-column:2}
 .cyear{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,10px);grid-auto-columns:10px;gap:2px;overflow:auto}.cyear i{background:#f6f4ef}
 .fv-fd{display:flex;flex-wrap:wrap;gap:2px}.fv-fd i{color:var(--t);font-weight:400}.fv-fd button.drop,#favP.drop>.tt{background:var(--yel)}
-.fv-hd{display:flex;align-items:center;gap:4px}.fv-hd>span{flex:1;min-width:0;display:flex;align-items:center;gap:4px}.fv-hd .sp{flex:1}.fv-h{padding-left:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fv-hd #favCurC{font-style:normal;color:var(--t)}#favBack{padding:0 6px}
+#favP>.b{gap:4px;padding:4px 6px 6px}.fv-hd{display:flex;align-items:center;gap:4px}.fv-hd>span{flex:1;min-width:0;display:flex;align-items:center;gap:4px}.fv-hd .sp{flex:1}.fv-h{padding-left:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fv-hd #favCurC{font-style:normal;color:var(--t)}#favBack{padding:0 6px}
 .fv-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px 6px;padding:3px;overflow:auto;scrollbar-width:none} /* album: one card per folder, newest four images as its cover */
 .fv-cards:empty{display:none}.fv-cards .fc{all:unset;display:flex;flex-direction:column;gap:3px;min-width:0;cursor:pointer}
 .fv-cards .mo{display:grid;grid-template:repeat(2,minmax(0,1fr))/repeat(2,minmax(0,1fr));gap:1px;aspect-ratio:1;background:#e4e1db;box-shadow:0 0 0 1px #8f8a84;overflow:hidden}.fv-cards .mo img{width:100%;height:100%;object-fit:cover;display:block}
@@ -242,7 +242,8 @@ kbd{font:inherit}#kcList kbd,.wz kbd{display:inline-flex;align-items:center;just
 .fv-gr:empty{display:none}.fv-gr .it{position:relative;aspect-ratio:1;background:#d3cfc8;cursor:pointer}.fv-gr img{width:100%;height:100%;object-fit:cover;display:block}.fv-gr .it.broken img{visibility:hidden}
 .fv-gr .x,.fv-gr .f{position:absolute;bottom:2px;width:18px;height:18px;padding:0;box-shadow:inset 1px 1px 0 #fff,inset -1px -1px 0 #8d8a92}.fv-gr .x{right:2px}.fv-gr .f{right:22px}.fv-gr :is(.x,.f) svg{width:12px;height:12px}.fv-gr .x svg{fill:#d8476b}
 @media (hover:hover){.fv-gr .it:not(:hover) :is(.x,.f){display:none}}
-#favP.full .fv-gr{display:block;columns:auto 190px;column-gap:2px;max-height:none}#favP.full .it{aspect-ratio:auto;break-inside:avoid;margin-bottom:2px}#favP.full img{height:auto;min-height:40px}
+#favP.full .fv-gr{display:block;columns:auto 190px;column-gap:2px;max-height:none}
+#favP.sized{max-width:calc(100% - 16px)}#favP.sized>.b{flex:1 1 auto}#favP.sized .fv-box{min-height:0}#favP.sized .fv-gr{flex:1 1 auto;min-height:0;max-height:none;grid-template-columns:repeat(auto-fill,minmax(72px,1fr))} /* dragged to a size: the image list fills it */#favP.full .it{aspect-ratio:auto;break-inside:avoid;margin-bottom:2px}#favP.full img{height:auto;min-height:40px}
 .fv-empty{padding:14px 0;text-align:center;color:var(--t);line-height:1.7}
 .fv-menu,.fv-ask{position:fixed;z-index:60;padding:2px;background:var(--face);border:0;box-shadow:inset 1px 1px 0 #fff,inset -1px -1px 0 #34323a,inset 2px 2px 0 #fbfaf7,inset -2px -2px 0 #a9a5a0}
 .fv-menu label,.fv-menu .nf,.fv-menu small{display:flex;align-items:center;gap:8px;height:24px;padding:0 10px 0 7px;white-space:nowrap;cursor:pointer}.fv-menu small{color:var(--t)}.fv-menu label svg{width:13px;height:13px;fill:currentColor}.fv-menu hr{border:0;border-top:1px dotted #98949a;margin:2px 0}.fv-menu .dg{color:#a02c4a}.fv-menu .off{color:#8d8a92;cursor:default}
@@ -353,7 +354,7 @@ body.zen #tk,body.zen #main>.w{display:none!important}
   <div class="tt" data-mv><span>보관함</span><i></i><button class="xb" id="favFull" aria-label="전체 화면"><svg class="ph" width="8" height="8" viewBox="0 0 256 256" aria-hidden="true"><path d="M220,48V88a12,12,0,0,1-24,0V60H168a12,12,0,0,1,0-24h40A12,12,0,0,1,220,48ZM88,196H60V168a12,12,0,0,0-24,0v40a12,12,0,0,0,12,12H88a12,12,0,0,0,0-24Zm120-40a12,12,0,0,0-12,12v28H168a12,12,0,0,0,0,24h40a12,12,0,0,0,12-12V168A12,12,0,0,0,208,156ZM88,36H48A12,12,0,0,0,36,48V88a12,12,0,0,0,24,0V60H88a12,12,0,0,0,0-24Z"/></svg></button><button class="xb" id="favX" aria-label="닫기"><svg class="ph" width="8" height="8" viewBox="0 0 256 256" aria-hidden="true"><path d="M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z"/></svg></button></div>
   <div class="b" id="favBody">
     <div class="fv-hd"><span class="fv-home"><b class="fv-h">폴더</b><span class="sp"></span><button class="ic" id="favNewF" aria-label="새 폴더" data-tip="새 폴더"><svg class="ph" width="14" height="14" viewBox="0 0 256 256" aria-hidden="true"><path d="M228,128a12,12,0,0,1-12,12H140v76a12,12,0,0,1-24,0V140H40a12,12,0,0,1,0-24h76V40a12,12,0,0,1,24,0v76h76A12,12,0,0,1,228,128Z"/></svg></button></span><span class="fv-in hidden"><button id="favBack" aria-label="폴더 목록으로" data-tip="폴더 목록으로">‹ 폴더</button><b class="fv-h" id="favCurN"></b><i id="favCurC"></i><span class="sp"></span><span class="fv-fe hidden" id="favFEdit"><button id="favRen" class="ic" aria-label="폴더 이름 바꾸기" data-tip="폴더 이름 바꾸기"><svg class="ph" width="14" height="14" viewBox="0 0 256 256" aria-hidden="true"><path d="M230.14,70.54,185.46,25.85a20,20,0,0,0-28.29,0L33.86,149.17A19.85,19.85,0,0,0,28,163.31V208a20,20,0,0,0,20,20H92.69a19.86,19.86,0,0,0,14.14-5.86L230.14,98.82a20,20,0,0,0,0-28.28ZM91,204H52V165l84-84,39,39ZM192,103,153,64l18.34-18.34,39,39Z"/></svg></button><button id="favDelF" class="ic" aria-label="폴더 삭제" data-tip="폴더 삭제"><svg class="ph" width="14" height="14" viewBox="0 0 256 256" aria-hidden="true"><path d="M216,48H180V36A28,28,0,0,0,152,8H104A28,28,0,0,0,76,36V48H40a12,12,0,0,0,0,24h4V208a20,20,0,0,0,20,20H192a20,20,0,0,0,20-20V72h4a12,12,0,0,0,0-24ZM100,36a4,4,0,0,1,4-4h48a4,4,0,0,1,4,4V48H100Zm88,168H68V72H188ZM116,104v64a12,12,0,0,1-24,0V104a12,12,0,0,1,24,0Zm48,0v64a12,12,0,0,1-24,0V104a12,12,0,0,1,24,0Z"/></svg></button></span></span><button id="favUp" class="ic" aria-label="올리기" data-tip="이미지 올리기"><svg class="ph" width="14" height="14" viewBox="0 0 256 256" aria-hidden="true"><path d="M228,144v64a12,12,0,0,1-12,12H40a12,12,0,0,1-12-12V144a12,12,0,0,1,24,0v52H204V144a12,12,0,0,1,24,0ZM96.49,80.49,116,61v83a12,12,0,0,0,24,0V61l19.51,19.52a12,12,0,1,0,17-17l-40-40a12,12,0,0,0-17,0l-40,40a12,12,0,1,0,17,17Z"/></svg></button><input type="file" id="favFile" accept="image/*" multiple hidden></div>
-    <div class="fv-box"><div class="fv-cards" id="favFolders"></div><div class="fv-tl hidden" id="favTl"><span class="sp"></span><select id="favSort" aria-label="정렬"><option value="new">최신순</option><option value="old">오래된순</option></select></div>
+    <div class="fv-box"><div class="fv-cards" id="favFolders"></div><div class="fv-tl hidden" id="favTl"><select id="favSort" aria-label="정렬"><option value="new">최신순</option><option value="old">오래된순</option></select></div>
       <div class="fv-gr" id="favGrid"></div>
       <div class="fv-empty hidden" id="favEmpty">아직 담은 이미지가 없음<br><small>아래 ♥ 또는 올리기로 추가</small></div></div>
   </div>
@@ -1228,6 +1229,24 @@ function dock(){const M=$('#main'),W=M.clientWidth,H=M.clientHeight,g=W<760?8:12
   for(const q of DOCK){const el=$(q);if(!winOn(q)||el.classList.contains('full'))continue;const p=WPOS[q],w=el.offsetWidth,h=el.offsetHeight;
     if(p){p.x=Math.max(0,Math.min(p.x,W-w));p.y=Math.max(0,Math.min(p.y,H-24));Object.assign(el.style,{left:p.x+'px',right:'auto',top:p.y+'px'});continue}
     if(y>g&&cw&&y+h>H-8&&x+cw+10+w<W-g){x+=cw+10;y=g;cw=0}Object.assign(el.style,{left:'auto',right:x+'px',top:Math.max(g,Math.min(y,H-h-8))+'px'});y+=h+10;cw=Math.max(cw,w)}}
+// 보관함: drag any edge (left · right · bottom, or a bottom corner) to size it freely
+{const W=$('#favP'),M=$('#main'),E=8;let r=null;
+ const zone=e=>{if(W.classList.contains('full'))return '';const b=W.getBoundingClientRect(),t=e.pointerType==='mouse'?E:14,x=e.clientX,y=e.clientY;if(y<b.top+22)return ''; // title bar keeps moving the window
+   const l=x-b.left<t,rt=b.right-x<t,bt=b.bottom-y<t;return (bt?'s':'')+(l?'w':rt?'e':'')};
+ const cur={s:'ns-resize',e:'ew-resize',w:'ew-resize',se:'nwse-resize',sw:'nesw-resize'};
+ W.addEventListener('pointermove',e=>{if(!r)W.style.cursor=cur[zone(e)]||''});W.addEventListener('pointerleave',()=>{if(!r)W.style.cursor=''});
+ W.addEventListener('pointerdown',e=>{const z=zone(e);if(!z||e.button>0)return;e.preventDefault();e.stopPropagation();
+   const b=W.getBoundingClientRect(),m=M.getBoundingClientRect();WPOS['#favP']={x:b.left-m.left,y:b.top-m.top}; // pinned while sizing so the far edge stays put
+   r={z,id:e.pointerId,x:e.clientX,y:e.clientY,b,m};try{W.setPointerCapture(e.pointerId)}catch(_){}},true);
+ W.addEventListener('pointermove',e=>{if(!r||e.pointerId!==r.id)return;const{z,b,m}=r,dx=e.clientX-r.x,dy=e.clientY-r.y;
+   let w=b.width,h=b.height,x=b.left-m.left;
+   if(z.includes('e'))w=Math.min(b.width+dx,m.right-b.left);
+   if(z.includes('w')){w=Math.min(b.width-dx,b.right-m.left);x=b.right-m.left-Math.max(200,w)}
+   if(z.includes('s'))h=Math.min(b.height+dy,m.bottom-b.top);
+   w=Math.max(200,w);h=Math.max(160,h);Object.assign(W.style,{width:w+'px',height:h+'px'});W.classList.add('sized');WPOS['#favP'].x=x;dock()});
+ const end=e=>{if(!r||e.pointerId!==r.id)return;r=null;W.style.cursor='';try{localStorage.setItem('favSize',JSON.stringify([W.offsetWidth,W.offsetHeight]))}catch(_){}};
+ W.addEventListener('pointerup',end);W.addEventListener('pointercancel',end);
+ try{const s=JSON.parse(localStorage.getItem('favSize'));if(s)Object.assign(W.style,{width:s[0]+'px',height:s[1]+'px'}),W.classList.add('sized')}catch(_){}}
 {const ro=new ResizeObserver(()=>dock());DOCK.forEach(q=>ro.observe($(q)));ro.observe($('#main'));
  let d=null;const M=$('#main');
  M.addEventListener('pointerdown',e=>{const t=e.target.closest('.tt[data-mv]');if(!t||e.target.closest('button')||e.button>0)return;const w=t.parentElement;if(w.classList.contains('full'))return;e.preventDefault();
@@ -2262,6 +2281,7 @@ async function favRemove(x){await favDel('items',x.id);if(x.rid&&SP&&SP.tok)api(
 $('#favBtn').onclick=e=>{e.stopPropagation();favToggle()};
 function favRender(){favCount();const fs=FAV.folders,cnt=id=>FAV.items.filter(x=>x.folders.includes(id)).length,inn=FAV.in;
   if(FAV.cur&&!fs.some(f=>f.id===FAV.cur)){FAV.cur='';FAV.in=false;return favRender()}
+  (inn?$('#favTl'):$('#favP .fv-hd')).append($('#favUp')); // inside a folder: 올리기 sits right of 정렬
   $('#favP .fv-home').classList.toggle('hidden',inn);$('#favP .fv-in').classList.toggle('hidden',!inn);$('#favFolders').classList.toggle('hidden',inn);$('#favTl').classList.toggle('hidden',!inn);
   if(!inn){ // album: 전체 + each folder, cover = newest four
     const byNew=[...FAV.items].sort((a,b)=>b.ts-a.ts),card=(id,name,list)=>`<button class="fc" data-f="${id}" aria-label="${esc(name)} 열기"><span class="mo">${list.slice(0,4).map(x=>`<img alt="" loading="lazy" referrerpolicy="no-referrer" data-id="${x.id}">`).join('')}</span><span class="nm"><b>${esc(name)}</b><i>${list.length}</i></span></button>`;
