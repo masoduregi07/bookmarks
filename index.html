@@ -944,10 +944,11 @@ async function next(){const t=S.tab;
   S.hist[t].push(S.queue[t].shift());S.pos[t]=S.hist[t].length-1;show();fill(t);
 }
 function prev(){const t=S.tab;
-  if(pkOK(t)){const H=PKH[t];if(!H||!H.length)return; // 여러 장 보기: 이전 = the set before this one
+  if(pkOK(t)){const C=PK[t];if(C&&!C.open&&C.items.length){const k=C.items.indexOf(curItem());if(k>0)return pkPick(t,k-1);if(k===0)return toast('첫 컷')} // a cut opened from the set: 이전 = its neighbour, the loaded set stays
+    const H=PKH[t];if(!H||!H.length)return; // 여러 장 보기: 이전 = the set before this one
     const P=H.pop();P.open=true;P.loading=false;P.g=fillG[t]||0;PK[t]=P;vid.pause();pkSync();prevSync();return}
   if(S.pos[t]>0){S.pos[t]--;show();pkSync()}}
-function prevSync(){const t=S.tab;$('#prev').disabled=pkOK(t)?!(PKH[t]&&PKH[t].length):S.pos[t]<=0}
+function prevSync(){const t=S.tab,C=PK[t];$('#prev').disabled=pkOK(t)?!((C&&!C.open&&C.items.indexOf(curItem())>=0)||(PKH[t]&&PKH[t].length)):S.pos[t]<=0}
 function resetQueues(tab){clearQ(tab);fill(tab)}
 // ---------- picker (보기 = 여러 장): load a set of cuts, show them as a grid, tap one to view it big
 const PK={},pkEl=$('#pick'),pkOK=t=>S.view==='grid'&&t!=='3d';
