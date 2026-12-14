@@ -304,7 +304,7 @@ body.zen #tk,body.zen #main>.w{display:none!important}
 #peek{position:absolute;right:0;bottom:0;z-index:9;display:none;padding:40px 10px 10px 40px}body.zen #peek{display:block}#uiShow{opacity:.55}
 @media (hover:hover){#uiShow{opacity:.35}#peek:hover #uiShow,#uiShow:focus-visible{opacity:1}}
 /* fingers: taller rows and choices */
-@media (pointer:coarse){.ln{height:28px}.o{height:26px;padding:0 8px}.gr,.src,.wk-list{gap:3px}.fx-l{line-height:26px}.pbli{height:30px}.pbi{width:28px;height:28px}.cgrid .d{height:28px}.chk,.ft label{height:28px}.adv2{height:28px}.al .e button{height:24px}
+@media (pointer:coarse){.fv-st button,.fv-st select,.fv-tabs button{height:24px}.fv-st .ic{width:24px}.fv-tabs button.on{height:28px}.hz::after,#info .ic::after{content:"";position:absolute;inset:-7px}.ln{height:28px}.o{height:26px;padding:0 8px}.gr,.src,.wk-list{gap:3px}.fx-l{line-height:26px}.pbli{height:30px}.pbi{width:28px;height:28px}.cgrid .d{height:28px}.chk,.ft label{height:28px}.adv2{height:28px}.al .e button{height:24px}
   .fv-gr .x,.fv-gr .f{width:22px;height:22px}.fv-gr .f{right:26px}#dLay{width:218px}#dLay .eye{width:26px;height:26px}#dLay .row,#dLay .org{height:34px}#dPop .pc{height:26px}#zoomMenu button{height:28px}.fv-menu label,.fv-menu .nf,.fv-menu small{height:30px}.xb::after{inset:-11px -5px}.xb:last-child::after{right:-12px}.mdd .it{height:28px}#kcList kbd{height:24px;min-width:24px}}
 /* 화면 분할 · 세로 · 폰 */
 @media (max-width:859px){
@@ -313,7 +313,7 @@ body.zen #tk,body.zen #main>.w{display:none!important}
   #menu{left:8px}
   #calP.full>.b{display:flex}#calP.full .cgrid .d{height:40px}#calP.full .d .tt{display:none!important}
 }
-@media (max-width:519px){#mName,#menuBtn .up,#menuBtn .ct{display:none}#menuBtn{width:24px;padding:0}#tk>div{gap:6px}}
+@media (max-width:519px){#calP,#favP,#lnkP{max-height:calc(100% - 56px)}#mName,#menuBtn .up,#menuBtn .ct{display:none}#menuBtn{width:24px;padding:0}#tk>div{gap:6px}}
 </style>
 </head>
 <body>
@@ -1235,13 +1235,16 @@ document.addEventListener('pointerdown',e=>{const t=e.target;if(winOn('#menu')&&
   for(const [k,q] of[['cal','#calP'],['fav','#favP'],['lnk','#lnkP']])if(winOn(q)&&!t.closest(q+',#tray,#trayBtn,#favMenu,#favCf,#favAsk,#toasts'))winShow(k,false)},true);
 // windows on the right (측정 결과 · 레이어 · 연습 기록 · 보관함 · 링크): stacked from the top right, next column when a column is full; dragged by the title they stay where they were put
 const DOCK=['#mRes','#dLay','#calP','#favP','#lnkP'],WPOS={};
-function dock(){const M=$('#main'),W=M.clientWidth,H=M.clientHeight,g=W<760?8:12;let x=g,y=g,cw=0;if(W<860&&winOn('#mRes')&&winOn('#mBar'))y=$('#mBar').offsetTop+$('#mBar').offsetHeight+8;
+function dock(){const M=$('#main'),W=M.clientWidth,H=M.clientHeight,g=W<760?8:12;const T=$('#tools'),tq=T.getBoundingClientRect(),mq=M.getBoundingClientRect(),tr=tq.right-mq.left,tb=tq.bottom-mq.top;let x=g,y=g,cw=0;if(W<860&&winOn('#mRes')&&winOn('#mBar'))y=$('#mBar').offsetTop+$('#mBar').offsetHeight+8;
   for(const q of DOCK){const el=$(q);if(!winOn(q)||el.classList.contains('full'))continue;const p=WPOS[q],w=el.offsetWidth,h=el.offsetHeight;
     if(p){p.x=Math.max(0,Math.min(p.x,W-w));p.y=Math.max(0,Math.min(p.y,H-24));Object.assign(el.style,{left:p.x+'px',right:'auto',top:p.y+'px'});continue}
-    if(y>g&&cw&&y+h>H-8&&x+cw+10+w<W-g){x+=cw+10;y=g;cw=0}Object.assign(el.style,{left:'auto',right:x+'px',top:Math.max(g,Math.min(y,H-h-8))+'px'});y+=h+10;cw=Math.max(cw,w)}}
+    if(y>g&&cw&&y+h>H-8&&x+cw+10+w<W-g){x+=cw+10;y=g;cw=0}
+    const y0=T.offsetParent&&W-x-w<tr+6?Math.max(y,tb+8):y; // narrow screens: start under the tool bar instead of over it
+    Object.assign(el.style,{left:'auto',right:x+'px',top:Math.max(g,Math.min(y0,H-h-8))+'px'});y=y0;y+=h+10;cw=Math.max(cw,w)}}
 // 보관함: drag any edge (left · right · bottom, or a bottom corner) to size it freely
 {const W=$('#favP'),M=$('#main'),E=8;let r=null;
- const zone=e=>{if(W.classList.contains('full'))return '';const b=W.getBoundingClientRect(),t=e.pointerType==='mouse'?E:14,x=e.clientX,y=e.clientY;if(y<b.top+22)return ''; // title bar keeps moving the window
+ const zone=e=>{if(W.classList.contains('full')||(e.pointerType!=='mouse'&&e.target.closest&&e.target.closest('button,select,input,.it,.fv-tabs')))return ''; // a finger on a control near the edge presses it
+   const b=W.getBoundingClientRect(),t=e.pointerType==='mouse'?E:14,x=e.clientX,y=e.clientY;if(y<b.top+22)return ''; // title bar keeps moving the window
    const l=x-b.left<t,rt=b.right-x<t,bt=b.bottom-y<t;return (bt?'s':'')+(l?'w':rt?'e':'')};
  const cur={s:'ns-resize',e:'ew-resize',w:'ew-resize',se:'nwse-resize',sw:'nesw-resize'};
  W.addEventListener('pointermove',e=>{if(!r)W.style.cursor=cur[zone(e)]||''});W.addEventListener('pointerleave',()=>{if(!r)W.style.cursor=''});
@@ -2298,7 +2301,7 @@ function favRender(){favCount();const fs=FAV.folders,cnt=id=>FAV.items.filter(x=
   // one level: 전체 + a tab per folder, the chosen tab's images below (new hearts go to that folder)
   const tab=(id,name,n)=>`<button role="tab" data-f="${id}" aria-selected="${FAV.cur===id}"${FAV.cur===id?' class="on"':''}>${esc(name)}<i>${n}</i></button>`;
   $('#favTabs').innerHTML=tab('','전체',FAV.items.length)+fs.map(f=>tab(f.id,f.name,cnt(f.id))).join('')+`<button class="ad" data-add aria-label="새 폴더" data-tip="새 폴더">${PLUS}</button>`;
-  const on=$('#favTabs .on');if(on)on.scrollIntoView({block:'nearest',inline:'nearest'});
+  const T=$('#favTabs'),on=T.querySelector('.on');if(on){const l=on.offsetLeft,r=l+on.offsetWidth;if(l<T.scrollLeft)T.scrollLeft=l;else if(r>T.scrollLeft+T.clientWidth)T.scrollLeft=r-T.clientWidth}
   $('#favFEdit').classList.toggle('hidden',!FAV.cur);
   let list=FAV.items.filter(x=>!FAV.cur||x.folders.includes(FAV.cur)).sort((a,b)=>FAV.sort==='new'?b.ts-a.ts:a.ts-b.ts);
   $('#favEmpty').classList.toggle('hidden',list.length>0);$('#favCnt').textContent=list.length+'개';
