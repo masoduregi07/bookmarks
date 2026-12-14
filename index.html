@@ -102,7 +102,7 @@ body.draw #stage #img{opacity:var(--dorg,1);transition:opacity .12s}
 .hz svg{width:14px;height:14px;fill:rgba(255,255,255,.3);stroke:rgba(52,50,58,.35);stroke-width:14;transition:fill .1s}
 .hz:hover svg,.hz:focus-visible svg{fill:#ec6a92;stroke:#34323a}.hz.on svg{fill:#d8476b;stroke:#34323a}.hz.pop svg{animation:hzPop .38s ease-out}
 @keyframes hzPop{30%{transform:scale(1.6)}60%{transform:scale(.9)}}
-#stH{position:absolute;z-index:4;left:auto;bottom:auto}body:is(.pkon,.zen,.draw,.meas) #stH{display:none}
+#stH{position:absolute;z-index:4;left:auto;bottom:auto;width:30px;height:30px}#stH svg{width:22px;height:22px;stroke-width:12} /* one cut on screen: a bigger heart than the tiles' */body:is(.pkon,.zen,.draw,.meas) #stH{display:none}
 .favFly{position:fixed;z-index:95;width:20px;height:20px;pointer-events:none}.favFly svg{width:20px;height:20px;fill:#ec6a92;stroke:#34323a;stroke-width:14;filter:drop-shadow(1px 1px 0 rgba(52,50,58,.25))}
 #favOpenBtn.bump,#trayBtn.bump{animation:trBump .32s ease-out}@keyframes trBump{40%{transform:scale(1.25);background:#f6c9d6}}
 .ct{display:inline-flex;align-items:center;justify-content:center;height:14px;min-width:14px;padding:0 3px;background:var(--yel);font-size:11px;font-weight:400}.ct:empty{display:none}
@@ -2273,7 +2273,7 @@ function favSync(){const b=$('#stH'),it=curItem(),on=!!favFind(it),off=!it||pkUp
 // keep the stage heart on the picture's bottom-left corner (inside the stage when the picture spills out)
 function stHPlace(){const b=$('#stH');if(b.classList.contains('hidden'))return;const m=[img,vid,c3d].find(e=>!e.classList.contains('hidden')&&e.offsetWidth);
   const M=$('#main').getBoundingClientRect(),S0=stage.getBoundingClientRect(),r=m?m.getBoundingClientRect():S0;
-  const l=Math.max(r.left,S0.left),bt=Math.min(r.bottom,S0.bottom);b.style.left=(l-M.left+5)+'px';b.style.top=(bt-M.top-24)+'px'}
+  const l=Math.max(r.left,S0.left),bt=Math.min(r.bottom,S0.bottom);b.style.left=(l-M.left+5)+'px';b.style.top=(bt-M.top-34)+'px'}
 {let q=0;const go=()=>{if(!q)q=requestAnimationFrame(()=>{q=0;stHPlace()})};const mo=new MutationObserver(go);[img,vid,c3d].forEach(e=>{mo.observe(e,{attributes:true,attributeFilter:['style','class']});e.addEventListener('load',go);e.addEventListener('loadedmetadata',go)});addEventListener('resize',go)}
 // 담기 연출: the heart pops and a pink copy of it flies into 보관함 on the taskbar
 function favFly(from){if(!from)return;from.classList.remove('pop');from.offsetWidth;from.classList.add('pop');
