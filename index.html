@@ -99,7 +99,7 @@ body.draw #stage #img{opacity:var(--dorg,1);transition:opacity .12s}
 #saveCut.done{background:var(--mint);box-shadow:inset 2px 2px 0 #8fbf9f,inset -2px -2px 0 #f0fbf4;font-weight:700}
 /* heart on each cut (bottom left): 담기 / 빼기 */
 .hz{all:unset;position:absolute;left:5px;bottom:4px;z-index:2;width:20px;height:20px;display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.hz svg{width:14px;height:14px;fill:rgba(255,255,255,.3);stroke:rgba(52,50,58,.35);stroke-width:14;transition:fill .1s}
+.hz svg{width:14px;height:14px;fill:rgba(255,255,255,.3);stroke:rgba(52,50,58,.35);stroke-width:14;transition:fill .1s;stroke-linejoin:round}
 .hz:hover svg,.hz:focus-visible svg{fill:#ec6a92;stroke:#34323a}.hz.on svg{fill:#d8476b;stroke:#34323a}.hz.pop svg{animation:hzPop .38s ease-out}
 @keyframes hzPop{30%{transform:scale(1.6)}60%{transform:scale(.9)}}
 #stH{position:absolute;z-index:4;left:auto;bottom:auto;width:30px;height:30px}#stH svg{width:22px;height:22px;stroke-width:12} /* one cut on screen: a bigger heart than the tiles' */body:is(.pkon,.zen,.draw,.meas) #stH{display:none}
@@ -323,7 +323,7 @@ body.zen #tk,body.zen #main>.w{display:none!important}
 <main id="stage">
   <div id="msg" class="hidden"></div>
   <svg id="hg" viewBox="0 0 10 12" shape-rendering="crispEdges" aria-label="불러오는 중"><path fill="currentColor" d="M0 0h10v1H0zM0 11h10v1H0zM1 1h1v2H1zM8 1h1v2H8zM2 3h1v1H2zM7 3h1v1H7zM3 4h1v1H3zM6 4h1v1H6zM3 7h1v1H3zM6 7h1v1H6zM2 8h1v1H2zM7 8h1v1H7zM1 9h1v2H1zM8 9h1v2H8z"/><path class="sd s1" d="M2 1h6v2H2zM3 3h4v1H3zM4 4h2v1H4z"/><path class="sd s2" d="M3 3h4v1H3zM4 4h2v1H4zM4 6h1v2H4zM3 10h4v1H3z"/><path class="sd s3" d="M3 8h4v1H3zM2 9h6v2H2z"/></svg>
-  <img id="img" class="hidden" alt="" referrerpolicy="no-referrer"><button id="stH" class="hz hidden" aria-label="보관함에 담기" data-tip="보관함에 담기" data-key="B"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M128 216S28 160 28 96a52 52 0 0 1 100-20 52 52 0 0 1 100 20c0 64-100 120-100 120z"/></svg></button>
+  <img id="img" class="hidden" alt="" referrerpolicy="no-referrer"><button id="stH" class="hz hidden" aria-label="보관함에 담기" data-tip="보관함에 담기" data-key="B"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M128 222C50 167 20 128 20 85 20 50 47 27 78 27c23 0 39 12.5 50 31 11-18.5 27-31 50-31 31 0 58 23 58 58 0 43-30 82-108 137z"/></svg></button>
   <canvas id="c3d" class="hidden"></canvas>
   <video id="vid" class="hidden" muted playsinline loop preload="auto" referrerpolicy="no-referrer"></video>
   <svg id="ov"></svg>
@@ -971,13 +971,13 @@ function sizedUrl(it,cssW){const w=PKSTEP.find(v=>v>=cssW*Math.min(2,devicePixel
 function pkCell(t,i){const P=PK[t],it=P.items[i],ar=PKAR[t]||16/9;
   if(!it)return `<div class="t ld" style="--ar:${ar}"><span></span></div>`;
   const src=it.kind==='vid'?it.thumb:sizedUrl(it,P.tw||320);
-  return `<div class="t${P.cur===i?' cur':''}" data-i="${i}" style="--ar:${ar}"><span>${src?`<img alt="" referrerpolicy="no-referrer" src="${esc(M(src))}" data-raw="${esc(src)}" data-full="${esc(it.url||'')}">`:'<u>영상</u>'}<button class="hz${(()=>{try{return favFind(it)?' on':''}catch(_){return ''}})()}" aria-label="보관함에 담기"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M128 216S28 160 28 96a52 52 0 0 1 100-20 52 52 0 0 1 100 20c0 64-100 120-100 120z"/></svg></button></span></div>`}
+  return `<div class="t${P.cur===i?' cur':''}" data-i="${i}" style="--ar:${ar}"><span>${src?`<img alt="" referrerpolicy="no-referrer" src="${esc(M(src))}" data-raw="${esc(src)}" data-full="${esc(it.url||'')}">`:'<u>영상</u>'}<button class="hz${(()=>{try{return favFind(it)?' on':''}catch(_){return ''}})()}" aria-label="보관함에 담기"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M128 222C50 167 20 128 20 85 20 50 47 27 78 27c23 0 39 12.5 50 31 11-18.5 27-31 50-31 31 0 58 23 58 58 0 43-30 82-108 137z"/></svg></button></span></div>`}
 function pkWire(root){root.querySelectorAll('.t img,span>img').forEach(im=>{im.onload=()=>{if(im.naturalWidth)im.closest('.t').style.setProperty('--ar',Math.max(.45,Math.min(2.6,im.naturalWidth/im.naturalHeight)).toFixed(3))};
   im.onerror=()=>{if(viaProxy(im,im.dataset.raw))return;if(im.dataset.full&&im.dataset.raw!==im.dataset.full){im.dataset.raw=im.dataset.full;delete im.dataset.px;im.src=M(im.dataset.full);return}pxHosts.delete(hostOf(im.dataset.raw));im.closest('.t').classList.add('bad')}})}
 function pkRender(){const t=S.tab,P=PK[t];if(!P)return;const f=pkFit(t),c=Math.max(1,Math.round(P.n/Math.min(P.n,Math.max(1,Math.round(P.n/f.c))))),rs=Math.ceil(P.n/c);P.tw=Math.ceil(stage.clientWidth/c);
   // tiles split over the rows as evenly as possible (a short set never leaves one lone giant tile)
   let h='',i=0;for(let k=0;k<rs;k++){const m=Math.floor(P.n/rs)+(k<P.n%rs?1:0);h+='<div class="pr">';for(let q=0;q<m;q++)h+=pkCell(t,i++);h+='</div>'}
-  pkEl.innerHTML=`<div class="pkg">${h}</div><div id="pkPeek" class="hidden"><img alt="" referrerpolicy="no-referrer"><button class="hz" aria-label="보관함에 담기"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M128 216S28 160 28 96a52 52 0 0 1 100-20 52 52 0 0 1 100 20c0 64-100 120-100 120z"/></svg></button></div>`;pkWire(pkEl)}
+  pkEl.innerHTML=`<div class="pkg">${h}</div><div id="pkPeek" class="hidden"><img alt="" referrerpolicy="no-referrer"><button class="hz" aria-label="보관함에 담기"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M128 222C50 167 20 128 20 85 20 50 47 27 78 27c23 0 39 12.5 50 31 11-18.5 27-31 50-31 31 0 58 23 58 58 0 43-30 82-108 137z"/></svg></button></div>`;pkWire(pkEl)}
 function pkTile(t,i){if(S.tab!==t||!PK[t].open)return;const c=pkEl.querySelectorAll('.pkg .t')[i];if(!c)return pkRender();
   const d=document.createElement('div');d.innerHTML=pkCell(t,i);const n=d.firstChild;c.replaceWith(n);pkWire(n)}
 function pkSync(){const t=S.tab,P=PK[t],on=!!(pkOK(t)&&P&&P.open);
