@@ -294,6 +294,7 @@ kbd{font:inherit}#kcList kbd,.wz kbd{display:inline-flex;align-items:center;just
 #wzRes:empty{display:none}.wz .res{display:flex;align-items:center;gap:6px;padding:4px 7px;line-height:1.5;background:var(--face)}.wz .res.ok{background:var(--mint)}.wz .res.err{background:var(--pink)}.wz .res svg{width:8px;height:8px}.wz .note{color:var(--t);font-size:11px;line-height:1.5}.wz .btns{display:flex;justify-content:space-between}
 /* toast · tooltip */
 #toasts{position:fixed;width:max-content;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:90;display:flex;flex-direction:column;align-items:center;gap:6px;max-width:calc(100% - 24px);pointer-events:none}
+#dropZ{position:fixed;inset:0;z-index:96;pointer-events:none;display:flex;align-items:center;justify-content:center;background:rgba(52,50,58,.18);box-shadow:inset 0 0 0 3px var(--blue)}#dropZ.hidden{display:none}#dropZ span{padding:8px 16px;background:var(--pane);color:var(--k);line-height:16px;box-shadow:inset 1px 1px 0 #fff,inset -1px -1px 0 #34323a,inset 2px 2px 0 #fbfaf7,inset -2px -2px 0 #a9a5a0,3px 3px 0 rgba(52,50,58,.16)}
 .toast{display:flex;align-items:center;gap:8px;min-height:30px;max-width:100%;padding:6px 14px 6px 10px;background:var(--pane);color:var(--k);line-height:16px;box-shadow:inset 1px 1px 0 #fff,inset -1px -1px 0 #34323a,inset 2px 2px 0 #fbfaf7,inset -2px -2px 0 #a9a5a0,3px 3px 0 rgba(52,50,58,.16);animation:tin .16s steps(4)}.toast::before{content:"";flex:none;width:4px;align-self:stretch;background:var(--blue)}.toast.err::before{background:#c8466a}.toast.out{animation:tout .12s steps(3) forwards}
 @keyframes tin{from{opacity:0;transform:translateY(-8px)}}@keyframes tout{to{opacity:0;transform:translateY(-8px)}}
 .tipbox{position:fixed;z-index:95;padding:5px 8px;background:var(--k);color:#fff;white-space:nowrap;pointer-events:none}.tipbox small{color:#c5c1ba}
@@ -442,7 +443,7 @@ body.zen #tk,body.zen #main>.w{display:none!important}
   <form class="fv-ask hidden" id="favAsk" autocomplete="off"><input type="text" id="favAskIn" maxlength="40" spellcheck="false"><button id="favAskOk" type="submit">만들기</button></form>
 <div id="wzDim" class="hidden"></div>
 <div id="wz" class="w wz hidden" role="dialog" aria-label="사진 서비스 연결"></div>
-<div id="toasts"></div>
+<div id="toasts"></div><div id="dropZ" class="hidden"><span></span></div>
 
 <script>
 (()=>{
@@ -2377,8 +2378,36 @@ async function favAddFiles(files){let n=0;for(const f of files){if(!/^image\//.t
   if(n)toast(`이미지 ${n}장 올림`,'ok');favRender()}
 $('#favUp').onclick=()=>$('#favFile').click();
 $('#favFile').onchange=e=>{const fs=[...e.target.files];e.target.value='';favAddFiles(fs)};
-$('#favBody').addEventListener('dragover',e=>{if(e.dataTransfer.types.includes('Files'))e.preventDefault()});
-$('#favBody').addEventListener('drop',e=>{if(e.dataTransfer.files.length){e.preventDefault();favAddFiles([...e.dataTransfer.files])}});
+// ---------- drop / paste into 보관함: image files, or an image dragged from another app or page (iPad: long-press it, drag, drop anywhere here)
+// a picture dragged from a web page often comes as its address (uri-list / html), not a file
+function imgAddr(d){const ok=u=>/^(https?:|data:image\/)/i.test(u||'')?u:'';let u='',link='',title='';
+  try{const h=d.getData('text/html');if(h){const i=new DOMParser().parseFromString(h,'text/html').querySelector('img[src]');if(i){u=ok(i.getAttribute('src'));title=i.alt||''}}}catch(_){}
+  try{const l=(d.getData('text/uri-list')||'').split(/\r?\n/).find(x=>x&&x[0]!=='#')||'';if(!u)u=ok(l);else if(ok(l)&&l!==u)link=l}catch(_){}
+  try{if(!u)u=ok((d.getData('text/plain')||'').trim())}catch(_){}
+  return u?{u,link,title}:null}
+function favTake(d){const fs=[...(d.files||[])].filter(f=>/^image\//.test(f.type));if(fs.length)return favAddFiles(fs); // read everything now: the data is gone after the event
+  const a=imgAddr(d);if(!a)return toast('이미지가 아님','err');return favAddUrl(a)}
+// an address: the picture itself is kept when it can be read (the site allows it, or the proxy may fetch it), else the address
+async function favAddUrl({u,link,title}){const key=u.length>400?'data:'+u.length+':'+u.slice(-60):u;if(FAV.items.some(y=>y.key===key))return toast('이미 보관함에 있음');
+  const ok=await new Promise(r=>{const i=new Image(),t=setTimeout(()=>r(false),12000);i.referrerPolicy='no-referrer';i.onload=()=>{clearTimeout(t);r(i.naturalWidth>0)};i.onerror=()=>{clearTimeout(t);r(false)};i.src=u});
+  if(!ok)return toast('이미지를 불러올 수 없음','err');
+  let b=null;for(const v of[u,S.proxy&&!/^data:/i.test(u)?P(u):''])if(v&&!b)try{const r=await fetch(v,{referrerPolicy:'no-referrer'});const c=await r.blob();if(r.ok&&/^image\//.test(c.type))b=c}catch(_){}
+  const nm=(()=>{try{return decodeURIComponent(new URL(u).pathname.split('/').pop()).replace(/\.[^.]+$/,'')}catch(_){return ''}})();
+  const x={id:favNewId(),key,ts:Date.now(),tab:S.tab,src:'가져옴',title:title||nm||'이미지',link,url:b?'':u,thumb:'',kind:'img',folders:FAV.cur?[FAV.cur]:[]};if(b)x.blob=true;
+  try{if(b)await favPut('blobs',b,x.id);await favPut('items',x)}catch(_){return}
+  FAV.items.push(x);const f=FAV.cur&&FAV.folders.find(y=>y.id===FAV.cur);toast(f?`보관함 · ${f.name}에 담음`:'보관함에 담음','ok');
+  const to=[$('#favOpenBtn'),$('#trayBtn')].find(e=>e&&e.offsetParent);if(to){to.classList.remove('bump');to.offsetWidth;to.classList.add('bump')}
+  favSync();favCount();favRender()}
+{const z=$('#dropZ');let own=false,ht=0;
+  addEventListener('dragstart',()=>{own=true},true);addEventListener('dragend',()=>{own=false},true); // a drag that started on this page (a cut, a saved item) is not an import
+  const want=e=>!own&&!DR.on&&e.dataTransfer&&[...e.dataTransfer.types].some(t=>t==='Files'||t==='text/uri-list'||t==='text/html');
+  const off=()=>{clearTimeout(ht);z.classList.add('hidden')};
+  document.addEventListener('dragover',e=>{if(!want(e))return;e.preventDefault();e.dataTransfer.dropEffect='copy';
+    if(z.classList.contains('hidden')){const f=FAV.cur&&FAV.folders.find(y=>y.id===FAV.cur);z.firstChild.textContent=f?`보관함 · ${f.name}에 놓기`:'보관함에 놓기';z.classList.remove('hidden')}
+    clearTimeout(ht);ht=setTimeout(off,250)}); // dragover repeats while over the page: when it stops the drag has left
+  document.addEventListener('drop',e=>{off();if(!want(e))return;e.preventDefault();favTake(e.dataTransfer)});
+  document.addEventListener('paste',e=>{const t=e.target;if(t&&t.closest&&t.closest('input,textarea,[contenteditable]'))return;const d=e.clipboardData;if(!d)return;
+    if(![...(d.files||[])].some(f=>/^image\//.test(f.type))&&!imgAddr(d))return;e.preventDefault();favTake(d)})}
 // backup: favorites travel in the same JSON as the log (uploads as data URLs)
 async function favExport(){const ups={};for(const x of FAV.items)if(x.blob){const b=await favTx('blobs','readonly',t=>t.objectStore('blobs').get(x.id));
   if(b instanceof Blob)ups[x.id]=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>ok('');r.readAsDataURL(b)})}
