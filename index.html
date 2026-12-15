@@ -1120,8 +1120,9 @@ function applyView(){
 function drawGrid(){if(MS&&MS.on)mDraw();if(typeof DR!=='undefined'&&DR.on)dDraw();
   ov.innerHTML='';const m=media();
   if(m.classList.contains('hidden')||!(m.naturalWidth||m.videoWidth||m===c3d))return;
-  const r=m.getBoundingClientRect(),sr=stage.getBoundingClientRect(),w=r.width,h=r.height;
-  Object.assign(ov.style,{left:(r.left-sr.left)+'px',top:(r.top-sr.top)+'px',width:w+'px',height:h+'px'});
+  const r=m.getBoundingClientRect(),sr=stage.getBoundingClientRect(),rt=m===img&&ZM.r,w=rt?img.offsetWidth*ZM.z:r.width,h=rt?img.offsetHeight*ZM.z:r.height;
+  // turned picture: its bounding box is bigger than the picture, so lay the grid on the picture's own size and turn it the same way
+  Object.assign(ov.style,{left:(rt?r.left+r.width/2-w/2:r.left)-sr.left+'px',top:(rt?r.top+r.height/2-h/2:r.top)-sr.top+'px',width:w+'px',height:h+'px',transform:rt?`rotate(${ZM.r}deg)`:'',transformOrigin:'50% 50%'});
   ov.setAttribute('viewBox',`0 0 ${w} ${h}`);
   const mode=S.grid[S.tab];if(!S.gridOn[S.tab]||S.tab==='3d')return;
   const c=S.lc;let s='';
@@ -1266,7 +1267,7 @@ function dock(){const M=$('#main'),W=M.clientWidth,H=M.clientHeight,g=W<760?8:12
    const r=w.getBoundingClientRect(),m=M.getBoundingClientRect();d={w,q:'#'+w.id,id:e.pointerId,dx:e.clientX-r.left+m.left,dy:e.clientY-r.top+m.top,x:e.clientX,y:e.clientY,on:false}});
  addEventListener('pointermove',e=>{if(!d||e.pointerId!==d.id)return;if(!d.on){if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<5)return;d.on=true;d.w.classList.add('drag')}WPOS[d.q]={x:e.clientX-d.dx,y:e.clientY-d.dy};dock()});
  const up=e=>{if(d&&e.pointerId===d.id){d.w.classList.remove('drag');d=null}};addEventListener('pointerup',up);addEventListener('pointercancel',up)}
-$('#zBtn').onclick=()=>{if(img.classList.contains('hidden'))return;if(ZM.z>1.01)zoomReset();else{const [cx,cy]=zoomCenter();zoomAt(2,cx,cy)}};
+$('#zBtn').onclick=()=>{if(img.classList.contains('hidden'))return;if(ZM.z>1.01||ZM.r)zoomReset();else{const [cx,cy]=zoomCenter();zoomAt(2,cx,cy)}};
 $('#tPlay').onclick=$('#tGo').onclick=()=>tState==='run'?tPause():tPlay();$('#tReset').onclick=tReset;
 $('#tIn').onfocus=e=>{tPause();e.target.select()};$('#tIn').onblur=()=>tRender();
 $('#tIn').onchange=e=>{const v=parseT(e.target.value);if(v===null){toast('시간 형식 오류 (예: 5, 1:30, 90s)','err');tRender();return}tSet(v);toast('타이머 '+fmt(S.tDur))};
@@ -1662,59 +1663,67 @@ $('#wzDim').addEventListener('click',closeWiz);
   nav.addEventListener('click',e=>{if(sup){e.stopPropagation();e.preventDefault()}},true);nav.addEventListener('contextmenu',e=>e.preventDefault());
   nav.addEventListener('touchmove',e=>{if(st&&st.on)e.preventDefault()},{passive:false})})();
 // ---------- zoom (pinch / wheel / drag / double-tap) for still images
-const ZM={z:1,tx:0,ty:0};
+const ZM={z:1,tx:0,ty:0,r:0}; // r: two-finger rotation in degrees
 // will-change only while the picture is moving: a layer that keeps it is drawn once and then stretched (soft image at high zoom);
 // dropping it after the gesture makes the browser redraw the picture sharp at the new size
 let zWc=0;
-function zoomApply(){const on=ZM.z>1.01;img.classList.toggle('zoomed',on);
+function zoomApply(){const on=ZM.z>1.01||!!ZM.r;img.classList.toggle('zoomed',ZM.z>1.01);
   img.style.willChange='transform';clearTimeout(zWc);zWc=setTimeout(()=>{img.style.willChange='auto'},220);
-  img.style.transform=on||ZM.tx||ZM.ty?`translate(${ZM.tx}px,${ZM.ty}px) scale(${ZM.z})${S.flip?' scaleX(-1)':''}`:'';
-  $('#zoomUi').classList.toggle('hidden',!on||img.classList.contains('hidden'));if(!on){const m=$('#zoomMenu');if(m&&!m.classList.contains('hidden')){m.classList.add('hidden');$('#zoomBtn').classList.remove('open')}}$('#zoomPct').textContent=Math.round(ZM.z*100)+'%';$('#zBtn').classList.toggle('on',on);$('#zBtn').setAttribute('aria-pressed',on);
-  if(on){const it=curItem();if(it&&it.hd&&img.dataset.hd!==it.hd&&ZM.z>1.4){img.dataset.hd=it.hd;delete img.dataset.px;img.dataset.raw=it.hd;img.src=M(it.hd)}}
+  img.style.transform=on||ZM.tx||ZM.ty?`translate(${ZM.tx}px,${ZM.ty}px) scale(${ZM.z})${ZM.r?` rotate(${ZM.r}deg)`:''}${S.flip?' scaleX(-1)':''}`:'';
+  $('#zoomUi').classList.toggle('hidden',!on||img.classList.contains('hidden'));if(!on){const m=$('#zoomMenu');if(m&&!m.classList.contains('hidden')){m.classList.add('hidden');$('#zoomBtn').classList.remove('open')}}$('#zoomPct').textContent=Math.round(ZM.z*100)+'%'+(ZM.r?` ${Math.round(ZM.r)}°`:'');$('#zBtn').classList.toggle('on',on);$('#zBtn').setAttribute('aria-pressed',on);
+  if(ZM.z>1.01){const it=curItem();if(it&&it.hd&&img.dataset.hd!==it.hd&&ZM.z>1.4){img.dataset.hd=it.hd;delete img.dataset.px;img.dataset.raw=it.hd;img.src=M(it.hd)}}
   requestAnimationFrame(drawGrid)}
-function zoomReset(){ZM.z=1;ZM.tx=0;ZM.ty=0;delete img.dataset.hd;zoomApply()}
+function zoomReset(){ZM.z=1;ZM.tx=0;ZM.ty=0;ZM.r=0;delete img.dataset.hd;zoomApply()}
 function zoomCenter(){const r=stage.getBoundingClientRect();return [r.left+img.offsetLeft+img.offsetWidth/2,r.top+img.offsetTop+img.offsetHeight/2]}
 function zoomClamp(){const mx=img.offsetWidth*(ZM.z-1)/2,my=img.offsetHeight*(ZM.z-1)/2;ZM.tx=Math.max(-mx,Math.min(mx,ZM.tx));ZM.ty=Math.max(-my,Math.min(my,ZM.ty))}
 function zoomAt(z,px,py){z=Math.max(1,Math.min(8,z));const [cx,cy]=zoomCenter();const lx=(px-cx-ZM.tx)/ZM.z,ly=(py-cy-ZM.ty)/ZM.z;
   ZM.tx=px-cx-z*lx;ZM.ty=py-cy-z*ly;ZM.z=z;if(z<=1.01){ZM.z=1;ZM.tx=0;ZM.ty=0}zoomClamp();zoomApply()}
+// turn by d degrees around a screen point (the fingers' midpoint); measuring / drawing use the upright picture, so no turning there
+function zoomRot(d,px,py){if(MS.on||(typeof DR!=='undefined'&&DR.on))return;const [cx,cy]=zoomCenter(),a=d*Math.PI/180,c=Math.cos(a),s=Math.sin(a),x=cx+ZM.tx-px,y=cy+ZM.ty-py;
+  ZM.tx=px+x*c-y*s-cx;ZM.ty=py+x*s+y*c-cy;ZM.r=((ZM.r+d)%360+540)%360-180;if(Math.abs(ZM.r)<.01)ZM.r=0;zoomClamp();zoomApply()}
 (()=>{const ok=e=>S.tab!=='3d'&&!img.classList.contains('hidden')&&(e.target===img||e.target===stage||e.target===ov||ov.contains(e.target)||(MS.on&&mov.contains(e.target)));
   // touch double-tap = two short, still taps close together (a quick swipe right after a tap must not count)
   const pts=new Map();let pinch=null,drag=null,tap=null,lastTap=null,touchAt=0;
   stage.addEventListener('wheel',e=>{if(!ok(e))return;e.preventDefault();zoomAt(ZM.z*Math.exp(-e.deltaY*(e.ctrlKey?.01:.0018)),e.clientX,e.clientY)},{passive:false});
-  stage.addEventListener('dblclick',e=>{if(MS.on||!ok(e)||Date.now()-touchAt<800)return;ZM.z>1.01?zoomReset():zoomAt(2,e.clientX,e.clientY)}); // touch handles its own double-tap
+  stage.addEventListener('dblclick',e=>{if(MS.on||!ok(e)||Date.now()-touchAt<800)return;ZM.z>1.01||ZM.r?zoomReset():zoomAt(2,e.clientX,e.clientY)}); // touch handles its own double-tap
   stage.addEventListener('pointerdown',e=>{if(!ok(e))return;if(e.isPrimary){pts.clear();pinch=null;drag=null}pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(e.pointerType!=='mouse')touchAt=Date.now();
-    if(pts.size===2){const [a,b]=[...pts.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:ZM.z,mx:(a.x+b.x)/2,my:(a.y+b.y)/2,sc:false};drag=null;tap=null;lastTap=null}
+    if(pts.size===2){const [a,b]=[...pts.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:ZM.z,mx:(a.x+b.x)/2,my:(a.y+b.y)/2,sc:false,an:Math.atan2(b.y-a.y,b.x-a.x),ro:false};drag=null;tap=null;lastTap=null}
     else if(pts.size===1){if(MS.on){tap=null;return}tap=e.pointerType!=='mouse'?{id:e.pointerId,x:e.clientX,y:e.clientY,t:Date.now()}:null;
       if(ZM.z>1.01){drag={x:e.clientX,y:e.clientY,tx:ZM.tx,ty:ZM.ty};try{stage.setPointerCapture(e.pointerId)}catch(_){}}}});
   stage.addEventListener('pointerup',e=>{const t=tap;tap=null;if(!t||t.id!==e.pointerId)return;const now=Date.now();
     if(now-t.t>250||Math.hypot(e.clientX-t.x,e.clientY-t.y)>12){lastTap=null;return} // not a tap (held or moved)
-    if(lastTap&&now-lastTap.t<320&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<40){lastTap=null;ZM.z>1.01?zoomReset():zoomAt(2,e.clientX,e.clientY)}
+    if(lastTap&&now-lastTap.t<320&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<40){lastTap=null;ZM.z>1.01||ZM.r?zoomReset():zoomAt(2,e.clientX,e.clientY)}
     else lastTap={x:e.clientX,y:e.clientY,t:now}});
   const pinchTo=(a,b)=>{const d=Math.hypot(a.x-b.x,a.y-b.y),mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
       // two fingers held close together = pan: their gap jitters a few px, which used to swing the scale below 1 and snap the view back.
       // scaling starts only once the gap clearly changes, measured from that moment (no jump)
       if(!pinch.sc&&Math.abs(d-pinch.d)>Math.max(24,pinch.d*.15)){pinch.sc=true;pinch.d=Math.max(d,1);pinch.z=ZM.z}
       ZM.tx+=mx-pinch.mx;ZM.ty+=my-pinch.my;pinch.mx=mx;pinch.my=my;
+      // turning starts only after a clear twist (12°), so a plain pinch never tilts the cut
+      let da=(Math.atan2(b.y-a.y,b.x-a.x)-pinch.an)*180/Math.PI;da=(da%360+540)%360-180;
+      if(!pinch.ro&&Math.abs(da)>12&&!MS.on&&!(typeof DR!=='undefined'&&DR.on)){pinch.ro=true;pinch.an+=Math.sign(da)*12*Math.PI/180;da-=Math.sign(da)*12}
+      if(pinch.ro&&da){pinch.an+=da*Math.PI/180;zoomRot(da,mx,my)}
       if(pinch.sc)zoomAt(pinch.z*d/pinch.d,mx,my);else{zoomClamp();zoomApply()}};
   // fingers: two-finger zoom runs on touch events. On iPad the picture can be dragged to other apps, and Safari's own lift / callout
   // could take the fingers away from the pointer events mid-pinch; claiming the second finger here keeps the gesture ours (one-finger long press still lifts)
   let tp=false,gz=0;const tPts=e=>{const l=[...e.touches].filter(q=>q.touchType!=='stylus'&&ok(q));return l.length>=2&&!(DR.cur&&DR.cur.ptype==='pen')?l.slice(0,2).map(q=>({x:q.clientX,y:q.clientY})):null};
   const tStart=e=>{const l=tPts(e);if(!l){tp=false;return}if(e.cancelable)e.preventDefault();const [a,b]=l;
-    tp=true;gz=0;pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:ZM.z,mx:(a.x+b.x)/2,my:(a.y+b.y)/2,sc:false};drag=null;tap=null;lastTap=null};
+    tp=true;gz=0;pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:ZM.z,mx:(a.x+b.x)/2,my:(a.y+b.y)/2,sc:false,an:Math.atan2(b.y-a.y,b.x-a.x),ro:false};drag=null;tap=null;lastTap=null};
   stage.addEventListener('touchstart',tStart,{passive:false});
   stage.addEventListener('touchmove',e=>{if(!tp)return;const l=tPts(e);if(!l)return;if(e.cancelable)e.preventDefault();if(!pinch)tStart(e);pinchTo(...l)},{passive:false});
-  const tEnd=e=>{if(!tp)return;if(tPts(e))tStart(e);else{tp=false;pinch=null}};stage.addEventListener('touchend',tEnd);stage.addEventListener('touchcancel',tEnd);
+  const rSnap=()=>{if(!pinch||!pinch.ro)return;const q=Math.round(ZM.r/90)*90;if(Math.abs(ZM.r-q)<8){const [cx,cy]=zoomCenter();zoomRot(q-ZM.r,cx+ZM.tx,cy+ZM.ty)}}; // near 0/90/180° lands exactly on it
+  const tEnd=e=>{if(!tp)return;if(tPts(e))tStart(e);else{rSnap();tp=false;pinch=null}};stage.addEventListener('touchend',tEnd);stage.addEventListener('touchcancel',tEnd);
   // Safari trackpad pinch (and a finger pinch whose touches never arrived)
-  stage.addEventListener('gesturestart',e=>{gz=!tp&&!pinch&&ok(e)?ZM.z:0});
-  stage.addEventListener('gesturechange',e=>{e.preventDefault();if(gz&&!tp){zoomAt(gz*e.scale,e.clientX,e.clientY)}});
+  let gr=0;stage.addEventListener('gesturestart',e=>{gz=!tp&&!pinch&&ok(e)?ZM.z:0;gr=0});
+  stage.addEventListener('gesturechange',e=>{e.preventDefault();if(gz&&!tp){zoomAt(gz*e.scale,e.clientX,e.clientY);const r=Math.abs(e.rotation)>12?e.rotation:0;if(r!==gr){zoomRot(r-gr,e.clientX,e.clientY);gr=r}}});
   stage.addEventListener('gestureend',()=>{gz=0});
   stage.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(tp)return;
     if(pinch&&pts.size>=2)pinchTo(...pts.values());
     else if(drag){ZM.tx=drag.tx+e.clientX-drag.x;ZM.ty=drag.ty+e.clientY-drag.y;zoomClamp();zoomApply()}});
-  const up=e=>{pts.delete(e.pointerId);if(tp&&e.type==='pointercancel')return;if(pts.size<2)pinch=null;if(!pts.size){drag=null;return}
+  const up=e=>{pts.delete(e.pointerId);if(tp&&e.type==='pointercancel')return;if(pts.size<2&&!tp){rSnap();pinch=null}else if(pts.size<2)pinch=null;if(!pts.size){drag=null;return}
     // one finger lifted mid-gesture: the other keeps panning from where it is
     if(pts.size===1&&ZM.z>1.01){const [q]=[...pts.values()];drag={x:q.x,y:q.y,tx:ZM.tx,ty:ZM.ty}}
-    else if(pts.size>=2){const [a,b]=[...pts.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:ZM.z,mx:(a.x+b.x)/2,my:(a.y+b.y)/2,sc:false}}};
+    else if(pts.size>=2){const [a,b]=[...pts.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:ZM.z,mx:(a.x+b.x)/2,my:(a.y+b.y)/2,sc:false,an:Math.atan2(b.y-a.y,b.x-a.x),ro:false}}};
   stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
   // iPad Safari ignores maximum-scale: block page pinch-zoom everywhere (the stage has its own zoom)
   document.addEventListener('gesturestart',e=>e.preventDefault());
@@ -1859,7 +1868,7 @@ function mUI(){mBar.classList.toggle('hidden',!MS.on);mRes.classList.toggle('hid
   mRes.innerHTML=`<div class="tt" data-mv><span>측정 · ${MS.cmp&&canCmp?'비교 · ':''}${nm}</span><i></i><button class="xb" id="mFold" aria-label="${MS.fold?'펼치기':'접기'}">${mic(MS.fold?'plus':'minus')}</button></div>`+
     (MS.fold?'':'<div class="b">'+body+`<div class="mft">${MS.mode==='lm'&&!MS.cmp&&MS.pts.length>=M_LM.length?`<button class="chip y" id="mBmk">${mic('star')}기준으로</button>`:''}${MS.cmp&&canCmp?'':`<button class="chip" id="mSave">${mic('floppy-disk')}저장</button>`}${canCmp?`<button class="chip ${MS.cmp?'y':''}" id="mCmp">${mic('table')}${MS.cmp?'돌아가기':'비교'}</button>`:''}${MS.cmp&&canCmp?'':`<button class="chip" id="mCopy">${mic('copy')}복사</button>`}</div></div>`)}
 function mRender(){mDraw();mUI()}
-function mToggle(on){on=on===undefined?!MS.on:on;
+function mToggle(on){on=on===undefined?!MS.on:on;if(on&&ZM.r){ZM.r=0;zoomClamp();zoomApply()} /* measuring / drawing work on the upright picture */
   if(on&&S.tab==='3d'){toast('3D 모델링 탭에서는 측정 불가');return}
   if(on&&typeof pkUp==='function'&&pkUp()){toast('컷을 먼저 고르기');return}
   if(on&&!MS.on&&innerWidth<700)MS.fold=true; // phones: results start folded (title bar only) so they don't cover the face
@@ -2037,7 +2046,7 @@ function drLayList(){const R=mRect(),asp=R&&R.w?R.h/R.w:1.33,T={w:300,h:300*asp}
     +`</div><div class="org${DR.orgV?'':' hid'}"><button class="eye${DR.orgV?'':' hid'}" id="dOrgEye" aria-label="원본 컷 ${DR.orgV?'숨기기':'보이기'}">${DRI(DR.orgV?'eye':'eye-slash')}</button><span class="th" style="background-image:url('${String(img.currentSrc||img.src).replace(/'/g,'%27')}')"></span><span class="on2">원본</span>`
       +`<span id="dOrgSl" role="slider" aria-label="원본 불투명도" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${DR.orgA}" tabindex="0"><i class="f" style="width:${DR.orgA}%"></i><i class="k" style="left:${DR.orgA}%"></i></span><span class="pv">${DR.orgA}%</span></div>`
     +`<div class="dft"><button class="chip" id="dLayAdd"${DR.layers.length>=DR_MAXL?' disabled':''}>${DRI('plus')}새 레이어</button><button class="chip ib" id="dLayDup" aria-label="복제" data-tip="지금 레이어 복제"${DR.layers.length>=DR_MAXL?' disabled':''}>${DRI('copy')}</button><button class="chip ib" id="dLayDel" aria-label="삭제" data-tip="지금 레이어 삭제">${DRI('trash')}</button></div>`}
-function dToggle(on){on=on===undefined?!DR.on:on;
+function dToggle(on){on=on===undefined?!DR.on:on;if(on&&ZM.r){ZM.r=0;zoomClamp();zoomApply()} /* measuring / drawing work on the upright picture */
   if(on&&S.tab==='3d'){toast('3D 모델링 탭에서는 선 긋기 불가');return}
   if(on&&pkUp()){toast('컷을 먼저 고르기');return}
   if(on&&MS.on)mToggle(false);
