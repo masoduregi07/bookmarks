@@ -293,10 +293,10 @@ kbd{font:inherit}#kcList kbd,.wz kbd{display:inline-flex;align-items:center;just
 .wz .t{font-weight:700}.wz .box{display:flex;flex-direction:column;gap:8px;padding:8px;background:#fff;box-shadow:var(--in)}.wz .s{line-height:22px;color:var(--t);word-break:keep-all}.wz kbd{height:18px;color:var(--k);cursor:default}.wz .act,.wz .key{display:flex;gap:2px}.wz .key input{flex:1;box-shadow:var(--in),inset 0 0 0 1px #c5c1ba}
 #wzRes:empty{display:none}.wz .res{display:flex;align-items:center;gap:6px;padding:4px 7px;line-height:1.5;background:var(--face)}.wz .res.ok{background:var(--mint)}.wz .res.err{background:var(--pink)}.wz .res svg{width:8px;height:8px}.wz .note{color:var(--t);font-size:11px;line-height:1.5}.wz .btns{display:flex;justify-content:space-between}
 /* toast · tooltip */
-#toasts{position:fixed;width:max-content;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:90;display:flex;flex-direction:column;align-items:center;gap:6px;max-width:calc(100% - 24px);pointer-events:none}
+#toasts{position:fixed;width:max-content;left:8px;bottom:42px;z-index:90;display:flex;flex-direction:column;align-items:flex-start;gap:3px;max-width:min(320px,calc(100% - 16px));pointer-events:none} /* left / bottom: toastPos */
 #dropZ{position:fixed;inset:0;z-index:96;pointer-events:none;display:flex;align-items:center;justify-content:center;background:rgba(52,50,58,.18);box-shadow:inset 0 0 0 3px var(--blue)}#dropZ.hidden{display:none}#dropZ span{padding:8px 16px;background:var(--pane);color:var(--k);line-height:16px;box-shadow:inset 1px 1px 0 #fff,inset -1px -1px 0 #34323a,inset 2px 2px 0 #fbfaf7,inset -2px -2px 0 #a9a5a0,3px 3px 0 rgba(52,50,58,.16)}
-.toast{display:flex;align-items:center;gap:8px;min-height:30px;max-width:100%;padding:6px 14px 6px 10px;background:var(--pane);color:var(--k);line-height:16px;box-shadow:inset 1px 1px 0 #fff,inset -1px -1px 0 #34323a,inset 2px 2px 0 #fbfaf7,inset -2px -2px 0 #a9a5a0,3px 3px 0 rgba(52,50,58,.16);animation:tin .16s steps(4)}.toast::before{content:"";flex:none;width:4px;align-self:stretch;background:var(--blue)}.toast.err::before{background:#c8466a}.toast.out{animation:tout .12s steps(3) forwards}
-@keyframes tin{from{opacity:0;transform:translateY(-8px)}}@keyframes tout{to{opacity:0;transform:translateY(-8px)}}
+.toast{display:flex;align-items:flex-start;gap:6px;max-width:100%;padding:4px 9px 4px 7px;background:#fff9dc;border:1px solid var(--k);color:var(--k);line-height:16px;word-break:keep-all;overflow-wrap:anywhere;box-shadow:2px 2px 0 rgba(52,50,58,.18);animation:tin .16s steps(4)}.toast svg{flex:none;width:10px;height:10px;margin-top:3px;fill:none;stroke:var(--blue);stroke-width:2}.toast.ok svg{stroke:#4f8a6b}.toast.err svg{stroke:#c8466a}.toast.out{animation:tout .12s steps(3) forwards}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}}@keyframes tout{to{opacity:0;transform:translateY(8px)}}
 .tipbox{position:fixed;z-index:95;padding:5px 8px;background:var(--k);color:#fff;white-space:nowrap;pointer-events:none}.tipbox small{color:#c5c1ba}
 @media (hover:none),(pointer:coarse){.tipbox{display:none}}
 /* UI 숨김 */
@@ -473,9 +473,18 @@ const pxHosts=new Set(),hostOf=u=>{try{return new URL(u,location.href).host}catc
 const M=u=>S.proxy&&!/^(data|blob):/.test(u)&&pxHosts.has(hostOf(u))?P(u):u;
 const viaProxy=(el,raw)=>{if(!S.proxy||el.dataset.px||/^(data|blob):/.test(raw)||M(raw)!==raw)return false;el.dataset.px=1;pxHosts.add(hostOf(raw));el.src=P(raw);return true};
 // ---------- toast
-function toast(t,kind=''){const el=document.createElement('div');el.className='toast '+kind;el.textContent=t;
-  const box=$('#toasts');box.appendChild(el);while(box.children.length>4)box.firstChild.remove();
-  setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),150)},2400)}
+const T_KIND={'':'M5 0v2M5 4v6',ok:'M1 5l3 3 5-7',err:'M5 0v6M5 8v2'};
+function toast(t,kind=''){const el=document.createElement('div');el.className='toast '+kind;el.innerHTML=`<svg viewBox="0 0 10 10" aria-hidden="true"><path d="${T_KIND[kind]||T_KIND['']}"/></svg><span></span>`;el.lastChild.textContent=t;
+  const box=$('#toasts');for(const o of[...box.children])if(o.lastChild.textContent===el.lastChild.textContent)o.remove(); // same message again: one line, not a pile
+  box.appendChild(el);while(box.children.length>3)box.firstChild.remove();toastPos();
+  setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),150)},kind==='err'?4000:2400)}
+// bottom left of the picture area; steps beside an open window there, or above the small things (zoom box, heart)
+function toastPos(){const box=$('#toasts');if(!box.children.length)return;const m=$('#main').getBoundingClientRect(),w=box.offsetWidth,h=box.offsetHeight;let x=m.left+8,y=m.bottom-8;
+  for(const q of['#menu','#fltPop','#setPop','#dSide','#mBar','#calP','#favP','#lnkP','#zoomMenu','#zoomUi','#stH']){const el=$(q),r=el&&el.getBoundingClientRect();
+    if(!r||!r.width||r.left>=x+w||r.right<=x||r.top>=y||r.bottom<=y-h)continue;
+    if(r.height>60&&r.right+6+w<=m.right-8)x=r.right+6;else if(r.top-6-h>=m.top)y=r.top-6}
+  box.style.left=x+'px';box.style.bottom=innerHeight-y+'px'}
+document.addEventListener('click',()=>requestAnimationFrame(toastPos));addEventListener('resize',toastPos);
 async function getJSON(u){const r=await fetch(P(u),{credentials:'omit'});if(!r.ok)throw new Error('HTTP '+r.status);return {data:await r.json(),headers:r.headers}}
 const rnd=n=>Math.floor(Math.random()*n);
 // network failure text differs per browser: Chrome "Failed to fetch", Safari/iPad "Load failed", Firefox "NetworkError…"
