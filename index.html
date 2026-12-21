@@ -1127,7 +1127,7 @@ function applyView(){
   prevSync();if(typeof syncSaveBtn==='function')try{syncSaveBtn()}catch(e){}
   drawGrid();
 }
-function drawGrid(){if(MS&&MS.on)mDraw();if(typeof DR!=='undefined'&&DR.on)dDraw();
+function drawGrid(){if(MS&&MS.on){mDraw();if(MS.rr!==ZM.r&&!MS.naming&&!MS.bRen){MS.rr=ZM.r;mUI()}} /* turned: heights / tilts read anew */if(typeof DR!=='undefined'&&DR.on)dDraw();
   ov.innerHTML='';const m=media();
   if(m.classList.contains('hidden')||!(m.naturalWidth||m.videoWidth||m===c3d))return;
   const r=m.getBoundingClientRect(),sr=stage.getBoundingClientRect(),rt=m===img&&ZM.r,w=rt?img.offsetWidth*ZM.z:r.width,h=rt?img.offsetHeight*ZM.z:r.height;
@@ -1688,8 +1688,8 @@ function zoomCenter(){const r=stage.getBoundingClientRect();return [r.left+img.o
 function zoomClamp(){const mx=img.offsetWidth*(ZM.z-1)/2,my=img.offsetHeight*(ZM.z-1)/2;ZM.tx=Math.max(-mx,Math.min(mx,ZM.tx));ZM.ty=Math.max(-my,Math.min(my,ZM.ty))}
 function zoomAt(z,px,py){z=Math.max(1,Math.min(8,z));const [cx,cy]=zoomCenter();const lx=(px-cx-ZM.tx)/ZM.z,ly=(py-cy-ZM.ty)/ZM.z;
   ZM.tx=px-cx-z*lx;ZM.ty=py-cy-z*ly;ZM.z=z;if(z<=1.01){ZM.z=1;ZM.tx=0;ZM.ty=0}zoomClamp();zoomApply()}
-// turn by d degrees around a screen point (the fingers' midpoint); measuring / drawing use the upright picture, so no turning there
-function zoomRot(d,px,py){if(MS.on||(typeof DR!=='undefined'&&DR.on))return;const [cx,cy]=zoomCenter(),a=d*Math.PI/180,c=Math.cos(a),s=Math.sin(a),x=cx+ZM.tx-px,y=cy+ZM.ty-py;
+// turn by d degrees around a screen point (the fingers' midpoint)
+function zoomRot(d,px,py){const [cx,cy]=zoomCenter(),a=d*Math.PI/180,c=Math.cos(a),s=Math.sin(a),x=cx+ZM.tx-px,y=cy+ZM.ty-py;
   ZM.tx=px+x*c-y*s-cx;ZM.ty=py+x*s+y*c-cy;ZM.r=((ZM.r+d)%360+540)%360-180;if(Math.abs(ZM.r)<.01)ZM.r=0;zoomClamp();zoomApply()}
 (()=>{const ok=e=>S.tab!=='3d'&&!img.classList.contains('hidden')&&(e.target===img||e.target===stage||e.target===ov||ov.contains(e.target)||(MS.on&&mov.contains(e.target)));
   // touch double-tap = two short, still taps close together (a quick swipe right after a tap must not count)
@@ -1711,7 +1711,7 @@ function zoomRot(d,px,py){if(MS.on||(typeof DR!=='undefined'&&DR.on))return;cons
       ZM.tx+=mx-pinch.mx;ZM.ty+=my-pinch.my;pinch.mx=mx;pinch.my=my;
       // turning starts only after a clear twist (12°), so a plain pinch never tilts the cut
       let da=(Math.atan2(b.y-a.y,b.x-a.x)-pinch.an)*180/Math.PI;da=(da%360+540)%360-180;
-      if(!pinch.ro&&Math.abs(da)>12&&!MS.on&&!(typeof DR!=='undefined'&&DR.on)){pinch.ro=true;pinch.an+=Math.sign(da)*12*Math.PI/180;da-=Math.sign(da)*12}
+      if(!pinch.ro&&Math.abs(da)>12){pinch.ro=true;pinch.an+=Math.sign(da)*12*Math.PI/180;da-=Math.sign(da)*12}
       if(pinch.ro&&da){pinch.an+=da*Math.PI/180;zoomRot(da,mx,my)}
       if(pinch.sc)zoomAt(pinch.z*d/pinch.d,mx,my);else{zoomClamp();zoomApply()}};
   // fingers: two-finger zoom runs on touch events. On iPad the picture can be dragged to other apps, and Safari's own lift / callout
@@ -1765,10 +1765,22 @@ const M_KEY='cutref-meas';
 const M_SH={'얼굴 폭':'얼굴 폭','미간':'미간','눈 모양':'눈 세/가','눈 위치':'눈','코':'코','입':'입','얼굴형':'얼굴형','기울기':'기울기','눈선 좌 : 우':'좌:우','얼굴 폭 : 높이':'폭:높이','이마선 높이':'이마','눈 높이':'눈','코 높이':'코','입 높이':'입','눈 위 : 눈 아래':'눈 위:아래','눈 ~ 입':'눈~입','눈 너비 / 얼굴 폭':'눈폭/얼굴','미간 / 눈 너비':'미간/눈','눈 세로 / 가로':'눈 세/가','눈 중심 높이':'눈 높이','코끝 높이':'코'};
 const mov=$('#mov'),mBar=$('#mBar'),mRes=$('#mRes');
 function mBox0(){return {p:[[.3,.18],[.7,.18],[.7,.86],[.3,.86]],l:[[.27,.27],[.52,.52],[.68,.68],[.8,.8]],c:[.5,.5]}} // mesh: TL TR BR BL · each guide = [left end, right end] · center line = [top, bottom]
-function mReset(){MS.box=mBox0();MS.segs=[];MS.pend=null;MS.base=0;MS.pts=[]}
+function mReset(){MS.box=mBox0();MS.boxT=false;MS.boxR=0;MS.segs=[];MS.pend=null;MS.base=0;MS.pts=[]}
 mReset();
 const mOK=()=>S.tab!=='3d'&&!(typeof pkUp==='function'&&pkUp())&&!img.classList.contains('hidden');
-function mRect(){const m=media();if(m.classList.contains('hidden'))return null;const r=m.getBoundingClientRect(),sr=stage.getBoundingClientRect();return {l:r.left-sr.left,t:r.top-sr.top,w:r.width,h:r.height,sl:sr.left,st:sr.top}}
+// measuring works in what you see: points are kept as shares of the picture (so they stick to it), then turned with it into the view
+// w,h = the box around the (turned) picture · W,H = the picture's own size · c,s = the turn. At 0° both sizes are the same
+const M_R1={w:1,h:1,W:1,H:1,c:1,s:0};
+function mRect(){const m=media();if(m.classList.contains('hidden'))return null;const r=m.getBoundingClientRect(),sr=stage.getBoundingClientRect(),rt=m===img&&ZM.r,a=(rt||0)*Math.PI/180;
+  return {l:r.left-sr.left,t:r.top-sr.top,w:r.width,h:r.height,W:rt?img.offsetWidth*ZM.z:r.width,H:rt?img.offsetHeight*ZM.z:r.height,c:rt?Math.cos(a):1,s:rt?Math.sin(a):0}}
+const mV=(q,R)=>{const x=(q[0]-.5)*R.W,y=(q[1]-.5)*R.H;return [R.w/2+x*R.c-y*R.s,R.h/2+x*R.s+y*R.c]}; // share of the picture → view px
+const mU=(p,R)=>{const x=p[0]-R.w/2,y=p[1]-R.h/2;return [(x*R.c+y*R.s)/R.W+.5,(-x*R.s+y*R.c)/R.H+.5]}; // and back
+// drawing: strokes turn as one with the picture, so its layer is the picture's own size, turned
+function dRect(){const R=mRect();return R&&{l:R.l+(R.w-R.W)/2,t:R.t+(R.h-R.H)/2,w:R.W,h:R.H}}
+const evU=e=>{const R=mRect()||M_R1,sr=stage.getBoundingClientRect();return mU([e.clientX-sr.left-R.l,e.clientY-sr.top-R.t],R)};
+// an untouched 박스 stands upright in the view, also over a turned picture (shrunk until it fits inside it)
+function mBoxFit(R){if(MS.boxT||MS.boxR===ZM.r)return;MS.boxR=ZM.r;const p=mBox0().p;if(!ZM.r){MS.box.p=p;return}
+  for(let k=1;k>.2;k-=.05){const q=p.map(v=>mU([((v[0]-.5)*k+.5)*R.w,((v[1]-.5)*k+.5)*R.h],R));MS.box.p=q;if(q.every(v=>v[0]>=.02&&v[0]<=.98&&v[1]>=.02&&v[1]<=.98))return}}
 const fx=v=>isFinite(v)?v.toFixed(2):'—',pcF=v=>isFinite(v)?Math.round(v*100)+'%':'—';
 const r1=v=>isFinite(v)&&v>0?v.toFixed(2)+' : 1':'—'; // ratio "a : 1" (a dash when the points give no height yet)
 const lerp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t],dist=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1]);
@@ -1777,14 +1789,14 @@ function inter(a,b,c,d){const r=[b[0]-a[0],b[1]-a[1]],q=[d[0]-c[0],d[1]-c[1]],de
   const t=((c[0]-a[0])*q[1]-(c[1]-a[1])*q[0])/den,u=((c[0]-a[0])*r[1]-(c[1]-a[1])*r[0])/den;return {t,u}} // t along a→b, u along c→d
 // the mesh in picture px: corners, center line, guide lines
 function mT(g,i){const [a,b]=g.G[i],x=inter(g.T,g.Bm,a,b);return x?x.t:NaN}
-function mGeo(R){const B=MS.box,P=B.p.map(q=>[q[0]*R.w,q[1]*R.h]),[TL,TR,BR,BL]=P,T=lerp(TL,TR,B.c[0]),Bm=lerp(BL,BR,B.c[1]);
+function mGeo(R){const B=MS.box,P=B.p.map(q=>mV(q,R)),[TL,TR,BR,BL]=P,T=lerp(TL,TR,B.c[0]),Bm=lerp(BL,BR,B.c[1]);
   return {P,TL,TR,BR,BL,T,Bm,G:B.l.map(f=>[lerp(TL,BL,f[0]),lerp(TR,BR,f[1])])}}
 // lengths in picture px (aspect kept), so ratios read the same at any zoom
-function mLen(a,b,R){return Math.hypot((b[0]-a[0])*R.w,(b[1]-a[1])*R.h)}
+function mLen(a,b,R){return Math.hypot((b[0]-a[0])*R.W,(b[1]-a[1])*R.H)}
 // ---------- draw
 function mDraw(){mov.classList.toggle('hidden',!MS.on);if(!MS.on)return;if(S.tab==='3d'||pkUp()){mToggle(false);return}const R=mRect();if(!R||!mOK()){mov.innerHTML='';return}
   Object.assign(mov.style,{left:R.l+'px',top:R.t+'px',width:R.w+'px',height:R.h+'px'});mov.setAttribute('viewBox',`0 0 ${R.w} ${R.h}`);
-  const X=u=>u*R.w,Y=v=>v*R.h;let s='';
+  mBoxFit(R);let s='';
   const ln=(a,b,c,d,col,w,dash)=>`<line pointer-events="none" x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${col||'#3d3b37'}" stroke-width="${w||2}"${dash?' stroke-dasharray="5 4"':''}/>`;
   const lb=(x,y,t,anc,bg)=>{const w=t.length*6.4+10,ax=anc==='e'?x-w:anc==='m'?x-w/2:x;return `<rect pointer-events="none" x="${ax}" y="${y-8}" width="${w}" height="16" fill="${bg||'#3d3b37'}"/><text pointer-events="none" x="${ax+5}" y="${y+4}" font-size="9" font-family="Galmuri9,monospace" fill="${bg?'#3d3b37':'#fff'}">${esc(t)}</text>`};
   if(MS.mode==='box'){const g=mGeo(R),{TL,TR,BR,BL,T,Bm}=g,pt=q=>q[0]+','+q[1];
@@ -1803,24 +1815,24 @@ function mDraw(){mov.classList.toggle('hidden',!MS.on);if(!MS.on)return;if(S.tab
   const hit=(x,y,k)=>`<circle data-k="${k}" cx="${x}" cy="${y}" r="18" fill="transparent"/>`;
   const tag=(x,y,t)=>{const w=t.length*5.6+6;return `<g pointer-events="none"><rect x="${x+6}" y="${y-17}" width="${w}" height="11" fill="#3d3b37" opacity=".85"/><text x="${x+9}" y="${y-8.5}" font-size="9" font-family="Galmuri9,monospace" fill="#fff">${t}</text></g>`};
   if(MS.mode==='rul'){const L=MS.segs.map(g=>mLen(g[0],g[1],R)),base=L[MS.base]||1;
-    MS.segs.forEach((g,i)=>{const p=[X(g[0][0]),Y(g[0][1])],q=[X(g[1][0]),Y(g[1][1])],isB=i===MS.base,col=isB?'#d9607e':'#3f74c4',mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2;
+    MS.segs.forEach((g,i)=>{const p=mV(g[0],R),q=mV(g[1],R),isB=i===MS.base,col=isB?'#d9607e':'#3f74c4',mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2;
       s+=ln(p[0],p[1],q[0],q[1],'#fff',3.2)+ln(p[0],p[1],q[0],q[1],col,1.4);
       const t=`${i+1} · `+(isB?'기준 1':'× '+fx(L[i]/base)),flat=Math.abs(q[0]-p[0])>=Math.abs(q[1]-p[1]);
       s+=flat?lb(mx,my-14,t,'m',isB?'#f6c9d3':null):lb(mx+10,my,t,'',isB?'#f6c9d3':null);
       s+=cr(p[0],p[1],col)+cr(q[0],q[1],col)+hit(p[0],p[1],`S${i}a`)+hit(q[0],q[1],`S${i}b`)});
-    if(MS.pend){const x=X(MS.pend[0]),y=Y(MS.pend[1]);s+=cr(x,y,'#d9607e')+lb(x+10,y+12,'끝점 찍기')}}
-  if(MS.mode==='lm'){const P=MS.pts.map(p=>[X(p[0]),Y(p[1])]);
+    if(MS.pend){const [x,y]=mV(MS.pend,R);s+=cr(x,y,'#d9607e')+lb(x+10,y+12,'끝점 찍기')}}
+  if(MS.mode==='lm'){const P=MS.pts.map(p=>mV(p,R));
     if(P.length>=4){const [t,b,l,r]=P;s+=`<rect pointer-events="none" x="${l[0]}" y="${t[1]}" width="${r[0]-l[0]}" height="${b[1]-t[1]}" fill="none" stroke="#fff" stroke-width="1" stroke-dasharray="5 4"/>`}
     P.forEach((p,i)=>{s+=cr(p[0],p[1],'#d9607e')+tag(p[0],p[1],String(i+1))});P.forEach((p,i)=>{s+=hit(p[0],p[1],'P'+i)})}
   mov.innerHTML=s}
 // ---------- results
-function mRows(){const R=mRect()||{w:1,h:1};
+function mRows(){const R=mRect()||M_R1;
   if(MS.mode==='box'){const g=mGeo(R),H=dist(g.T,g.Bm),W=(dist(g.TL,g.TR)+dist(g.BL,g.BR))/2,L=[0,1,2,3].map(i=>mT(g,i)),e=g.G[1],x=inter(e[0],e[1],g.T,g.Bm);
     const lr=x&&x.t>0&&x.t<1?`${Math.round(x.t*100)} : ${100-Math.round(x.t*100)}`:'—';
     return [['얼굴 폭 : 높이',r1(W/H)],...M_LINES.map((n,i)=>[`<i style="background:${n[1]}"></i>${n[0]} 높이`,pcF(L[i])]),['눈 위 : 눈 아래',r1(L[1]/(1-L[1]))],['눈 ~ 입',pcF(L[3]-L[1])],['눈선 좌 : 우',lr]]}
   if(MS.mode==='rul'){if(!MS.segs.length)return [['선 없음','두 점 찍기']];const L=MS.segs.map(g=>mLen(g[0],g[1],R)),base=L[MS.base]||1;
     const rows=MS.segs.map((g,i)=>[`<i style="background:${i===MS.base?'#c58b9a':'#5b7fb0'}"></i>선 ${i+1}`+(i===MS.base?' (기준)':''),i===MS.base?'1.00':fx(L[i]/base)+' 배']);
-    if(MS.ang){const deg=g=>Math.atan2((g[1][1]-g[0][1])*R.h,(g[1][0]-g[0][0])*R.w)*180/Math.PI;
+    if(MS.ang){const deg=g=>{const a=mV(g[0],R),b=mV(g[1],R);return Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI};
       MS.segs.forEach((g,i)=>{let d=Math.abs(deg(g))%180;rows.push([`선 ${i+1} 기울기`,Math.round(Math.min(d,180-d))+'°'])});
       if(MS.segs.length>=2){let d=Math.abs(deg(MS.segs[0])-deg(MS.segs[1]))%180;rows.push(['선 1 ↔ 선 2',Math.round(Math.min(d,180-d))+'°'])}}
     return rows}
@@ -1831,7 +1843,7 @@ function mBases(){try{return JSON.parse(localStorage.getItem(M_BKEY)||'[]')}catc
 function mBStore(a){try{localStorage.setItem(M_BKEY,JSON.stringify(a.slice(-30)))}catch(_){toast('저장 공간 부족','err')}}
 function mBSel(){let id='';try{id=localStorage.getItem(M_BSEL)||''}catch(_){}return mBases().find(b=>String(b.id)===id)||null}
 function mBSet(id){try{id?localStorage.setItem(M_BSEL,String(id)):localStorage.removeItem(M_BSEL)}catch(_){}}
-function mLmVals(R){const P=MS.pts,has=i=>P.length>i,W=i=>P[i][0]*R.w,H=i=>P[i][1]*R.h,fh=has(1)?H(1)-H(0):NaN,fw=has(3)?W(3)-W(2):NaN,ew=has(5)?W(5)-W(4):NaN,ok=v=>isFinite(v)&&v>0?v:NaN;
+function mLmVals(R){const P=MS.pts.map(p=>mV(p,R)),has=i=>P.length>i,W=i=>P[i][0],H=i=>P[i][1],fh=has(1)?H(1)-H(0):NaN,fw=has(3)?W(3)-W(2):NaN,ew=has(5)?W(5)-W(4):NaN,ok=v=>isFinite(v)&&v>0?v:NaN;
   return {fw:has(5)?ok(fw/ew):NaN,gap:has(6)?ok((W(6)-W(5))/ew):NaN,esh:has(9)?ok((H(9)-H(8))/ew):NaN,ey:has(9)?((H(8)+H(9))/2-H(0))/fh:NaN,ny:has(10)?(H(10)-H(0))/fh:NaN,my:has(11)?(H(11)-H(0))/fh:NaN,fsh:has(3)?ok(fh/fw):NaN}}
 const pc0=v=>Math.round(v*100);
 // [key, label, value text, baseline text, compare(v,b) → [tag, tone]]  tone: up = 분홍 · dn = 하늘 · '' = 같음
@@ -1850,7 +1862,7 @@ function mRuler(R){const V=mLmVals(R),B=mBSel(),bv=B&&B.v||{},W=232,x0=8,X=v=>x0
   [0,.25,.5,.75,1].forEach(v=>s+=`<line x1="${X(v)}" y1="18" x2="${X(v)}" y2="26" stroke="#3d3b37"/>`);
   L.forEach(([n,k,c],i)=>{if(isFinite(bv[k]))s+=`<rect x="${X(bv[k])-1}" y="28" width="2" height="8" fill="#a19f97"/>`;if(isFinite(V[k]))s+=`<rect x="${X(V[k])-4}" y="17" width="8" height="10" fill="${c}" stroke="#3d3b37"/><text x="${X(V[k])}" y="${i%2?58:46}" text-anchor="middle" fill="#3d3b37">${n}</text>`});
   return `<div class="mrul"><svg width="${W+2*x0}" height="62" font-size="9" font-family="Galmuri9,monospace" fill="#75736c">${s}</svg></div>`}
-function mLmBody(){const R=mRect()||{w:1,h:1},B=mBSel(),all=mBases(),done=MS.pts.length>=M_LM.length;
+function mLmBody(){const R=mRect()||M_R1,B=mBSel(),all=mBases(),done=MS.pts.length>=M_LM.length;
   let h=`<div class="mbase"><span>기준</span><button class="msel" id="mBsel" aria-expanded="${!!MS.bOpen}">${B?mic('star'):''}<span>${B?esc(B.name):'없음'}</span>${mic('caret-down')}</button></div>`;
   if(MS.bOpen){h+=`<div class="mdd">${all.slice().reverse().map(b=>MS.bRen===b.id?`<div class="it ed"><input id="mBrIn" value="${esc(b.name)}" maxlength="24" aria-label="기준 이름"><button class="ib" data-bok="${b.id}" aria-label="확인">${mic('check')}</button></div>`
       :`<div class="it${B&&B.id===b.id?' on':''}"><button class="nm" data-bs="${b.id}">${esc(b.name)}<small>${esc((b.t||'').slice(5).replace('-','/'))}</small></button><button class="ib" data-bren="${b.id}" aria-label="이름 바꾸기">${mic('pencil-simple')}</button><button class="ib" data-bdel="${b.id}" aria-label="삭제">${mic('trash')}</button></div>`).join('')}
@@ -1878,7 +1890,7 @@ function mUI(){mBar.classList.toggle('hidden',!MS.on);mRes.classList.toggle('hid
   mRes.innerHTML=`<div class="tt" data-mv><span>측정 · ${MS.cmp&&canCmp?'비교 · ':''}${nm}</span><i></i><button class="xb" id="mFold" aria-label="${MS.fold?'펼치기':'접기'}">${mic(MS.fold?'plus':'minus')}</button></div>`+
     (MS.fold?'':'<div class="b">'+body+`<div class="mft">${MS.mode==='lm'&&!MS.cmp&&MS.pts.length>=M_LM.length?`<button class="chip y" id="mBmk">${mic('star')}기준으로</button>`:''}${MS.cmp&&canCmp?'':`<button class="chip" id="mSave">${mic('floppy-disk')}저장</button>`}${canCmp?`<button class="chip ${MS.cmp?'y':''}" id="mCmp">${mic('table')}${MS.cmp?'돌아가기':'비교'}</button>`:''}${MS.cmp&&canCmp?'':`<button class="chip" id="mCopy">${mic('copy')}복사</button>`}</div></div>`)}
 function mRender(){mDraw();mUI()}
-function mToggle(on){on=on===undefined?!MS.on:on;if(on&&ZM.r){ZM.r=0;zoomClamp();zoomApply()} /* measuring / drawing work on the upright picture */
+function mToggle(on){on=on===undefined?!MS.on:on;
   if(on&&S.tab==='3d'){toast('3D 모델링 탭에서는 측정 불가');return}
   if(on&&typeof pkUp==='function'&&pkUp()){toast('컷을 먼저 고르기');return}
   if(on&&!MS.on&&innerWidth<700)MS.fold=true; // phones: results start folded (title bar only) so they don't cover the face
@@ -1886,7 +1898,7 @@ function mToggle(on){on=on===undefined?!MS.on:on;if(on&&ZM.r){ZM.r=0;zoomClamp()
   MS.on=on;if(on)gClose();mRender()}
 // ---------- pointer: tap = place point · drag a handle = move it · drag empty = pan (zoomed) · two fingers = zoom (stage handler)
 (()=>{const mp=new Map();let drag=null,tap=null,pan=null;
-  const nrm=e=>{const r=mov.getBoundingClientRect();return [Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))]};
+  const nrm=e=>evU(e).map(v=>Math.max(0,Math.min(1,v)));
   mov.addEventListener('pointerdown',e=>{if(e.button>0)return;mp.set(e.pointerId,1);
     if(mp.size>1){drag=tap=pan=null;return} // second finger: pinch belongs to the stage zoom
     const k=e.target.dataset&&e.target.dataset.k;
@@ -1894,8 +1906,8 @@ function mToggle(on){on=on===undefined?!MS.on:on;if(on&&ZM.r){ZM.r=0;zoomClamp()
     tap={id:e.pointerId,x:e.clientX,y:e.clientY};try{mov.setPointerCapture(e.pointerId)}catch(_){}});
   mov.addEventListener('pointermove',e=>{
     if(drag&&e.pointerId===drag.id){if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<5)return;drag.moved=true;const [u,v]=nrm(e),k=drag.k,B=MS.box;
-      if(MS.mode==='box'){const rr=mov.getBoundingClientRect(),R={w:rr.width,h:rr.height},q=[e.clientX-rr.left,e.clientY-rr.top],g=mGeo(R),b0=drag.b0;
-        if(k==='mv'){const du=(e.clientX-drag.x)/R.w,dv=(e.clientY-drag.y)/R.h,xs=b0.p.map(p=>p[0]),ys=b0.p.map(p=>p[1]),cu=Math.max(-Math.min(...xs),Math.min(1-Math.max(...xs),du)),cv=Math.max(-Math.min(...ys),Math.min(1-Math.max(...ys),dv));
+      if(MS.mode==='box'){MS.boxT=true;const rr=mov.getBoundingClientRect(),R=mRect()||M_R1,q=[e.clientX-rr.left,e.clientY-rr.top],g=mGeo(R),b0=drag.b0;
+        if(k==='mv'){const e0=evU({clientX:drag.x,clientY:drag.y}),e1=evU(e),du=e1[0]-e0[0],dv=e1[1]-e0[1],xs=b0.p.map(p=>p[0]),ys=b0.p.map(p=>p[1]),cu=Math.max(-Math.min(...xs),Math.min(1-Math.max(...xs),du)),cv=Math.max(-Math.min(...ys),Math.min(1-Math.max(...ys),dv));
           B.p=b0.p.map(p=>[p[0]+cu,p[1]+cv])}
         else if(k[0]==='v'){B.p[+k.slice(1)]=[u,v]}
         else if(k==='c0')B.c[0]=Math.max(0,Math.min(1,proj(q,g.TL,g.TR)));
@@ -1922,11 +1934,11 @@ mBar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)retur
   if(b.dataset.mm){MS.mode=b.dataset.mm;MS.pend=null;MS.cmp=false;mRender();return}
   if(b.id==='mUndo'){if(MS.mode==='rul'){if(MS.pend)MS.pend=null;else MS.segs.pop();MS.base=Math.min(MS.base,Math.max(0,MS.segs.length-1))}if(MS.mode==='lm')MS.pts.pop();if(MS.mode==='box'){const s=MS.segs,p=MS.pts;mReset();MS.segs=s;MS.pts=p}mRender()}
   if(b.id==='mClr'){if(MS.mode==='rul'){MS.segs=[];MS.pend=null;MS.base=0}if(MS.mode==='lm')MS.pts=[];if(MS.mode==='box'){const s=MS.segs,p=MS.pts;mReset();MS.segs=s;MS.pts=p}mRender()}
-  if(b.id==='mSq'){const B=MS.box,xs=B.p.map(p=>p[0]),ys=B.p.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
-    B.p=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]];B.l=B.l.map(f=>{const m=(f[0]+f[1])/2;return [m,m]});B.c=[.5,.5];mRender()}
+  if(b.id==='mSq'){const B=MS.box,R=mRect()||M_R1,vp=B.p.map(p=>mV(p,R)),xs=vp.map(p=>p[0]),ys=vp.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+    MS.boxT=true;B.p=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]].map(p=>mU(p,R));B.l=B.l.map(f=>{const m=(f[0]+f[1])/2;return [m,m]});B.c=[.5,.5];mRender()}
   if(b.id==='mBase'&&MS.segs.length){MS.base=(MS.base+1)%MS.segs.length;mRender()}
   if(b.id==='mAng'){MS.ang=!MS.ang;mRender()}});
-function mBNew(){const inp=$('#mBnIn'),nm=(inp&&inp.value.trim())||'기준 '+(mBases().length+1),R=mRect()||{w:1,h:1},v=mLmVals(R),id=Date.now();
+function mBNew(){const inp=$('#mBnIn'),nm=(inp&&inp.value.trim())||'기준 '+(mBases().length+1),R=mRect()||M_R1,v=mLmVals(R),id=Date.now();
   const a=mBases();a.push({id,name:nm.slice(0,24),t:new Date().toISOString().slice(0,10),v});mBStore(a);mBSet(id);MS.naming=false;MS.bOpen=false;mUI();toast(`기준 "${nm}" 저장`,'ok')}
 function mBRen(id){const inp=$('#mBrIn'),nm=inp&&inp.value.trim();const a=mBases(),b=a.find(x=>x.id===id);if(b&&nm)b.name=nm.slice(0,24);mBStore(a);MS.bRen=null;mUI()}
 mRes.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='mBnIn')mBNew();if(e.target.id==='mBrIn')mBRen(MS.bRen);if(e.key==='Enter')e.preventDefault()});
@@ -1973,7 +1985,7 @@ try{const o=JSON.parse(localStorage.getItem(DR_KEY)||'{}');
 const drSave=()=>{DR.kinds[DR.kind]={color:DR.color,px:DR.px,sm:DR.sm,pr:DR.pr};try{localStorage.setItem(DR_KEY,JSON.stringify({kind:DR.kind,kinds:DR.kinds,color:DR.color,px:DR.px,sm:DR.sm,pr:DR.pr,recent:DR.recent,pen:DR.pen}))}catch(_){}};
 const drKind=k=>{if(!DR_KDEF[k]||k===DR.kind)return;drSave();DR.kind=k;Object.assign(DR,DR.kinds[k]);DR.tool='pen';drSave()};
 const dov=$('#dov'),dSide=$('#dSide'),dPop=$('#dPop'),dLay=$('#dLay');
-const drW=()=>{const R=mRect();return DR.px/Math.max(1,R?R.w:600)}; // width as seen when the line is drawn (stored as a share of the picture width, so zoom scales it)
+const drW=()=>{const R=dRect();return DR.px/Math.max(1,R?R.w:600)}; // width as seen when the line is drawn (stored as a share of the picture width, so zoom scales it)
 const drP=v=>.1+.8*Math.max(0,Math.min(1,v||.5)); // pencil pressure: light ≈ 0.45× · hard ≈ 1.55× the base width (Procreate-like range)
 const drCol=s=>typeof s.c==='string'?s.c:(DR_COL[s.c]||DR_COL[0]);
 function drOpts(s,R){const [sl,sm]=DR_SM[s.sm]||DR_SM[2],W=Math.max(1,s.w*R.w),k=s.k||'ink';
@@ -1994,8 +2006,8 @@ function drSvg(s,R,flip){const fl=flip===undefined?S.flip:flip,X=u=>(fl?1-u:u)*R
 // finished stroke: a few passes of a 5-point moving average (ends kept) take out the slow wobble the live streamline lets through · 보정 약 1 · 중 2 · 강 3 passes
 function drSmooth(P,n){if(P.length<5)return P;let a=P;for(let k=0;k<(n||2);k++){const b=a.map(q=>q.slice());for(let i=2;i<a.length-2;i++)for(let j=0;j<3;j++)b[i][j]=(a[i-2][j]+a[i-1][j]*2+a[i][j]*3+a[i+1][j]*2+a[i+2][j])/9;
     b[1]=a[1].map((v,j)=>(a[0][j]+a[1][j]*2+a[2][j])/4);b[a.length-2]=a[a.length-2].map((v,j)=>(a[a.length-3][j]+v*2+a[a.length-1][j])/4);a=b}return a}
-function dDraw(){const show=DR.on&&!pkUp();dov.classList.toggle('hidden',!show);if(!show)return;const R=mRect();if(!R||!mOK()){dov.innerHTML='';return}
-  Object.assign(dov.style,{left:R.l+'px',top:R.t+'px',width:R.w+'px',height:R.h+'px'});dov.setAttribute('viewBox',`0 0 ${R.w} ${R.h}`);
+function dDraw(){const show=DR.on&&!pkUp();dov.classList.toggle('hidden',!show);if(!show)return;const R=dRect();if(!R||!mOK()){dov.innerHTML='';return}
+  Object.assign(dov.style,{left:R.l+'px',top:R.t+'px',width:R.w+'px',height:R.h+'px',transform:ZM.r?`rotate(${ZM.r}deg)`:'',transformOrigin:'50% 50%'});dov.setAttribute('viewBox',`0 0 ${R.w} ${R.h}`);
   dov.innerHTML=DR_DEFS+DR.layers.map((L,i)=>L.v?`<g>${L.s.concat(i===DR.li&&DR.cur&&DR.cur.p?[DR.cur]:[]).map(s=>drSvg(s,R)).join('')}</g>`:'').join(''); // a hidden layer draws nothing (no ghost)
 }
 // ---- UI
@@ -2049,14 +2061,14 @@ function drThumb(s,T){const X=u=>((S.flip?1-u:u)*T.w).toFixed(1),Y=v=>(v*T.h).to
   if(s.shape==='line')return `<line x1="${X(s.a[0])}" y1="${Y(s.a[1])}" x2="${X(s.b[0])}" y2="${Y(s.b[1])}" ${st}/>`;
   if(s.shape==='ell'){const cx=X(s.cx),cy=Y(s.cy);return `<ellipse cx="${cx}" cy="${cy}" rx="${s.rx*T.w}" ry="${s.ry*T.w}" transform="rotate(${((S.flip?-1:1)*s.rot*180/Math.PI).toFixed(1)} ${cx} ${cy})" ${st}/>`}
   return `<polyline points="${s.p.map(p=>X(p[0])+','+Y(p[1])).join(' ')}" ${st}/>`}
-function drLayList(){const R=mRect(),asp=R&&R.w?R.h/R.w:1.33,T={w:300,h:300*asp};
+function drLayList(){const R=dRect(),asp=R&&R.w?R.h/R.w:1.33,T={w:300,h:300*asp};
   dLay.innerHTML=`<div class="tt" data-mv><span>레이어</span><i></i><button class="xb" id="dLayX" aria-label="닫기">${DRI('x')}</button></div><div class="ls">`
     +DR.layers.map((L,i)=>({L,i})).reverse().map(({L,i})=>`<div class="row${i===DR.li?' on':''}" data-li="${i}"><button class="eye${L.v?'':' hid'}" data-eye="${i}" aria-label="${L.v?'숨기기':'보이기'}">${DRI(L.v?'eye':'eye-slash')}</button>`
       +`<span class="th"><svg viewBox="${drBox(L.s,T)}" preserveAspectRatio="xMidYMid meet">${L.s.map(s=>drThumb(s,T)).join('')}</svg></span><span class="nm">${esc(L.n)}</span><span class="lcnt">선 ${L.s.length}</span></div>`).join('')
     +`</div><div class="org${DR.orgV?'':' hid'}"><button class="eye${DR.orgV?'':' hid'}" id="dOrgEye" aria-label="원본 컷 ${DR.orgV?'숨기기':'보이기'}">${DRI(DR.orgV?'eye':'eye-slash')}</button><span class="th" style="background-image:url('${String(img.currentSrc||img.src).replace(/'/g,'%27')}')"></span><span class="on2">원본</span>`
       +`<span id="dOrgSl" role="slider" aria-label="원본 불투명도" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${DR.orgA}" tabindex="0"><i class="f" style="width:${DR.orgA}%"></i><i class="k" style="left:${DR.orgA}%"></i></span><span class="pv">${DR.orgA}%</span></div>`
     +`<div class="dft"><button class="chip" id="dLayAdd"${DR.layers.length>=DR_MAXL?' disabled':''}>${DRI('plus')}새 레이어</button><button class="chip ib" id="dLayDup" aria-label="복제" data-tip="지금 레이어 복제"${DR.layers.length>=DR_MAXL?' disabled':''}>${DRI('copy')}</button><button class="chip ib" id="dLayDel" aria-label="삭제" data-tip="지금 레이어 삭제">${DRI('trash')}</button></div>`}
-function dToggle(on){on=on===undefined?!DR.on:on;if(on&&ZM.r){ZM.r=0;zoomClamp();zoomApply()} /* measuring / drawing work on the upright picture */
+function dToggle(on){on=on===undefined?!DR.on:on;
   if(on&&S.tab==='3d'){toast('3D 모델링 탭에서는 선 긋기 불가');return}
   if(on&&pkUp()){toast('컷을 먼저 고르기');return}
   if(on&&MS.on)mToggle(false);
@@ -2074,7 +2086,7 @@ document.addEventListener('keydown',e=>{if(!DR.on)return;const t=e.target;if(t&&
   const k=e.key.toLowerCase();if(k==='z'){e.preventDefault();e.stopImmediatePropagation();e.shiftKey?drRedo():drUndo()}else if(k==='y'){e.preventDefault();e.stopImmediatePropagation();drRedo()}},true);
 function dReset(){DR.layers=[drLayer(1)];DR.li=0;DR.hist=[];DR.redo=[];DR.cur=null;if(DR.on)dRender()}
 // 퀵셰이프: hold the pen still at the end of a stroke → straight line or ellipse (undo once = the hand-drawn stroke back)
-function drShape(s){const R=mRect();if(!R||s.p.length<6)return null;const P=s.p.map(p=>[p[0]*R.w,p[1]*R.h]),n=P.length;
+function drShape(s){const R=dRect();if(!R||s.p.length<6)return null;const P=s.p.map(p=>[p[0]*R.w,p[1]*R.h]),n=P.length;
   let L=0;for(let i=1;i<n;i++)L+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);if(L<24)return null;
   const a=P[0],b=P[n-1],ab=Math.hypot(b[0]-a[0],b[1]-a[1]);
   if(ab>L*.6){let dmax=0;for(const q of P){const d=Math.abs((b[0]-a[0])*(a[1]-q[1])-(a[0]-q[0])*(b[1]-a[1]))/(ab||1);dmax=Math.max(dmax,d)}
@@ -2089,10 +2101,10 @@ function drShape(s){const R=mRect();if(!R||s.p.length<6)return null;const P=s.p.
   return null}
 const DR_UI='button,a,input,label,.chip,#dSide,#stTop,#info,#zoomUi,#msg,#pick,#frow';
 (()=>{let hold=null,erased=false,touchIds=new Set();
-  const nrm=e=>{const r=dov.getBoundingClientRect(),u=(e.clientX-r.left)/r.width;return [S.flip?1-u:u,(e.clientY-r.top)/r.height]};
-  const inPic=e=>{const r=dov.getBoundingClientRect();return e.clientX>=r.left-20&&e.clientX<=r.right+20&&e.clientY>=r.top-20&&e.clientY<=r.bottom+20};
+  const nrm=e=>{const [u,v]=evU(e);return [S.flip?1-u:u,v]};
+  const inPic=e=>{const R=dRect();if(!R)return false;const [u,v]=evU(e),a=20/R.w,b=20/R.h;return u>=-a&&u<=1+a&&v>=-b&&v<=1+b};
   const drawer=e=>e.pointerType==='pen'||(e.pointerType==='mouse'&&e.button===0)||(e.pointerType==='touch'&&!DR.pen&&ZM.z<=1.01&&touchIds.size===0);
-  const erase=e=>{const R=mRect();if(!R)return;const [u,v]=nrm(e),x=u*R.w,y=v*R.h;
+  const erase=e=>{const R=dRect();if(!R)return;const [u,v]=nrm(e),x=u*R.w,y=v*R.h;
     const hit=s=>{const tol=Math.max(10,s.w*R.w);if(s.shape==='line'){const a=[s.a[0]*R.w,s.a[1]*R.h],b=[s.b[0]*R.w,s.b[1]*R.h],t=Math.max(0,Math.min(1,proj([x,y],a,b)));return Math.hypot(a[0]+(b[0]-a[0])*t-x,a[1]+(b[1]-a[1])*t-y)<tol}
       if(s.shape==='ell'){const c=Math.cos(s.rot),si=Math.sin(s.rot),dx=x-s.cx*R.w,dy=y-s.cy*R.h,lx=dx*c+dy*si,ly=-dx*si+dy*c,k=Math.hypot(lx/(s.rx*R.w),ly/(s.ry*R.w));return Math.abs(k-1)*Math.min(s.rx,s.ry)*R.w<tol}
       return s.p.some(p=>Math.hypot(p[0]*R.w-x,p[1]*R.h-y)<tol)};
@@ -2113,8 +2125,8 @@ const DR_UI='button,a,input,label,.chip,#dSide,#stTop,#info,#zoomUi,#msg,#pick,#
   window.addEventListener('pointermove',e=>{const s=DR.cur;if(!DR.on||!s||e.pointerId!==s.id)return;if(s.ptype!=='touch')e.stopPropagation();
     if(s.er){erase(e);return}
     if(s.shape){if(s.shape==='line'){s.b=nrm(e);dDraw()}return} // snapped line: the end follows the pen
-    const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e],rr=dov.getBoundingClientRect(),gap=2.5; // pencil tremor: ignore samples closer than 2.5px to the last kept one · pressure eased (no bumpy edges)
-    for(const q of (evs.length?evs:[e])){const [u,v]=nrm(q),L=s.p[s.p.length-1],dx=(u-L[0])*rr.width,dy=(v-L[1])*rr.height,pr=s.real?L[2]*.7+drP(q.pressure)*.3:.5;
+    const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e],rr=dRect()||{w:1,h:1},gap=2.5; // pencil tremor: ignore samples closer than 2.5px to the last kept one · pressure eased (no bumpy edges)
+    for(const q of (evs.length?evs:[e])){const [u,v]=nrm(q),L=s.p[s.p.length-1],dx=(u-L[0])*rr.w,dy=(v-L[1])*rr.h,pr=s.real?L[2]*.7+drP(q.pressure)*.3:.5;
       if(dx*dx+dy*dy<gap*gap){L[2]=pr;continue}s.p.push([u,v,pr])}
     clearTimeout(hold);hold=setTimeout(()=>{if(DR.cur!==s||s.shape)return;const sh=drShape(s);if(sh){s.raw=s.p;Object.assign(s,sh);dDraw()}},480);
     dDraw()},true);
